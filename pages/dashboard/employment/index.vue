@@ -1,0 +1,159 @@
+<script setup lang="ts">
+import type { TableColumn, BreadcrumbItem } from "#ui/types";
+
+definePageMeta({
+  layout: "admin",
+});
+
+const api = useApi();
+const employmentTypes = ref<any[]>([]);
+const isLoading = ref(true);
+const page = ref<number>(1);
+const total = ref<number>(0);
+const limit = ref<number>(100);
+const orderBy = ref<string | undefined>();
+const orderBySorting = ref<string | undefined>();
+
+type Employment = {
+  id: string;
+  name: string;
+  workingHours: number;
+  breakTimeMinutes: number;
+  metadata?: Record<string, any>;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+const breadcrumbItems: BreadcrumbItem[] = [
+  {
+    label: "Panel administracyjny",
+    to: "/dashboard",
+  },
+  {
+    label: "Etaty",
+    to: "/dashboard/employment",
+  },
+];
+
+const columns: TableColumn<Employment>[] = [
+  {
+    accessorKey: "id",
+    header: "ID",
+    cell: ({ row }) => {
+      const id = row.getValue("id");
+      return h(
+        resolveComponent("NuxtLink"),
+        {
+          to: `/dashboard/employment/${id}`,
+          class: "text-primary underline",
+        },
+        () => `#${id}`
+      );
+    },
+  },
+  {
+    accessorKey: "name",
+    header: "Nazwa",
+    cell: ({ row }) => {
+      const name = row.getValue("name");
+      const id = row.getValue("id");
+      return h(
+        resolveComponent("NuxtLink"),
+        {
+          to: `/dashboard/employment/${id}`,
+          class: "text-primary underline",
+        },
+        () => name
+      );
+    },
+  },
+  {
+    accessorKey: "workingHours",
+    header: "Norma",
+    cell: ({ row }) => {
+      const workingHours = row.getValue("workingHours");
+      return `${workingHours}h`;
+    },
+  },
+  {
+    accessorKey: "breakTimeMinutes",
+    header: "Czas przerwy",
+    cell: ({ row }) => {
+      const breakTimeMinutes = row.getValue("breakTimeMinutes");
+      return `${breakTimeMinutes}min`;
+    },
+  },
+  {
+    accessorKey: "createdAt",
+    header: "Utworzono",
+    cell: ({ row }) => {
+      const createdAt: Date = new Date(row.getValue("createdAt"));
+      return (
+        createdAt.toLocaleDateString("pl-PL") +
+        " " +
+        createdAt.toLocaleTimeString("pl-PL")
+      );
+    },
+  },
+  {
+    accessorKey: "updatedAt",
+    header: "Zmodyfikowano",
+    cell: ({ row }) => {
+      const updatedAt: Date = new Date(row.getValue("updatedAt"));
+      return (
+        updatedAt.toLocaleDateString("pl-PL") +
+        " " +
+        updatedAt.toLocaleTimeString("pl-PL")
+      );
+    },
+  },
+];
+
+onMounted(async () => {
+  const response = await api.employment.getAllType();
+  employmentTypes.value = response.employmentTypes;
+  isLoading.value = false;
+});
+</script>
+
+<template>
+  <div class="space-y-6" v-if="!isLoading">
+    <UBreadcrumb :items="breadcrumbItems">
+      <template #separator>
+        <span class="mx-2 text-(--ui-text-muted)">/</span>
+      </template>
+    </UBreadcrumb>
+    <div class="flex justify-between">
+      <h1 class="text-2xl font-bold">Etaty</h1>
+      <UButton
+        label="Dodaj nowy etat"
+        color="success"
+        icon="i-heroicons-calendar"
+        to="/dashboard/employment/create"
+      />
+    </div>
+
+    <div class="flex flex-col space-y-8 flex-1 w-full">
+      <UCard class="bg-zinc-100 dark:bg-zinc-800">
+        <UTable
+          :ui="{ thead: 'bg-zinc-50 dark:bg-zinc-950' }"
+          :columns
+          :data="employmentTypes"
+        />
+      </UCard>
+
+      <div class="pt-5 w-full flex items-center justify-center">
+        <UPagination
+          v-model:page="page"
+          :total="total"
+          :items-per-page="limit"
+        />
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-lg font-bold">Rekordów na stronie</h2>
+        <USelect :items="[50, 100, 150, 200]" v-model="limit" />
+      </div>
+    </div>
+  </div>
+</template>

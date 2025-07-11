@@ -1,0 +1,110 @@
+<script setup lang="ts">
+import type { FormSubmitEvent } from "#ui/types";
+import { FetchError } from "ofetch";
+import {
+  CreateEmployeeSchema,
+  type CreateEmployeeRequest,
+} from "../../../types/schemas/employee";
+
+definePageMeta({
+  layout: "admin",
+});
+
+const api = useApi();
+const toast = useToast();
+const router = useRouter();
+const errorHandler = useErrorHandler();
+const selfClosingToast = useSelfClosingToast();
+
+const isLoading = ref(false);
+
+const state = reactive<Partial<CreateEmployeeRequest>>({
+  firstName: "",
+  middleName: null,
+  lastName: "",
+});
+
+const onSubmit = async (event: FormSubmitEvent<CreateEmployeeRequest>) => {
+  event?.preventDefault();
+  selfClosingToast.dismiss();
+  errorHandler.clearError();
+
+  isLoading.value = true;
+
+  try {
+    await api.employee.create({
+      firstName: event.data.firstName.trim(),
+      middleName: event.data.middleName ? event.data.middleName.trim() : null,
+      lastName: event.data.lastName.trim(),
+    });
+
+    router.push("/dashboard/employees");
+  } catch (e: any) {
+    if (e instanceof FetchError) {
+      if (e.statusCode === 422) {
+        toast.add({
+          title: "Błąd dodawania pracownika",
+          description: "Podane dane są błędne",
+          color: "error",
+          duration: 3000,
+        });
+
+        return;
+      }
+
+      toast.add({
+        title: "Wystąpił błąd",
+        description: e.message,
+        color: "error",
+      });
+      return;
+    }
+
+    toast.add({
+      title: e?.statusMessage || "Błąd połączenia",
+      description: e?.data?.message || "Coś poszło nie tak",
+      color: "error",
+      duration: 3000,
+    });
+  } finally {
+    isLoading.value = false;
+  }
+};
+</script>
+
+<template>
+  <div class="w-full max-w-sm">
+    <UCard class="bg-zinc-150 dark:bg-zinc-750">
+      <template #header>
+        <h1 class="text-xl font-bold text-center">Dodawanie pracownika</h1>
+      </template>
+
+      <UForm
+        :schema="CreateEmployeeSchema"
+        :state="state"
+        @submit="onSubmit"
+        class="space-y-4"
+      >
+        <UFormField label="Imię" name="firstName">
+          <UInput
+            class="w-full bg-zinc-150 dark:bg-zinc-800"
+            v-model="state.firstName"
+            type="text"
+          />
+        </UFormField>
+        <UFormField label="Drugie imię" name="middleName">
+          <UInput class="w-full" v-model="state.middleName" type="text" />
+        </UFormField>
+        <UFormField label="Nazwisko" name="lastName">
+          <UInput class="w-full" v-model="state.lastName" type="text" />
+        </UFormField>
+
+        <div class="pt-2">
+          <UButton type="submit" block :loading="isLoading">
+            Dodaj pracownika
+          </UButton>
+        </div>
+      </UForm>
+    </UCard>
+  </div>
+</template>

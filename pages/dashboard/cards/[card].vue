@@ -1,0 +1,154 @@
+<script setup lang="ts">
+import type { TableColumn, BreadcrumbItem } from "@nuxt/ui/dist/module";
+import { FetchError } from "ofetch";
+
+definePageMeta({ layout: "admin" });
+
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
+
+const cardId = route.params.card as string;
+const isLoading = ref(true);
+
+const api = useApi();
+const card = ref<any>(null);
+
+type Card = {
+  id: string;
+  key: string;
+  employee: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  metadata?: Record<string, any>;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+const breadcrumbItems: BreadcrumbItem[] = [
+  {
+    label: "Panel administracyjny",
+    to: "/dashboard",
+  },
+  {
+    label: "Karty",
+    to: "/dashboard/cards",
+  },
+];
+
+const columns: TableColumn<Card>[] = [
+  {
+    accessorKey: "id",
+    header: "ID",
+    cell: ({ row }) => row.getValue("id"),
+  },
+  {
+    accessorKey: "key",
+    header: "Klucz",
+    cell: ({ row }) => row.getValue("key"),
+  },
+  {
+    accessorKey: "employee",
+    header: "Pracownik",
+    cell: ({ row }) => {
+      const employee: any = row.getValue("employee");
+      return h(
+        resolveComponent("NuxtLink"),
+        {
+          to: `/dashboard/employees/${employee.id}`,
+          class: "text-primary underline",
+        },
+        () => `${employee.firstName} ${employee.lastName}`
+      );
+    },
+  },
+  {
+    accessorKey: "createdAt",
+    header: "Utworzono",
+    cell: ({ row }) => {
+      const createdAt: Date = new Date(row.getValue("createdAt"));
+      return (
+        createdAt.toLocaleDateString("pl-PL") +
+        " " +
+        createdAt.toLocaleTimeString("pl-PL")
+      );
+    },
+  },
+  {
+    accessorKey: "updatedAt",
+    header: "Zmodyfikowano",
+    cell: ({ row }) => {
+      const updatedAt: Date = new Date(row.getValue("updatedAt"));
+      return (
+        updatedAt.toLocaleDateString("pl-PL") +
+        " " +
+        updatedAt.toLocaleTimeString("pl-PL")
+      );
+    },
+  },
+];
+
+// TODO: Add card deletion
+
+const deleteCard = async () => {
+  try {
+    await api.card.deleteCard({ cardId });
+
+    router.push("/dashboard/cards");
+  } catch (e: any) {
+    if (e instanceof FetchError) {
+      toast.add({
+        title: "Wystąpił błąd",
+        description: e.message,
+        color: "error",
+      });
+      return;
+    }
+
+    toast.add({
+      title: e?.statusMessage || "Błąd połączenia",
+      description: e?.data?.message || "Coś poszło nie tak",
+      color: "error",
+      duration: 3000,
+    });
+  }
+};
+
+onMounted(async () => {
+  card.value = await api.card.getCardById({ cardId });
+  isLoading.value = false;
+  breadcrumbItems.push({
+    label: `${card.value.key}`,
+    to: `/dashboard/card/${card.value.id}`,
+  });
+});
+</script>
+
+<template>
+  <div class="space-y-6" v-if="!isLoading">
+    <UBreadcrumb :items="breadcrumbItems">
+      <template #separator>
+        <span class="mx-2 text-(--ui-text-muted)">/</span>
+      </template>
+    </UBreadcrumb>
+    <div class="flex justify-between">
+      <h1 class="text-2xl font-bold">Szczegóły karty</h1>
+      <UButton
+        label="Usuń kartę"
+        @click="deleteCard"
+        icon="i-heroicons-x-mark"
+        color="error"
+      />
+    </div>
+
+    <UCard class="bg-zinc-100 dark:bg-zinc-800">
+      <UTable
+        :ui="{ thead: 'bg-zinc-50 dark:bg-zinc-950' }"
+        :columns
+        :data="[card]"
+      />
+    </UCard>
+  </div>
+</template>

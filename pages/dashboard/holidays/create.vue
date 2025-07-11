@@ -1,0 +1,37 @@
+<script setup lang="ts">
+import type { BreadcrumbItem } from "#ui/types";
+
+definePageMeta({
+  layout: "admin",
+});
+
+const breadcrumbItems: BreadcrumbItem[] = [
+  {
+    label: "Panel administracyjny",
+    to: "/dashboard",
+  },
+  {
+    label: "Dni wolne",
+    to: "/dashboard/holidays",
+  },
+  {
+    label: "Dodaj",
+    to: "/dashboard/holidays/create",
+  },
+];
+</script>
+
+<template>
+  <div>
+    <UBreadcrumb :items="breadcrumbItems">
+      <template #separator>
+        <span class="mx-2 text-(--ui-text-muted)">/</span>
+      </template>
+    </UBreadcrumb>
+  </div>
+  <div
+    class="flex min-h-11/12 items-center justify-center bg-zinc-100 dark:bg-zinc-950 px-4"
+  >
+    <DashboardHolidayCreateHolidayForm />
+  </div>
+</template>
