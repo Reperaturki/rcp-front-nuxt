@@ -158,3 +158,18 @@ export const GenerateMonthlyReportSchema = z.object({
 export type GenerateMonthlyReportRequest = z.infer<
   typeof GenerateMonthlyReportSchema
 >;
+
+export const GetAttendanceForDateSchema = z.object({
+  date: z
+    .string({ message: "Date is required" })
+    .min(10, "Date it too short")
+    .max(10, "Date is too long")
+    .regex(
+      new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
+      "Invalid date format, expected: YYYY-MM-DD"
+    ),
+});
+
+export type GetAttendanceForDateRequest = z.infer<
+  typeof GetAttendanceForDateSchema
+>;

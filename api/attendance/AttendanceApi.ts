@@ -17,11 +17,13 @@ import type {
   GetMonthlyAttendanceForEmployeeRequest,
 } from "../../../rcp-types/api/schemas/attendance";
 import type {
+  GetAttendanceForDateResponse,
   GetUnregisteredCardReadsResponse,
   RegisterAttendanceResponse,
 } from "~/types/models/attendance";
 import type {
   DeleteAttendanceRequest,
+  GetAttendanceForDateRequest,
   RegisterAttendanceRequest,
 } from "~/types/schemas/attendance";
 
@@ -150,6 +152,19 @@ export default class AttendanceApi extends BaseApi {
       {
         method: "GET",
         credentials: "include",
+      }
+    );
+  }
+
+  getAttendanceForDate(data: GetAttendanceForDateRequest) {
+    return this._restClient.clientSideFetch<GetAttendanceForDateResponse>(
+      `daily`,
+      {
+        method: "GET",
+        credentials: "include",
+        query: {
+          date: data.date,
+        },
       }
     );
   }

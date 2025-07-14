@@ -150,3 +150,27 @@ export interface GetUnregisteredCardReadsResponse {
 export interface DeleteAttendanceResponse {
   message: string;
 }
+
+export interface GetAttendanceForDateResponse {
+  attendances: {
+    id: string;
+    timestamp: Date;
+    card: {
+      id: string;
+      key: string;
+      metadata?: Record<string, any>;
+    };
+    employee: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    };
+    reader: {
+      id: string;
+      name: string;
+      type: string;
+      metadata?: Record<string, any>;
+    };
+    metadata?: Record<string, any>;
+  }[];
+}

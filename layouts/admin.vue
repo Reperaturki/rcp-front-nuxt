@@ -100,6 +100,13 @@ const logout = async () => {
               Zaproszenia
             </ULink>
             <ULink
+              to="/dashboard/attendance/daily"
+              active-class="text-primary font-semibold"
+              @click="isSidebarOpen = false"
+            >
+              Wszystkie odczyty
+            </ULink>
+            <ULink
               to="/dashboard/attendance/unregistered"
               active-class="text-primary font-semibold"
               @click="isSidebarOpen = false"

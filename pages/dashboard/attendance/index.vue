@@ -118,7 +118,6 @@ const fetchAttendance = async () => {
   dataForTable.value = [];
 
   for (let i = 0; i < attendance.value.length; i++) {
-    console.log(attendance.value[i].card);
     const attendanceRecord: Attendance = {
       id: attendance.value[i].id,
       date: new Date(attendance.value[i].timestamp).toISOString(),
