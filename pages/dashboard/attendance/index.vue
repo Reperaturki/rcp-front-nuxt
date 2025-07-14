@@ -3,6 +3,7 @@ import type { TableColumn } from "@nuxt/ui/dist/module";
 import { format } from "date-fns";
 import { pl } from "date-fns/locale";
 import { h, resolveComponent } from "vue";
+import { truncateText } from "#imports";
 import type { Column } from "@tanstack/vue-table";
 import type { BreadcrumbItem } from "#ui/types";
 
@@ -117,11 +118,12 @@ const fetchAttendance = async () => {
   dataForTable.value = [];
 
   for (let i = 0; i < attendance.value.length; i++) {
+    console.log(attendance.value[i].card);
     const attendanceRecord: Attendance = {
       id: attendance.value[i].id,
       date: new Date(attendance.value[i].timestamp).toISOString(),
       card: attendance.value[i].card.id,
-      reader: attendance.value[i].reader.id,
+      reader: attendance.value[i].reader,
       action:
         attendance.value[i].metadata.action === "EXIT" ? "Wyjście" : "Wejście",
     };
@@ -134,7 +136,13 @@ const columns: TableColumn<Attendance>[] = [
   {
     accessorKey: "id",
     header: ({ column }) => getHeader(column, "ID"),
-    cell: ({ row }) => `#${row.getValue("id")}`,
+    cell: ({ row }) => {
+      return h(
+        "span",
+        { class: "text-ellipsis" },
+        `#${truncateText(row.getValue("id"), 8)}`
+      );
+    },
   },
   {
     accessorKey: "date",
@@ -160,7 +168,7 @@ const columns: TableColumn<Attendance>[] = [
           to: `/dashboard/cards/${card}`,
           class: "text-primary underline",
         },
-        () => `#${card}`
+        () => `#${truncateText(card, 8)}`
       );
     },
   },
@@ -171,10 +179,10 @@ const columns: TableColumn<Attendance>[] = [
       return h(
         resolveComponent("NuxtLink"),
         {
-          to: `/dashboard/readers/${row.getValue("reader")}`,
+          to: `/dashboard/readers/${row.getValue("reader").id}`,
           class: "text-primary underline",
         },
-        () => `#${row.getValue("reader")}`
+        () => `${row.getValue("reader").name}`
       );
     },
   },
@@ -186,6 +194,12 @@ const columns: TableColumn<Attendance>[] = [
   {
     id: "actions",
     header: "Działania",
+    meta: {
+      class: {
+        th: "text-center",
+        td: "text-center",
+      },
+    },
     cell: ({ row }) =>
       h(
         UButton,
