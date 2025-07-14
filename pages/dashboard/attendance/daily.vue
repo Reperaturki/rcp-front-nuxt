@@ -245,7 +245,7 @@ const loadReads = async (date: CalendarDate | null) => {
     </div>
 
     <div class="flex flex-col gap-8 flex-1 w-full">
-      <div class="w-full text-center">
+      <div class="w-full">
         <UCard class="bg-zinc-100 dark:bg-zinc-800">
           <div v-if="!selectedDate">
             <p class="text-center text-gray-500 dark:text-gray-400">
@@ -259,7 +259,6 @@ const loadReads = async (date: CalendarDate | null) => {
           </div>
           <div v-else>
             <UTable
-              class="w-full"
               :ui="{ thead: 'bg-zinc-50 dark:bg-zinc-950' }"
               :data="dataForTable"
               :columns="columns"
