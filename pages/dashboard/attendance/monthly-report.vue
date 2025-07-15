@@ -170,7 +170,9 @@ const downloadCsvReport = async () => {
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");
 
-    const filename = `${employeeName.value}_${year.value}_${month.value}.csv`;
+    const filename = `Raport_Miesieczny_${employeeName.value}_${
+      year.value
+    }_${month.value.padStart(2, "0")}.csv`;
 
     link.href = url;
     link.setAttribute("download", filename);
@@ -214,7 +216,9 @@ const downloadPdfReport = async () => {
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");
 
-    const filename = `${employeeName.value}_${year.value}_${month.value}.pdf`;
+    const filename = `Raport_Miesieczny_${employeeName.value}_${
+      year.value
+    }_${month.value.padStart(2, "0")}.pdf`;
 
     link.href = url;
     link.setAttribute("download", filename);
@@ -225,6 +229,52 @@ const downloadPdfReport = async () => {
   } catch (e: any) {
     toast.add({
       title: "Nie udało się pobrać zestawienia",
+      color: "error",
+      description: e,
+    });
+  }
+};
+
+const downloadAttendanceList = async () => {
+  try {
+    const response = await fetch(
+      `${
+        useRuntimeConfig().public.apiBase
+      }attendance/monthly-report/attendance-list/pdf/${employeeId.value}/${
+        year.value
+      }/${parseInt(month.value) < 10 ? "0" + month.value : month.value}`,
+      {
+        method: "GET",
+        credentials: "include",
+      }
+    );
+
+    if (!response.ok) {
+      toast.add({
+        title: "Nie udało się pobrać listy obecnośći",
+        color: "error",
+        description: response.statusText,
+      });
+      return;
+    }
+
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    const filename = `Lista_Obecnosci_${employeeName.value}_${
+      year.value
+    }_${month.value.padStart(2, "0")}.pdf`;
+
+    link.href = url;
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (e: any) {
+    toast.add({
+      title: "Nie udało się listy obecności",
       color: "error",
       description: e,
     });
@@ -249,14 +299,30 @@ onMounted(async () => {
         <span class="mx-2 text-(--ui-text-muted)">/</span>
       </template>
     </UBreadcrumb>
-    <div class="flex justify-between">
+    <div class="flex justify-between items-center">
       <h1 class="text-2-xl font-bold">
         Raport miesięczny dla pracownika: {{ employeeName }}
       </h1>
 
-      <div class="flex space-x-4">
-        <UButton label="Pobierz zestawienie [CSV]" @click="downloadCsvReport" />
-        <UButton label="Pobierz zestawienie [PDF]" @click="downloadPdfReport" />
+      <div class="flex flex-col space-y-4">
+        <div class="flex space-x-4">
+          <UButton
+            class="grow"
+            label="Pobierz zestawienie [CSV]"
+            @click="downloadCsvReport"
+          />
+          <UButton
+            class="grow"
+            label="Pobierz zestawienie [PDF]"
+            @click="downloadPdfReport"
+          />
+        </div>
+
+        <UButton
+          class="flex justify-center"
+          label="Pobierz listę obecności [PDF]"
+          @click="downloadAttendanceList"
+        ></UButton>
       </div>
     </div>
 
