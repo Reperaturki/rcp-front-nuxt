@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import type { TableColumn } from "@nuxt/ui/dist/module";
-import { format } from "date-fns";
-import { pl } from "date-fns/locale";
-import { h, resolveComponent } from "vue";
-import { truncateText } from "#imports";
-import type { Column } from "@tanstack/vue-table";
-import type { BreadcrumbItem } from "#ui/types";
+import type { TableColumn } from '@nuxt/ui';
+import { format } from 'date-fns';
+import { pl } from 'date-fns/locale';
+import { h, resolveComponent } from 'vue';
+import { truncateText } from '#imports';
+import type { Column } from '@tanstack/vue-table';
+import type { BreadcrumbItem } from '#ui/types';
 
-const UButton = resolveComponent("UButton");
-const UDropdownMenu = resolveComponent("UDropdownMenu");
+const UButton = resolveComponent('UButton');
+const UDropdownMenu = resolveComponent('UDropdownMenu');
 const router = useRouter();
 
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
 const api = useApi();
@@ -33,12 +33,12 @@ const orderBySorting = ref<string | undefined>();
 
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Obecności",
-    to: "/dashboard/attendance",
+    label: 'Obecności',
+    to: '/dashboard/attendance',
   },
 ];
 
@@ -59,7 +59,7 @@ const fetchEmployees = async () => {
 
   for (let i = 0; i < employees.value.length; i++) {
     const item = {
-      label: employees.value[i].firstName + " " + employees.value[i].lastName,
+      label: employees.value[i].firstName + ' ' + employees.value[i].lastName,
       value: employees.value[i].id,
     };
 
@@ -80,15 +80,15 @@ const deleteAttendance = async (attendanceId: string) => {
     total.value--;
 
     toast.add({
-      title: "Sukces",
-      description: "Rekord obecności został usunięty.",
-      color: "primary",
+      title: 'Sukces',
+      description: 'Rekord obecności został usunięty.',
+      color: 'primary',
     });
   } catch (error) {
     toast.add({
-      title: "Błąd",
-      description: "Nie udało się usunąć obecności.",
-      color: "error",
+      title: 'Błąd',
+      description: 'Nie udało się usunąć obecności.',
+      color: 'error',
     });
   }
 };
@@ -103,7 +103,7 @@ const fetchAttendance = async () => {
     year: currentDate.value.getFullYear().toString(),
     month:
       currentDate.value.getMonth() + 1 < 10
-        ? "0" + (currentDate.value.getMonth() + 1).toString()
+        ? '0' + (currentDate.value.getMonth() + 1).toString()
         : (currentDate.value.getMonth() + 1).toString(),
     limit: limit.value,
     offset: (page.value - 1) * limit.value,
@@ -123,8 +123,7 @@ const fetchAttendance = async () => {
       date: new Date(attendance.value[i].timestamp).toISOString(),
       card: attendance.value[i].card.id,
       reader: attendance.value[i].reader,
-      action:
-        attendance.value[i].metadata.action === "EXIT" ? "Wyjście" : "Wejście",
+      action: attendance.value[i].metadata.action === 'EXIT' ? 'Wyjście' : 'Wejście',
     };
 
     dataForTable.value.push(attendanceRecord);
@@ -133,83 +132,84 @@ const fetchAttendance = async () => {
 
 const columns: TableColumn<Attendance>[] = [
   {
-    accessorKey: "id",
-    header: ({ column }) => getHeader(column, "ID"),
+    accessorKey: 'id',
+    header: ({ column }) => getHeader(column, 'ID'),
     cell: ({ row }) => {
       return h(
-        "span",
-        { class: "text-ellipsis" },
-        `#${truncateText(row.getValue("id"), 8)}`
+        'span',
+        { class: 'text-ellipsis' },
+        `#${truncateText(row.getValue('id'), 8)}`
       );
     },
   },
   {
-    accessorKey: "date",
-    header: ({ column }) => getHeader(column, "Data"),
+    accessorKey: 'date',
+    header: ({ column }) => getHeader(column, 'Data'),
     cell: ({ row }) => {
-      return new Date(row.getValue("date")).toLocaleString("pl-PL", {
-        day: "numeric",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
+      return new Date(row.getValue('date')).toLocaleString('pl-PL', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
         hour12: false,
       });
     },
   },
   {
-    accessorKey: "card",
-    header: ({ column }) => getHeader(column, "Karta"),
+    accessorKey: 'card',
+    header: ({ column }) => getHeader(column, 'Karta'),
     cell: ({ row }) => {
-      const card = row.getValue("card");
+      const card = row.getValue('card') as string;
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/cards/${card}`,
-          class: "text-primary underline",
+          class: 'text-primary underline',
         },
         () => `#${truncateText(card, 8)}`
       );
     },
   },
   {
-    accessorKey: "reader",
-    header: ({ column }) => getHeader(column, "Czytnik"),
+    accessorKey: 'reader',
+    header: ({ column }) => getHeader(column, 'Czytnik'),
     cell: ({ row }) => {
+      const reader = row.getValue('reader') as { id: string; name: string };
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
-          to: `/dashboard/readers/${row.getValue("reader").id}`,
-          class: "text-primary underline",
+          to: `/dashboard/readers/${reader.id}`,
+          class: 'text-primary underline',
         },
-        () => `${row.getValue("reader").name}`
+        () => `${reader.name}`
       );
     },
   },
   {
-    accessorKey: "action",
-    header: ({ column }) => getHeader(column, "Akcja"),
-    cell: ({ row }) => `${row.getValue("action")}`,
+    accessorKey: 'action',
+    header: ({ column }) => getHeader(column, 'Akcja'),
+    cell: ({ row }) => `${row.getValue('action')}`,
   },
   {
-    id: "actions",
-    header: "Działania",
+    id: 'actions',
+    header: 'Działania',
     meta: {
       class: {
-        th: "text-center",
-        td: "text-center",
+        th: 'text-center',
+        td: 'text-center',
       },
     },
     cell: ({ row }) =>
       h(
         UButton,
         {
-          color: "error",
-          icon: "i-lucide-trash-2",
-          variant: "subtle",
-          class: "cursor-pointer",
-          onClick: () => deleteAttendance(row.getValue("id")),
+          color: 'error',
+          icon: 'i-lucide-trash-2',
+          variant: 'subtle',
+          class: 'cursor-pointer',
+          onClick: () => deleteAttendance(row.getValue('id')),
         },
-        () => "Usuń"
+        () => 'Usuń'
       ),
   },
 ];
@@ -221,17 +221,17 @@ const getHeader = (column: Column<Attendance>, label: string) => {
     UDropdownMenu,
     {
       content: {
-        align: "start",
+        align: 'start',
       },
-      "aria-label": "Actions dropdown",
+      'aria-label': 'Actions dropdown',
       items: [
         {
-          label: "Rosnąco",
-          type: "checkbox",
-          icon: "i-lucide-arrow-up-narrow-wide",
-          checked: isSorted === "asc",
+          label: 'Rosnąco',
+          type: 'checkbox',
+          icon: 'i-lucide-arrow-up-narrow-wide',
+          checked: isSorted === 'asc',
           onSelect: () => {
-            if (isSorted === "asc") {
+            if (isSorted === 'asc') {
               column.clearSorting();
             } else {
               column.toggleSorting(false);
@@ -239,12 +239,12 @@ const getHeader = (column: Column<Attendance>, label: string) => {
           },
         },
         {
-          label: "Malejąco",
-          icon: "i-lucide-arrow-down-wide-narrow",
-          type: "checkbox",
-          checked: isSorted === "desc",
+          label: 'Malejąco',
+          icon: 'i-lucide-arrow-down-wide-narrow',
+          type: 'checkbox',
+          checked: isSorted === 'desc',
           onSelect: () => {
-            if (isSorted === "desc") {
+            if (isSorted === 'desc') {
               column.clearSorting();
             } else {
               column.toggleSorting(true);
@@ -255,33 +255,33 @@ const getHeader = (column: Column<Attendance>, label: string) => {
     },
     () =>
       h(UButton, {
-        color: "neutral",
-        variant: "ghost",
+        color: 'neutral',
+        variant: 'ghost',
         label,
         icon: isSorted
-          ? isSorted === "asc"
-            ? "i-lucide-arrow-up-narrow-wide"
-            : "i-lucide-arrow-down-wide-narrow"
-          : "i-lucide-arrow-up-down",
-        class: "-mx-2.5 data-[state=open]:bg-(--ui-bg-elevated)",
-        "aria-label": `Sortuj ${isSorted === "asc" ? "malejąco" : "rosnąco"}`,
+          ? isSorted === 'asc'
+            ? 'i-lucide-arrow-up-narrow-wide'
+            : 'i-lucide-arrow-down-wide-narrow'
+          : 'i-lucide-arrow-up-down',
+        class: '-mx-2.5 data-[state=open]:bg-(--ui-bg-elevated)',
+        'aria-label': `Sortuj ${isSorted === 'asc' ? 'malejąco' : 'rosnąco'}`,
       })
   );
 };
 
-const table = useTemplateRef("table");
+const table = useTemplateRef('table');
 
 const sorting = ref([
   {
-    id: "date",
+    id: 'date',
     desc: true,
   },
 ]);
 
 const filters = ref([
   {
-    id: "card",
-    value: "",
+    id: 'card',
+    value: '',
   },
 ]);
 
@@ -294,9 +294,9 @@ onMounted(async () => {
 const setNewDate = async (month: number) => {
   if (!selectedEmployeeId.value) {
     toast.add({
-      title: "Nie wybrano pracownika",
-      color: "error",
-      description: "Wybierz pracownika aby móc przeglądać rekordy",
+      title: 'Nie wybrano pracownika',
+      color: 'error',
+      description: 'Wybierz pracownika aby móc przeglądać rekordy',
     });
 
     return;
@@ -307,7 +307,7 @@ const setNewDate = async (month: number) => {
 
 const seeMonthlyReport = () => {
   router.push({
-    path: "/dashboard/attendance/monthly-report",
+    path: '/dashboard/attendance/monthly-report',
     query: {
       employeeId: selectedEmployeeId.value,
       year: currentDate.value.getFullYear().toString(),
@@ -371,7 +371,7 @@ watch(page, async (oldValue, newValue) => {
         @click="setNewDate(currentDate.getMonth() - 1)"
       />
       <p class="text-lg font-medium">
-        {{ format(currentDate, "LLLL yyyy", { locale: pl }) }}
+        {{ format(currentDate, 'LLLL yyyy', { locale: pl }) }}
       </p>
       <UButton
         icon="i-heroicons-chevron-right"
@@ -404,11 +404,7 @@ watch(page, async (oldValue, newValue) => {
       </UCard>
 
       <div class="pt-5 w-full flex items-center justify-center">
-        <UPagination
-          v-model:page="page"
-          :total="total"
-          :items-per-page="limit"
-        />
+        <UPagination v-model:page="page" :total="total" :items-per-page="limit" />
       </div>
 
       <div class="space-y-2">

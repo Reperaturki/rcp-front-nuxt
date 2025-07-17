@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from "#ui/types";
-import { FetchError } from "ofetch";
+import type { FormSubmitEvent } from '#ui/types';
+import { FetchError } from 'ofetch';
 import {
   CreateEmployeeSchema,
   type CreateEmployeeRequest,
-} from "../../../types/schemas/employee";
-
-definePageMeta({
-  layout: "admin",
-});
+} from '../../../types/schemas/employee';
 
 const api = useApi();
 const toast = useToast();
@@ -18,11 +14,23 @@ const selfClosingToast = useSelfClosingToast();
 
 const isLoading = ref(false);
 
+const departments = ref<{ id: string; label: string }[]>([]);
+
 const state = reactive<Partial<CreateEmployeeRequest>>({
-  firstName: "",
+  firstName: '',
   middleName: null,
-  lastName: "",
+  lastName: '',
+  departmentId: '',
 });
+
+const fetchDepartments = async () => {
+  const result = await api.department.getAllDepartments();
+
+  departments.value = result.departments.map((dept) => ({
+    id: dept.id,
+    label: dept.name,
+  }));
+};
 
 const onSubmit = async (event: FormSubmitEvent<CreateEmployeeRequest>) => {
   event?.preventDefault();
@@ -36,16 +44,17 @@ const onSubmit = async (event: FormSubmitEvent<CreateEmployeeRequest>) => {
       firstName: event.data.firstName.trim(),
       middleName: event.data.middleName ? event.data.middleName.trim() : null,
       lastName: event.data.lastName.trim(),
+      departmentId: event.data.departmentId,
     });
 
-    router.push("/dashboard/employees");
+    router.push('/dashboard/employees');
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd dodawania pracownika",
-          description: "Podane dane są błędne",
-          color: "error",
+          title: 'Błąd dodawania pracownika',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -53,23 +62,27 @@ const onSubmit = async (event: FormSubmitEvent<CreateEmployeeRequest>) => {
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   } finally {
     isLoading.value = false;
   }
 };
+
+onMounted(() => {
+  fetchDepartments();
+});
 </script>
 
 <template>
@@ -97,6 +110,14 @@ const onSubmit = async (event: FormSubmitEvent<CreateEmployeeRequest>) => {
         </UFormField>
         <UFormField label="Nazwisko" name="lastName">
           <UInput class="w-full" v-model="state.lastName" type="text" />
+        </UFormField>
+        <UFormField label="Dział firmy" name="departmentId">
+          <USelect
+            v-model="state.departmentId"
+            value-key="id"
+            :items="departments"
+            class="w-full"
+          />
         </UFormField>
 
         <div class="pt-2">

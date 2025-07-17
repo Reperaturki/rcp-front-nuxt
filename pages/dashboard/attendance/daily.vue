@@ -128,14 +128,18 @@ const columns: TableColumn<Attendance>[] = [
     accessorKey: 'employee',
     header: ({ column }) => getHeader(column, 'Pracownik'),
     cell: ({ row }) => {
-      const employee = row.getValue('employee');
+      const employee = row.getValue('employee') as {
+        id: string;
+        firstName: string;
+        lastName: string;
+      };
       return h(
         resolveComponent('NuxtLink'),
         {
           to: `/dashboard/employees/${employee.id}`,
           class: 'text-primary underline',
         },
-        () => `${employee.firstName + ' ' + employee.lastName}`
+        () => `${(employee.firstName, ' ', employee.lastName)}`
       );
     },
   },
@@ -144,12 +148,18 @@ const columns: TableColumn<Attendance>[] = [
     header: ({ column }) => getHeader(column, 'Czytnik'),
     cell: ({ row }) => {
       return h(
-        resolveComponent('NuxtLink'),
-        {
-          to: `/dashboard/readers/${row.getValue('reader').id}`,
-          class: 'text-primary underline',
-        },
-        () => `${row.getValue('reader').name}`
+        (() => {
+          const reader = row.getValue('reader') as { id: string; name: string };
+          if (!reader) return '';
+          return h(
+            resolveComponent('NuxtLink'),
+            {
+              to: `/dashboard/readers/${reader.id}`,
+              class: 'text-primary underline',
+            },
+            () => `${reader.name}`
+          );
+        })()
       );
     },
   },

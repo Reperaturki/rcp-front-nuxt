@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { TableColumn } from "@nuxt/ui/dist/module";
+import type { TableColumn } from '@nuxt/ui';
 
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
 const api = useApi();

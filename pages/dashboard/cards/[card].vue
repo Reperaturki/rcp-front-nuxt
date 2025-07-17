@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { TableColumn, BreadcrumbItem } from "@nuxt/ui/dist/module";
-import { FetchError } from "ofetch";
+import type { TableColumn, BreadcrumbItem } from '@nuxt/ui';
+import { FetchError } from 'ofetch';
 
-definePageMeta({ layout: "admin" });
+definePageMeta({ layout: 'admin' });
 
 const route = useRoute();
 const router = useRouter();
@@ -29,62 +29,62 @@ type Card = {
 
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Karty",
-    to: "/dashboard/cards",
+    label: 'Karty',
+    to: '/dashboard/cards',
   },
 ];
 
 const columns: TableColumn<Card>[] = [
   {
-    accessorKey: "id",
-    header: "ID",
-    cell: ({ row }) => row.getValue("id"),
+    accessorKey: 'id',
+    header: 'ID',
+    cell: ({ row }) => row.getValue('id'),
   },
   {
-    accessorKey: "key",
-    header: "Klucz",
-    cell: ({ row }) => row.getValue("key"),
+    accessorKey: 'key',
+    header: 'Klucz',
+    cell: ({ row }) => row.getValue('key'),
   },
   {
-    accessorKey: "employee",
-    header: "Pracownik",
+    accessorKey: 'employee',
+    header: 'Pracownik',
     cell: ({ row }) => {
-      const employee: any = row.getValue("employee");
+      const employee: any = row.getValue('employee');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/employees/${employee.id}`,
-          class: "text-primary underline",
+          class: 'text-primary underline',
         },
         () => `${employee.firstName} ${employee.lastName}`
       );
     },
   },
   {
-    accessorKey: "createdAt",
-    header: "Utworzono",
+    accessorKey: 'createdAt',
+    header: 'Utworzono',
     cell: ({ row }) => {
-      const createdAt: Date = new Date(row.getValue("createdAt"));
+      const createdAt: Date = new Date(row.getValue('createdAt'));
       return (
-        createdAt.toLocaleDateString("pl-PL") +
-        " " +
-        createdAt.toLocaleTimeString("pl-PL")
+        createdAt.toLocaleDateString('pl-PL') +
+        ' ' +
+        createdAt.toLocaleTimeString('pl-PL')
       );
     },
   },
   {
-    accessorKey: "updatedAt",
-    header: "Zmodyfikowano",
+    accessorKey: 'updatedAt',
+    header: 'Zmodyfikowano',
     cell: ({ row }) => {
-      const updatedAt: Date = new Date(row.getValue("updatedAt"));
+      const updatedAt: Date = new Date(row.getValue('updatedAt'));
       return (
-        updatedAt.toLocaleDateString("pl-PL") +
-        " " +
-        updatedAt.toLocaleTimeString("pl-PL")
+        updatedAt.toLocaleDateString('pl-PL') +
+        ' ' +
+        updatedAt.toLocaleTimeString('pl-PL')
       );
     },
   },
@@ -96,21 +96,21 @@ const deleteCard = async () => {
   try {
     await api.card.deleteCard({ cardId });
 
-    router.push("/dashboard/cards");
+    router.push('/dashboard/cards');
   } catch (e: any) {
     if (e instanceof FetchError) {
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   }
