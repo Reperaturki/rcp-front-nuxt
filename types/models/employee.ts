@@ -4,6 +4,10 @@ export interface GetAllEmployeesResponse {
     firstName: string;
     middleName: string | null;
     lastName: string;
+    department: {
+      id: string;
+      name: string;
+    } | null;
     metadata?: Record<string, any>;
     createdAt: Date;
     updatedAt: Date;
@@ -21,6 +25,10 @@ export interface GetOneEmployeeResponse {
   metadata?: Record<string, any>;
   createdAt: Date;
   updatedAt: Date;
+  department: {
+    id: string;
+    name: string;
+  } | null;
   cards: {
     id: string;
     key: string;
@@ -58,6 +66,7 @@ export interface CreateEmployeeResponse {
   firstName: string;
   middleName: string | null;
   lastName: string;
+  departmentId: string | null;
   metadata?: Record<string, any>;
   createdAt: Date;
   updatedAt: Date;
@@ -68,6 +77,7 @@ export interface UpdateEmployeeResponse {
   firstName: string;
   middleName: string | null;
   lastName: string;
+  departmentId: string | null;
   metadata?: Record<string, any>;
   createdAt: Date;
   updatedAt: Date;

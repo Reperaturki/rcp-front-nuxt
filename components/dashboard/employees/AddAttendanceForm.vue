@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from "#ui/types";
-import { FetchError } from "ofetch";
-import type { RegisterAttendanceRequest } from "~/types/schemas/attendance";
+import type { FormSubmitEvent } from '#ui/types';
+import { FetchError } from 'ofetch';
+import type { RegisterAttendanceRequest } from '~/types/schemas/attendance';
+import { z } from 'zod';
+import type { GetAllReadersRequest } from '~/types/schemas/cardReader';
+import type { GetAllCardReadersResponse } from '~/types/models/cardReader';
 
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
 const api = useApi();
@@ -14,36 +17,25 @@ const route = useRoute();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 const isLoading = ref(false);
-const cardKey =
-  typeof route.query.cardKey === "string" ? route.query.cardKey : "";
+const cardKey = typeof route.query.cardKey === 'string' ? route.query.cardKey : '';
 const firstName =
-  typeof route.query.employeeFirstName === "string"
-    ? route.query.employeeFirstName
-    : "";
+  typeof route.query.employeeFirstName === 'string' ? route.query.employeeFirstName : '';
 const lastName =
-  typeof route.query.employeeLastName === "string"
-    ? route.query.employeeLastName
-    : "";
+  typeof route.query.employeeLastName === 'string' ? route.query.employeeLastName : '';
 const fullName = `${firstName} ${lastName}`.trim();
-const readerOptions = ref<{ label: string; id?: string }[]>([
+const readerOptions = ref<
   {
-    label: "Wejściowy",
-    id: undefined,
-  },
-  {
-    label: "Wyjściowy",
-    id: undefined,
-  },
-]);
+    id: string;
+    label: string;
+  }[]
+>([]);
 
-const state = reactive<
-  Partial<RegisterAttendanceRequest> & { date?: string; time?: string }
->({
+const state = reactive<Partial<RegisterAttendanceRequest> & { date: string; time: string }>({
   cardKey: cardKey,
   readerId: undefined,
   dateTimeRead: Date.now(),
-  date: undefined,
-  time: undefined,
+  date: new Date().toISOString().slice(0, 10),
+  time: new Date().toTimeString().slice(0, 5),
 });
 
 onMounted(async () => {
@@ -53,31 +45,32 @@ onMounted(async () => {
       offset: 0,
     });
 
-    readerOptions.value[0].id = readers.readers.find(
-      (reader) => reader.type === "ENTRY"
-    )?.id;
+    const entryReader = readers.readers.find((reader) => reader.type === 'ENTRY');
+    const exitReader = readers.readers.find((reader) => reader.type === 'EXIT');
 
-    readerOptions.value[1].id = readers.readers.find(
-      (reader) => reader.type === "EXIT"
-    )?.id;
-
-    if (!readerOptions.value[0].id || !readerOptions.value[1].id) {
+    if (!entryReader || !exitReader) {
       toast.add({
-        title: "Wystąpił błąd podczas pobierania czytników",
+        title: 'Wystąpił błąd podczas pobierania czytników',
         description:
-          "Musisz mieć co najmniej jeden czytnik wejściowy i wyjściowy aby manipulować obecnością ręcznie",
-        color: "error",
+          'Musisz mieć co najmniej jeden czytnik wejściowy i wyjściowy aby manipulować obecnością ręcznie',
+        color: 'error',
         duration: 5000,
       });
     } else {
-      state.readerId = readerOptions.value[0].id;
+      state.readerId = entryReader?.id;
+      readerOptions.value.push(
+        { id: entryReader.id, label: entryReader.type },
+        { id: exitReader.id, label: exitReader.type }
+      );
+
+      console.log(readerOptions.value);
     }
   } catch (e: any) {
     if (e instanceof FetchError) {
       toast.add({
-        title: "Wystąpił błąd podczas pobierania czytników",
+        title: 'Wystąpił błąd podczas pobierania czytników',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
     }
   }
@@ -86,12 +79,12 @@ onMounted(async () => {
 const isDeleting = ref(false);
 
 const onKeyDown = (e: KeyboardEvent) => {
-  isDeleting.value = e.key === "Backspace";
+  isDeleting.value = e.key === 'Backspace';
 };
 
 const onDateInput = (e: Event) => {
   const input = e.target as HTMLInputElement;
-  let value = input.value.replace(/\D/g, "");
+  let value = input.value.replace(/\D/g, '');
 
   if (value.length > 8) value = value.slice(0, 8);
 
@@ -109,7 +102,7 @@ const onDateInput = (e: Event) => {
 
 const onTimeInput = (e: Event) => {
   const input = e.target as HTMLInputElement;
-  let value = input.value.replace(/\D/g, "");
+  let value = input.value.replace(/\D/g, '');
 
   if (value.length > 5) value = value.slice(0, 5);
 
@@ -132,15 +125,6 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
 
   try {
     state.dateTimeRead = new Date(`${state.date}T${state.time}`).getTime();
-    console.log(state.dateTimeRead);
-
-    if (
-      !state.readerId ||
-      !state.cardKey ||
-      typeof state.dateTimeRead !== "number"
-    ) {
-      throw new Error("Missing required attendance data");
-    }
 
     await api.attendance.registerEmployeeAttendance({
       readerId: state.readerId as string,
@@ -153,9 +137,9 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd dodawania obecności",
-          description: "Podane dane są błędne",
-          color: "error",
+          title: 'Błąd dodawania obecności',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -163,17 +147,17 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   } finally {
@@ -201,11 +185,7 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
         </UFormField>
 
         <UFormField
-          :label="
-            state.readerId === readerOptions[0].id
-              ? 'Data wejścia'
-              : 'Data wyjścia'
-          "
+          :label="state.readerId === readerOptions[0]?.id ? 'Data wejścia' : 'Data wyjścia'"
           name="date"
         >
           <UInput
@@ -220,11 +200,7 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
         </UFormField>
 
         <UFormField
-          :label="
-            state.readerId === readerOptions[0].id
-              ? 'Godzina wejścia'
-              : 'Godzina wyjścia'
-          "
+          :label="state.readerId === readerOptions[0]?.id ? 'Godzina wejścia' : 'Godzina wyjścia'"
           name="time"
         >
           <UInput
@@ -239,9 +215,7 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
         </UFormField>
 
         <div class="pt-2">
-          <UButton type="submit" block :loading="isLoading">
-            Dodaj obecność
-          </UButton>
+          <UButton type="submit" block :loading="isLoading"> Dodaj obecność </UButton>
         </div>
       </UForm>
     </UCard>

@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import type { FormSubmitEvent, BreadcrumbItem } from "#ui/types";
-import { FetchError } from "ofetch";
-import {
-  UpdateEmployeeSchema,
-  type UpdateEmployeeRequest,
-} from "~/types/schemas/employee";
+import type { FormSubmitEvent, BreadcrumbItem } from '#ui/types';
+import { FetchError } from 'ofetch';
+import { UpdateEmployeeSchema, type UpdateEmployeeRequest } from '~/types/schemas/employee';
 
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
 const route = useRoute();
@@ -16,38 +13,46 @@ const router = useRouter();
 const toast = useToast();
 
 const employeeId = route.params.employee as string;
-
 const employee = ref<any>(null);
-const isLoading = ref(true);
 
+const isLoading = ref(true);
 const editable = ref(false);
 
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Pracownicy",
-    to: "/dashboard/employees",
+    label: 'Pracownicy',
+    to: '/dashboard/employees',
   },
 ];
 
 const deleteEmployee = async (): Promise<void> => {
   await api.employee.delete({ id: employeeId });
-  router.push("/dashboard/employees");
+  router.push('/dashboard/employees');
 };
+
+const departments = ref<{ name: string; id?: string }[]>([
+  {
+    name: 'Wejściowy',
+    id: undefined,
+  },
+  {
+    name: 'Wyjściowy',
+    id: undefined,
+  },
+]);
 
 const updateEmployeeState = reactive<Partial<UpdateEmployeeRequest>>({
   employeeId: employeeId,
-  firstName: "",
+  firstName: '',
   middleName: null,
-  lastName: "",
+  lastName: '',
 });
 
-const updateEmployee = async (
-  event: FormSubmitEvent<UpdateEmployeeRequest>
-) => {
+const updateEmployee = async (event: FormSubmitEvent<UpdateEmployeeRequest>) => {
   event.preventDefault();
 
   try {
@@ -56,6 +61,7 @@ const updateEmployee = async (
       firstName: event.data.firstName,
       lastName: event.data.lastName,
       middleName: event.data.middleName || null,
+      departmentId: event.data.departmentId,
     });
 
     editable.value = false;
@@ -65,9 +71,9 @@ const updateEmployee = async (
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd edycji danych pracownika",
-          description: "Podane dane są błędne",
-          color: "error",
+          title: 'Błąd edycji danych pracownika',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -75,17 +81,17 @@ const updateEmployee = async (
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   }
@@ -116,18 +122,18 @@ const unassignEmployment = async (employmentId: string): Promise<void> => {
     await fetchEmployee();
 
     toast.add({
-      title: "Sukces",
-      description: "Etat zostały usunięty poprawnie.",
-      color: "success",
+      title: 'Sukces',
+      description: 'Etat zostały usunięty poprawnie.',
+      color: 'success',
       duration: 3000,
     });
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd usuwania etatu",
-          description: "Podane dane są błędne",
-          color: "error",
+          title: 'Błąd usuwania etatu',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -135,17 +141,17 @@ const unassignEmployment = async (employmentId: string): Promise<void> => {
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   }
@@ -166,8 +172,7 @@ onMounted(async () => {
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">
         Dane pracownika {{ employee.firstName }}
-        {{ employee.middleName ? employee.middleName + " " : ""
-        }}{{ employee.lastName }}
+        {{ employee.middleName ? employee.middleName + ' ' : '' }}{{ employee.lastName }}
       </h1>
       <div class="flex gap-5 items-center justify-center">
         <UModal
@@ -199,11 +204,7 @@ onMounted(async () => {
       <template #header>
         <div class="flex justify-between items-center">
           <span class="text-lg font-bold">Informacje podstawowe</span>
-          <UButton
-            icon="i-heroicons-pencil-square"
-            @click="editable = !editable"
-            color="primary"
-          >
+          <UButton icon="i-heroicons-pencil-square" @click="editable = !editable" color="primary">
             Edytuj dane
           </UButton>
         </div>
@@ -247,6 +248,14 @@ onMounted(async () => {
             class="cursor-not-allowed w-full"
           />
         </UFormField>
+        <UFormField label="Dział firmy" name="departmentId">
+          <USelect
+            class="w-full bg-zinc-150 dark:bg-zinc-800"
+            v-model="updateEmployeeState.departmentId"
+            value-key="id"
+            :items="departments"
+          />
+        </UFormField>
         <UFormField label="Data dodania" name="createdAt">
           <UInput
             :model-value="new Date(employee.createdAt).toLocaleString('pl-PL')"
@@ -272,12 +281,7 @@ onMounted(async () => {
               icon="i-heroicons-x-mark"
               label="Anuluj"
             />
-            <UButton
-              color="primary"
-              icon="i-heroicons-check"
-              label="Zapisz zmiany"
-              type="submit"
-            />
+            <UButton color="primary" icon="i-heroicons-check" label="Zapisz zmiany" type="submit" />
           </div>
         </template>
       </UForm>
@@ -323,8 +327,7 @@ onMounted(async () => {
           :to="`/dashboard/leaves/${leave.id}`"
           class="text-sm font-mediumw-full p-2 border rounded-md bg-white dark:bg-zinc-900"
         >
-          📅 {{ new Date(leave.date).toLocaleDateString("pl-PL") }},
-          {{ leave.hours }}h
+          📅 {{ new Date(leave.date).toLocaleDateString('pl-PL') }}, {{ leave.hours }}h
         </NuxtLink>
       </div>
     </UCard>
@@ -346,16 +349,13 @@ onMounted(async () => {
           :key="record.id"
           class="text-sm flex justify-between items-center font-mediumw-full p-2 border rounded-md bg-white dark:bg-zinc-900"
         >
-          <NuxtLink
-            class="grow"
-            :to="`/dashboard/employment/${record.employmentType.id}`"
-          >
+          <NuxtLink class="grow" :to="`/dashboard/employment/${record.employmentType.id}`">
             🧾 {{ record.employmentType.name }} – od
-            {{ new Date(record.startDate).toLocaleDateString("pl-PL") }}
+            {{ new Date(record.startDate).toLocaleDateString('pl-PL') }}
             {{
               record.endDate
-                ? " do " + new Date(record.endDate).toLocaleDateString("pl-PL")
-                : "Bez daty zakończenia"
+                ? ' do ' + new Date(record.endDate).toLocaleDateString('pl-PL')
+                : 'Bez daty zakończenia'
             }}
           </NuxtLink>
           <div>
@@ -388,9 +388,7 @@ onMounted(async () => {
     <UCard class="bg-zinc-100 dark:bg-zinc-800">
       <template #header>
         <div class="flex justify-between">
-          <h2 class="text-md font-bold">
-            Preferowane godziny rozpoczęcia pracy
-          </h2>
+          <h2 class="text-md font-bold">Preferowane godziny rozpoczęcia pracy</h2>
           <UButton
             label="Przypisz nowe godziny"
             icon="i-heroicons-clock"
@@ -406,11 +404,11 @@ onMounted(async () => {
         >
           <div class="text-sm">
             🕒{{ pref.startTime }} - od
-            {{ new Date(pref.startDate).toLocaleDateString("pl-PL") }}
+            {{ new Date(pref.startDate).toLocaleDateString('pl-PL') }}
             {{
               pref.endDate
-                ? " do " + new Date(pref.endDate).toLocaleDateString("pl-PL")
-                : "Bez daty zakończenia"
+                ? ' do ' + new Date(pref.endDate).toLocaleDateString('pl-PL')
+                : 'Bez daty zakończenia'
             }}
           </div>
         </li>
