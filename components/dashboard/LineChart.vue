@@ -35,7 +35,7 @@ const chartOptions = computed(() => ({
 
     router.push({
       name: 'dashboard-attendance-daily',
-      query: { day: clickedLabel },
+      query: { date: clickedLabel },
     });
   },
 }));
