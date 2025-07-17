@@ -104,7 +104,7 @@ const fetchEmployee = async () => {
   updateEmployeeState.firstName = employee.value.firstName;
   updateEmployeeState.lastName = employee.value.lastName;
   updateEmployeeState.middleName = employee.value.middleName;
-  updateEmployeeState.departmentId = employee.value.department.id;
+  updateEmployeeState.departmentId = employee.value.department?.id ?? '';
   if (breadcrumbItems.length < 3) {
     breadcrumbItems.push({
       label: `${employee.value.firstName} ${employee.value.lastName}`,

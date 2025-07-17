@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { TableColumn, BreadcrumbItem } from "#ui/types";
+import type { TableColumn, BreadcrumbItem } from '#ui/types';
 
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
 const api = useApi();
@@ -29,39 +29,39 @@ const employees = ref<any[]>([]);
 
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Pracownicy",
-    to: "/dashboard/employees",
+    label: 'Pracownicy',
+    to: '/dashboard/employees',
   },
 ];
 
 const columns: TableColumn<Employee>[] = [
   {
-    accessorKey: "id",
-    header: "ID",
+    accessorKey: 'id',
+    header: 'ID',
     cell: ({ row }) => {
-      const id = row.getValue("id");
+      const id = row.getValue('id');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/employees/${id}`,
-          class: "text-primary underline",
+          class: 'text-primary underline',
         },
         () => `#${id}`
       );
     },
   },
   {
-    accessorKey: "firstName",
-    header: "Imię",
+    accessorKey: 'firstName',
+    header: 'Imię',
     cell: ({ row }) => {
-      const id = row.getValue("id");
-      const name = row.getValue("firstName");
+      const id = row.getValue('id');
+      const name = row.getValue('firstName');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/employees/${id}`,
           class: `text-primary`,
@@ -71,13 +71,13 @@ const columns: TableColumn<Employee>[] = [
     },
   },
   {
-    accessorKey: "middleName",
-    header: "Drugie imię",
+    accessorKey: 'middleName',
+    header: 'Drugie imię',
     cell: ({ row }) => {
-      const id = row.getValue("id");
-      const middleName = row.getValue("middleName") || "-";
+      const id = row.getValue('id');
+      const middleName = row.getValue('middleName') || '-';
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/employees/${id}`,
           class: `text-primary`,
@@ -87,13 +87,13 @@ const columns: TableColumn<Employee>[] = [
     },
   },
   {
-    accessorKey: "lastName",
-    header: "Nazwisko",
+    accessorKey: 'lastName',
+    header: 'Nazwisko',
     cell: ({ row }) => {
-      const id = row.getValue("id");
-      const lastName = row.getValue("lastName");
+      const id = row.getValue('id');
+      const lastName = row.getValue('lastName');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/employees/${id}`,
           class: `text-primary`,
@@ -103,26 +103,30 @@ const columns: TableColumn<Employee>[] = [
     },
   },
   {
-    accessorKey: "createdAt",
-    header: "Dodano",
+    accessorKey: 'department',
+    header: 'Dział firmy',
     cell: ({ row }) => {
-      const createdAt: Date = new Date(row.getValue("createdAt"));
-      return (
-        createdAt.toLocaleDateString("pl-PL") +
-        " " +
-        createdAt.toLocaleTimeString("pl-PL")
+      const department = row.getValue('department') as { name: string; id: string };
+
+      return h(
+        resolveComponent('NuxtLink'),
+        {
+          to: `/dashboard/departments/${department.id}`,
+          class: `text-primary underline`,
+        },
+        () => department.name
       );
     },
   },
   {
-    accessorKey: "updatedAt",
-    header: "Zaktualizowano",
+    accessorKey: 'createdAt',
+    header: 'Dodano',
     cell: ({ row }) => {
-      const updatedAt: Date = new Date(row.getValue("updatedAt"));
+      const createdAt: Date = new Date(row.getValue('createdAt'));
       return (
-        updatedAt.toLocaleDateString("pl-PL") +
-        " " +
-        updatedAt.toLocaleTimeString("pl-PL")
+        createdAt.toLocaleDateString('pl-PL') +
+        ' ' +
+        createdAt.toLocaleTimeString('pl-PL')
       );
     },
   },
@@ -141,8 +145,8 @@ const getEmployees = async () => {
     total.value = Math.ceil(result.count / limit.value);
   } catch (e: any) {
     toast.add({
-      title: "Błąd pobierania pracowników",
-      color: "error",
+      title: 'Błąd pobierania pracowników',
+      color: 'error',
       description: e,
     });
   }
@@ -176,11 +180,7 @@ onMounted(async () => {
           :data="employees"
       /></UCard>
       <div class="pt-5 w-full flex items-center justify-center">
-        <UPagination
-          v-model:page="page"
-          :total="total"
-          :items-per-page="limit"
-        />
+        <UPagination v-model:page="page" :total="total" :items-per-page="limit" />
       </div>
     </div>
     <div v-else>Brak pracowników</div>
