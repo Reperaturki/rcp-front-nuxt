@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ROUTES } from "../constants/routes";
+import { ROUTES } from '../constants/routes';
 
 const router = useRouter();
 const toast = useToast();
@@ -11,7 +11,7 @@ const isSidebarOpen = ref(false);
 const logout = async () => {
   await api.auth.logout();
   sessionStorage.session = null;
-  toast.add({ title: "Wylogowano", color: "neutral" });
+  toast.add({ title: 'Wylogowano', color: 'neutral' });
   window.location.reload();
 };
 </script>
@@ -23,7 +23,7 @@ const logout = async () => {
     <!-- Sidebar (mobile overlay + desktop fixed) -->
     <aside
       :class="[
-        'fixed inset-y-0 left-0 z-40 w-64 transform bg-zinc-50 dark:bg-zinc-900 border-r border-gray-200 dark:border-zinc-800 transition-transform duration-200 ease-in-out',
+        'fixed inset-y-0 left-0 z-40 w-70 transform bg-zinc-50 dark:bg-zinc-900 border-r border-gray-200 dark:border-zinc-800 transition-transform duration-200 ease-in-out',
         { '-translate-x-full': !isSidebarOpen, 'translate-x-0': isSidebarOpen },
         'lg:translate-x-0 lg:static lg:inset-0',
       ]"
@@ -43,6 +43,12 @@ const logout = async () => {
               active-class="text-primary font-semibold"
               @click="isSidebarOpen = false"
               >👥 Pracownicy</ULink
+            >
+            <ULink
+              to="/dashboard/departments"
+              active-class="text-primary font-semibold"
+              @click="isSidebarOpen = false"
+              >🏢 Oddziały</ULink
             >
             <ULink
               to="/dashboard/attendance"
@@ -97,21 +103,21 @@ const logout = async () => {
               active-class="text-primary font-semibold"
               @click="isSidebarOpen = false"
             >
-              Zaproszenia
+              ✉️ Zaproszenia
             </ULink>
             <ULink
               to="/dashboard/attendance/daily"
               active-class="text-primary font-semibold"
               @click="isSidebarOpen = false"
             >
-              Wszystkie odczyty
+              📈 Wszystkie odczyty
             </ULink>
             <ULink
               to="/dashboard/attendance/unregistered"
               active-class="text-primary font-semibold"
               @click="isSidebarOpen = false"
             >
-              Odczyty nieprzypisanych kart
+              ❌ Odczyty nieprzypisanych kart
             </ULink>
           </nav>
         </div>

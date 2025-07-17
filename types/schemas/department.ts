@@ -18,3 +18,9 @@ export const UpdateDepartmentSchema = z.object({
 });
 
 export type UpdateDepartmentRequest = z.infer<typeof UpdateDepartmentSchema>;
+
+export const GetDepartmentDetailsSchema = z.object({
+  departmentId: z.string().uuid('Department id must be UUID'),
+});
+
+export type GetDepartmentDetailsRequest = z.infer<typeof GetDepartmentDetailsSchema>;

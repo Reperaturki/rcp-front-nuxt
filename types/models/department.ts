@@ -3,6 +3,7 @@ export interface GetAllDepartmentsResponse {
     id: string;
     name: string;
     createdAt: Date;
+    updatedAt: Date;
   }[];
 }
 
@@ -24,4 +25,11 @@ export interface UpdateDepartmentResponse {
 
 export interface DeleteDepartmentResponse {
   message: string;
+}
+
+export interface GetDepartmentDetailsResponse {
+  id: string;
+  name: string;
+  createdAt: Date;
+  updatedAt: Date;
 }

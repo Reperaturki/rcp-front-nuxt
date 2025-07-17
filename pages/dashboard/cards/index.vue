@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { TableColumn, BreadcrumbItem } from "@nuxt/ui/dist/module";
+import type { TableColumn, BreadcrumbItem } from '@nuxt/ui/';
 
-definePageMeta({ layout: "admin" });
+definePageMeta({ layout: 'admin' });
 
 const api = useApi();
 const cards = ref<any[]>([]);
@@ -27,83 +27,83 @@ type Card = {
 
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Karty",
-    to: "/dashboard/cards",
+    label: 'Karty',
+    to: '/dashboard/cards',
   },
 ];
 
 const columns: TableColumn<Card>[] = [
   {
-    accessorKey: "id",
-    header: "ID",
+    accessorKey: 'id',
+    header: 'ID',
     cell: ({ row }) => {
-      const cardId = row.getValue("id");
+      const cardId = row.getValue('id');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/cards/${cardId}`,
-          class: "text-primary underline",
+          class: 'text-primary underline',
         },
         () => `#${cardId}`
       );
     },
   },
   {
-    accessorKey: "key",
-    header: "Klucz",
+    accessorKey: 'key',
+    header: 'Klucz',
     cell: ({ row }) => {
-      const cardId = row.getValue("id");
-      const key = row.getValue("key");
+      const cardId = row.getValue('id');
+      const key = row.getValue('key');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/cards/${cardId}`,
-          class: "text-primary underline",
+          class: 'text-primary underline',
         },
         () => `${key}`
       );
     },
   },
   {
-    accessorKey: "employee",
-    header: "Pracownik",
+    accessorKey: 'employee',
+    header: 'Pracownik',
     cell: ({ row }) => {
-      const employee: any = row.getValue("employee");
+      const employee: any = row.getValue('employee');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/employees/${employee.id}`,
-          class: "text-primary underline",
+          class: 'text-primary underline',
         },
         () => `${employee.firstName} ${employee.lastName}`
       );
     },
   },
   {
-    accessorKey: "createdAt",
-    header: "Utworzono",
+    accessorKey: 'createdAt',
+    header: 'Utworzono',
     cell: ({ row }) => {
-      const createdAt: Date = new Date(row.getValue("createdAt"));
+      const createdAt: Date = new Date(row.getValue('createdAt'));
       return (
-        createdAt.toLocaleDateString("pl-PL") +
-        " " +
-        createdAt.toLocaleTimeString("pl-PL")
+        createdAt.toLocaleDateString('pl-PL') +
+        ' ' +
+        createdAt.toLocaleTimeString('pl-PL')
       );
     },
   },
   {
-    accessorKey: "updatedAt",
-    header: "Zmodyfikowano",
+    accessorKey: 'updatedAt',
+    header: 'Zmodyfikowano',
     cell: ({ row }) => {
-      const updatedAt: Date = new Date(row.getValue("updatedAt"));
+      const updatedAt: Date = new Date(row.getValue('updatedAt'));
       return (
-        updatedAt.toLocaleDateString("pl-PL") +
-        " " +
-        updatedAt.toLocaleTimeString("pl-PL")
+        updatedAt.toLocaleDateString('pl-PL') +
+        ' ' +
+        updatedAt.toLocaleTimeString('pl-PL')
       );
     },
   },
@@ -144,11 +144,7 @@ onMounted(async () => {
       </UCard>
 
       <div class="pt-5 w-full flex items-center justify-center">
-        <UPagination
-          v-model:page="page"
-          :total="total"
-          :items-per-page="limit"
-        />
+        <UPagination v-model:page="page" :total="total" :items-per-page="limit" />
       </div>
 
       <div class="space-y-2">

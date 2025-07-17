@@ -1,0 +1,207 @@
+<script setup lang="ts">
+import type { BreadcrumbItem, FormSubmitEvent } from '#ui/types';
+import { FetchError } from 'ofetch';
+import {
+  UpdateCardReaderSchema,
+  type UpdateCardReaderRequest,
+} from '~/types/schemas/cardReader';
+import {
+  UpdateDepartmentSchema,
+  type UpdateDepartmentRequest,
+} from '~/types/schemas/department';
+
+definePageMeta({ layout: 'admin' });
+
+const route = useRoute();
+const departmentId = route.params.department as string;
+const api = useApi();
+const department = ref<any>(null);
+const isLoading = ref(true);
+const editable = ref(false);
+const router = useRouter();
+const toast = useToast();
+
+const breadcrumbItems: BreadcrumbItem[] = [
+  {
+    label: 'Panel administracyjny',
+    to: '/dashboard',
+  },
+  {
+    label: 'Oddziały',
+    to: '/dashboard/departments',
+  },
+];
+const updateDepartmentState = reactive<UpdateDepartmentRequest>({
+  departmentId: departmentId,
+  name: '',
+});
+
+onMounted(async () => {
+  fetchDepartment();
+});
+const onSubmit = async (event: FormSubmitEvent<UpdateDepartmentRequest>) => {
+  event.preventDefault();
+  try {
+    await api.department.update({
+      departmentId: updateDepartmentState.departmentId,
+      name: updateDepartmentState.name,
+    });
+
+    editable.value = false;
+
+    await fetchDepartment();
+
+    toast.add({
+      title: 'Sukces',
+      description: 'Dane oddziału zostały zaktualizowane poprawnie.',
+      color: 'success',
+      duration: 3000,
+    });
+  } catch (e: any) {
+    if (e instanceof FetchError) {
+      if (e.statusCode === 422) {
+        toast.add({
+          title: 'Błąd edycji danych oddziału',
+          description: 'Podane dane są błędne',
+          color: 'error',
+          duration: 3000,
+        });
+
+        return;
+      }
+
+      toast.add({
+        title: 'Wystąpił błąd',
+        description: e.message,
+        color: 'error',
+      });
+      return;
+    }
+
+    toast.add({
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
+      duration: 3000,
+    });
+  }
+};
+const fetchDepartment = async () => {
+  department.value = await api.department.getDepartmentDetails({ departmentId });
+  breadcrumbItems.push({
+    label: `${department.value.name}`,
+    to: `/dashboard/departments/${department.value.id}`,
+  });
+  isLoading.value = false;
+
+  updateDepartmentState.name = department.value.name;
+};
+const deleteDepartment = async (): Promise<void> => {
+  await api.department.delete({ departmentId });
+  router.push('/dashboard/departments');
+};
+const cancelEdit = () => {
+  updateDepartmentState.name = department.value.name;
+
+  editable.value = false;
+};
+</script>
+
+<template>
+  <div class="space-y-6" v-if="!isLoading">
+    <UBreadcrumb :items="breadcrumbItems">
+      <template #separator>
+        <span class="mx-2 text-(--ui-text-muted)">/</span>
+      </template>
+    </UBreadcrumb>
+    <div class="flex justify-between">
+      <h1 class="text-2xl font-bold">Szczegóły oddziału</h1>
+      <UModal
+        title="Usuwanie oddziału"
+        description="Czy napewno chcesz usunąć oddział?"
+        :dismissible="false"
+      >
+        <UButton label="Usuń oddział" color="error" />
+
+        <template #footer>
+          <UButton
+            label="Usuń czytnik"
+            icon="i-heroicons-x-mark"
+            color="error"
+            @click="deleteDepartment"
+          />
+        </template>
+      </UModal>
+    </div>
+
+    <UCard class="bg-zinc-100 dark:bg-zinc-800">
+      <template #header>
+        <div class="flex justify-between items-center">
+          <span class="text-lg font-bold">Dane oddziału</span>
+          <UButton
+            icon="i-heroicons-pencil-square"
+            @click="editable = !editable"
+            color="primary"
+          >
+            Edytuj dane
+          </UButton>
+        </div>
+      </template>
+      <UForm
+        :schema="UpdateDepartmentSchema"
+        :state="updateDepartmentState"
+        @submit="onSubmit"
+        class="flex flex-col gap-4"
+      >
+        <UFormField label="ID" name="readerId">
+          <UInput
+            v-model="departmentId"
+            disabled
+            :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
+            class="cursor-not-allowed w-full"
+          />
+        </UFormField>
+        <UFormField label="Nazwa" name="name">
+          <UInput
+            v-model="updateDepartmentState.name"
+            :disabled="!editable"
+            :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
+            :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"
+          />
+        </UFormField>
+        <UFormField label="Utworzono" name="createdAt">
+          <UInput
+            :model-value="new Date(department.createdAt).toLocaleString('pl-PL')"
+            disabled
+            :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
+            class="cursor-not-allowed w-full"
+          />
+        </UFormField>
+        <UFormField label="Zmodyfikowano" name="updatedAt">
+          <UInput
+            :model-value="new Date(department.updatedAt).toLocaleString('pl-PL')"
+            disabled
+            :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
+            class="cursor-not-allowed w-full"
+          />
+        </UFormField>
+        <template v-if="editable">
+          <div class="flex gap-2">
+            <UButton
+              @click="cancelEdit"
+              color="error"
+              icon="i-heroicons-x-mark"
+              label="Anuluj"
+            />
+            <UButton
+              color="primary"
+              icon="i-heroicons-check"
+              label="Zapisz zmiany"
+              type="submit"
+            />
+          </div>
+        </template>
+      </UForm>
+    </UCard>
+  </div>
+</template>

@@ -220,11 +220,13 @@ const loadReads = async (date: CalendarDate | null) => {
 };
 
 onMounted(async () => {
-  selectedDate.value = new CalendarDate(
-    Number(route.query.date?.slice(0, 4)),
-    Number(route.query.date?.slice(5, 7)),
-    Number(route.query.date?.slice(8))
-  );
+  if (route.query.date) {
+    selectedDate.value = new CalendarDate(
+      Number(route.query.date?.slice(0, 4)),
+      Number(route.query.date?.slice(5, 7)),
+      Number(route.query.date?.slice(8))
+    );
+  }
 });
 </script>
 

@@ -1,6 +1,7 @@
 import type {
   CreateDepartmentRequest,
   DeleteDepartmentRequest,
+  GetDepartmentDetailsRequest,
   UpdateDepartmentRequest,
 } from '~/types/schemas/department';
 import BaseApi from '../common/BaseApi';
@@ -8,6 +9,7 @@ import type {
   CreateDepartmentResponse,
   DeleteDepartmentResponse,
   GetAllDepartmentsResponse,
+  GetDepartmentDetailsResponse,
   UpdateDepartmentResponse,
 } from '~/types/models/department';
 
@@ -46,6 +48,16 @@ export default class DepartmentApi extends BaseApi {
         body: {
           name: data.name,
         },
+      }
+    );
+  }
+
+  getDepartmentDetails(data: GetDepartmentDetailsRequest) {
+    return this._restClient.clientSideFetch<GetDepartmentDetailsResponse>(
+      `/${data.departmentId}`,
+      {
+        method: 'GET',
+        credentials: 'include',
       }
     );
   }
