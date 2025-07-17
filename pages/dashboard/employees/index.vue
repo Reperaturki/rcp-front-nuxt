@@ -20,6 +20,10 @@ type Employee = {
   firstName: string;
   middleName: string;
   lastName: string;
+  department: {
+    id: string;
+    name: string;
+  };
   metadata?: Record<string, any>;
   createdAt: Date;
   updatedAt: Date;
@@ -108,14 +112,18 @@ const columns: TableColumn<Employee>[] = [
     cell: ({ row }) => {
       const department = row.getValue('department') as { name: string; id: string };
 
-      return h(
-        resolveComponent('NuxtLink'),
-        {
-          to: `/dashboard/departments/${department.id}`,
-          class: `text-primary underline`,
-        },
-        () => department.name
-      );
+      if (department) {
+        return h(
+          resolveComponent('NuxtLink'),
+          {
+            to: `/dashboard/departments/${department.id}`,
+            class: `text-primary underline`,
+          },
+          () => department.name
+        );
+      } else {
+        return 'Nieprzypisany';
+      }
     },
   },
   {
