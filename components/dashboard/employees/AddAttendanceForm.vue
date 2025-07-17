@@ -2,13 +2,6 @@
 import type { FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
 import type { RegisterAttendanceRequest } from '~/types/schemas/attendance';
-import { z } from 'zod';
-import type { GetAllReadersRequest } from '~/types/schemas/cardReader';
-import type { GetAllCardReadersResponse } from '~/types/models/cardReader';
-
-definePageMeta({
-  layout: 'admin',
-});
 
 const api = useApi();
 const toast = useToast();
@@ -62,8 +55,6 @@ onMounted(async () => {
         { id: entryReader.id, label: entryReader.type },
         { id: exitReader.id, label: exitReader.type }
       );
-
-      console.log(readerOptions.value);
     }
   } catch (e: any) {
     if (e instanceof FetchError) {

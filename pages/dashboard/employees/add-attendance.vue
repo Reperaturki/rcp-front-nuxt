@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { BreadcrumbItem } from "#ui/types";
-import AddAttendanceForm from "~/components/dashboard/employees/AddAttendanceForm.vue";
-import { useRoute } from "vue-router";
+import type { BreadcrumbItem } from '#ui/types';
+import AddAttendanceForm from '~/components/dashboard/employees/AddAttendanceForm.vue';
+import { useRoute } from 'vue-router';
 
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
 const route = useRoute();
@@ -12,15 +12,15 @@ const employeeId = route.query.employeeId as string;
 
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Pracownicy",
+    label: 'Pracownicy',
     to: `/dashboard/employees/${employeeId}`,
   },
   {
-    label: "Dodaj obecność",
+    label: 'Dodaj obecność',
     to: `${route.fullPath}`,
   },
 ];
@@ -34,9 +34,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
       </template>
     </UBreadcrumb>
   </div>
-  <div
-    class="flex min-h-11/12 items-center justify-center bg-zinc-100 dark:bg-zinc-950 px-4"
-  >
+  <div class="flex min-h-11/12 items-center justify-center bg-zinc-100 dark:bg-zinc-950 px-4">
     <AddAttendanceForm />
   </div>
 </template>

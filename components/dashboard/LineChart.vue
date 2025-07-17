@@ -9,26 +9,42 @@ import {
   CategoryScale,
   Filler,
   Tooltip,
-} from "chart.js";
-import { Line } from "vue-chartjs";
+} from 'chart.js';
+import type { ChartEvent } from 'chart.js/dist/core/core.plugins';
+import { Line } from 'vue-chartjs';
+
+const router = useRouter();
 
 const props = defineProps<{
   chartData: any;
 }>();
 
-console.log(props.chartData);
-
 const colorMode = useColorMode();
 
 const borderColor = computed(() =>
-  colorMode.value === "dark" ? "#22c55e" : "#15803d"
+  colorMode.value === 'dark' ? '#22c55e' : '#15803d'
 );
+
+const chartOptions = computed(() => ({
+  responsive: true,
+  onClick: (event: ChartEvent, elements: any[]) => {
+    if (!elements.length) return;
+
+    const pointIndex = elements[0].index;
+    const clickedLabel = props.chartData.labels[pointIndex];
+
+    router.push({
+      name: 'dashboard-attendance-daily',
+      query: { day: clickedLabel },
+    });
+  },
+}));
 
 const lineChartData = computed(() => ({
   labels: props.chartData.labels,
   datasets: [
     {
-      label: "Odczyty",
+      label: 'Odczyty',
       data: props.chartData.datasets[0].data,
       borderColor: borderColor.value,
       backgroundColor: borderColor.value,
@@ -51,5 +67,5 @@ ChartJS.register(
 </script>
 
 <template>
-  <Line class="max-h-96" :data="lineChartData" />
+  <Line class="max-h-96" :data="lineChartData" :options="chartOptions" />
 </template>

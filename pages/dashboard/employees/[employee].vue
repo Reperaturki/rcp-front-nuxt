@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { FormSubmitEvent, BreadcrumbItem } from '#ui/types';
 import { FetchError } from 'ofetch';
-import { UpdateEmployeeSchema, type UpdateEmployeeRequest } from '~/types/schemas/employee';
+import {
+  UpdateEmployeeSchema,
+  type UpdateEmployeeRequest,
+} from '~/types/schemas/employee';
 
 definePageMeta({
   layout: 'admin',
@@ -34,22 +37,14 @@ const deleteEmployee = async (): Promise<void> => {
   router.push('/dashboard/employees');
 };
 
-const departments = ref<{ name: string; id?: string }[]>([
-  {
-    name: 'Wejściowy',
-    id: undefined,
-  },
-  {
-    name: 'Wyjściowy',
-    id: undefined,
-  },
-]);
+const departments = ref<{ id: string; label: string }[]>([]);
 
 const updateEmployeeState = reactive<Partial<UpdateEmployeeRequest>>({
   employeeId: employeeId,
   firstName: '',
   middleName: null,
   lastName: '',
+  departmentId: '',
 });
 
 const updateEmployee = async (event: FormSubmitEvent<UpdateEmployeeRequest>) => {
@@ -63,10 +58,16 @@ const updateEmployee = async (event: FormSubmitEvent<UpdateEmployeeRequest>) => 
       middleName: event.data.middleName || null,
       departmentId: event.data.departmentId,
     });
-
     editable.value = false;
 
     await fetchEmployee();
+
+    toast.add({
+      title: 'Sukces',
+      description: 'Dane pracownika zostały zmodyfikowane',
+      color: 'success',
+      duration: 3000,
+    });
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
@@ -103,6 +104,7 @@ const fetchEmployee = async () => {
   updateEmployeeState.firstName = employee.value.firstName;
   updateEmployeeState.lastName = employee.value.lastName;
   updateEmployeeState.middleName = employee.value.middleName;
+  updateEmployeeState.departmentId = employee.value.department.id;
   if (breadcrumbItems.length < 3) {
     breadcrumbItems.push({
       label: `${employee.value.firstName} ${employee.value.lastName}`,
@@ -110,6 +112,15 @@ const fetchEmployee = async () => {
     });
   }
   isLoading.value = false;
+};
+
+const fetchDepartments = async () => {
+  const result = await api.department.getAllDepartments();
+
+  departments.value = result.departments.map((dept) => ({
+    id: dept.id,
+    label: dept.name,
+  }));
 };
 
 const unassignEmployment = async (employmentId: string): Promise<void> => {
@@ -159,7 +170,17 @@ const unassignEmployment = async (employmentId: string): Promise<void> => {
 
 onMounted(async () => {
   await fetchEmployee();
+  await fetchDepartments();
 });
+
+const cancelEdit = () => {
+  updateEmployeeState.firstName = employee.value.firstName;
+  updateEmployeeState.middleName = employee.value.middleName;
+  updateEmployeeState.lastName = employee.value.lastName;
+  updateEmployeeState.departmentId = employee.value.departmentId;
+
+  editable.value = false;
+};
 </script>
 
 <template>
@@ -172,7 +193,8 @@ onMounted(async () => {
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">
         Dane pracownika {{ employee.firstName }}
-        {{ employee.middleName ? employee.middleName + ' ' : '' }}{{ employee.lastName }}
+        {{ employee.middleName ? employee.middleName + ' ' : ''
+        }}{{ employee.lastName }}
       </h1>
       <div class="flex gap-5 items-center justify-center">
         <UModal
@@ -204,7 +226,11 @@ onMounted(async () => {
       <template #header>
         <div class="flex justify-between items-center">
           <span class="text-lg font-bold">Informacje podstawowe</span>
-          <UButton icon="i-heroicons-pencil-square" @click="editable = !editable" color="primary">
+          <UButton
+            icon="i-heroicons-pencil-square"
+            @click="editable = !editable"
+            color="primary"
+          >
             Edytuj dane
           </UButton>
         </div>
@@ -250,10 +276,12 @@ onMounted(async () => {
         </UFormField>
         <UFormField label="Dział firmy" name="departmentId">
           <USelect
-            class="w-full bg-zinc-150 dark:bg-zinc-800"
             v-model="updateEmployeeState.departmentId"
             value-key="id"
             :items="departments"
+            :disabled="!editable"
+            :ui="{ base: 'bg-zinc-50 dark:bg-zinc-950' }"
+            :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"
           />
         </UFormField>
         <UFormField label="Data dodania" name="createdAt">
@@ -276,12 +304,17 @@ onMounted(async () => {
         <template v-if="editable">
           <div class="flex gap-2">
             <UButton
-              @click="editable = false"
+              @click="cancelEdit"
               color="error"
               icon="i-heroicons-x-mark"
               label="Anuluj"
             />
-            <UButton color="primary" icon="i-heroicons-check" label="Zapisz zmiany" type="submit" />
+            <UButton
+              color="primary"
+              icon="i-heroicons-check"
+              label="Zapisz zmiany"
+              type="submit"
+            />
           </div>
         </template>
       </UForm>
@@ -327,7 +360,8 @@ onMounted(async () => {
           :to="`/dashboard/leaves/${leave.id}`"
           class="text-sm font-mediumw-full p-2 border rounded-md bg-white dark:bg-zinc-900"
         >
-          📅 {{ new Date(leave.date).toLocaleDateString('pl-PL') }}, {{ leave.hours }}h
+          📅 {{ new Date(leave.date).toLocaleDateString('pl-PL') }},
+          {{ leave.hours }}h
         </NuxtLink>
       </div>
     </UCard>
@@ -349,7 +383,10 @@ onMounted(async () => {
           :key="record.id"
           class="text-sm flex justify-between items-center font-mediumw-full p-2 border rounded-md bg-white dark:bg-zinc-900"
         >
-          <NuxtLink class="grow" :to="`/dashboard/employment/${record.employmentType.id}`">
+          <NuxtLink
+            class="grow"
+            :to="`/dashboard/employment/${record.employmentType.id}`"
+          >
             🧾 {{ record.employmentType.name }} – od
             {{ new Date(record.startDate).toLocaleDateString('pl-PL') }}
             {{

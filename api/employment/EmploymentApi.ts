@@ -1,4 +1,4 @@
-import BaseApi from "../common/BaseApi";
+import BaseApi from '../common/BaseApi';
 import type {
   CreateEmploymentTypeResponse,
   AssignEmploymentResponse,
@@ -7,7 +7,7 @@ import type {
   GetPreferredWorkingHoursResponse,
   SetPreferredWorkingHoursResponse,
   GetEmploymentTypeByIdResponse,
-} from "../../../rcp-types/api/models/employment";
+} from '../../../rcp-types/api/models/employment';
 import type {
   CreateEmploymentTypeRequest,
   AssignEmploymentRequest,
@@ -15,23 +15,23 @@ import type {
   GetPreferredWorkingHoursRequest,
   SetPreferredWorkingHoursRequest,
   GetEmploymentTypeByIdRequest,
-} from "../../../rcp-types/api/schemas/employment";
+} from '../../../rcp-types/api/schemas/employment';
 import type {
   DeleteEmploymentTypeRequest,
   UnassignEmploymentRequest,
-} from "~/types/schemas/employment";
+} from '~/types/schemas/employment';
 import type {
   DeleteEmploymentTypeResponse,
   UnassignEmploymentResponse,
-} from "~/types/models/employment";
+} from '~/types/models/employment';
 
 export default class EmploymentApi extends BaseApi {
   create(data: CreateEmploymentTypeRequest) {
     return this._restClient.clientSideFetch<CreateEmploymentTypeResponse>(
-      "/employment-type",
+      '/employment-type',
       {
-        method: "POST",
-        credentials: "include",
+        method: 'POST',
+        credentials: 'include',
         body: data,
       }
     );
@@ -41,18 +41,18 @@ export default class EmploymentApi extends BaseApi {
     return this._restClient.clientSideFetch<DeleteEmploymentTypeResponse>(
       `/employment-type/${data.employmentId}`,
       {
-        method: "DELETE",
-        credentials: "include",
+        method: 'DELETE',
+        credentials: 'include',
       }
     );
   }
 
   getAllType() {
     return this._restClient.clientSideFetch<GetAllEmploymentTypesResponse>(
-      "employment-types",
+      'employment-types',
       {
-        method: "GET",
-        credentials: "include",
+        method: 'GET',
+        credentials: 'include',
       }
     );
   }
@@ -61,18 +61,18 @@ export default class EmploymentApi extends BaseApi {
     return this._restClient.clientSideFetch<GetEmploymentTypeByIdResponse>(
       `employment-types/${data.employmentTypeId}`,
       {
-        method: "GET",
-        credentials: "include",
+        method: 'GET',
+        credentials: 'include',
       }
     );
   }
 
   assignToEmployee(data: AssignEmploymentRequest) {
     return this._restClient.clientSideFetch<AssignEmploymentResponse>(
-      "assign-employment",
+      'assign-employment',
       {
-        method: "POST",
-        credentials: "include",
+        method: 'POST',
+        credentials: 'include',
         body: data,
       }
     );
@@ -82,8 +82,8 @@ export default class EmploymentApi extends BaseApi {
     return this._restClient.clientSideFetch<UnassignEmploymentResponse>(
       `unassign-employment/${data.employeeId}/${data.employmentTypeId}`,
       {
-        method: "DELETE",
-        credentials: "include",
+        method: 'DELETE',
+        credentials: 'include',
       }
     );
   }
@@ -92,18 +92,18 @@ export default class EmploymentApi extends BaseApi {
     return this._restClient.clientSideFetch<GetEmployeeEmploymentResponse>(
       `employee-employment/${data.employeeId}`,
       {
-        method: "GET",
-        credentials: "include",
+        method: 'GET',
+        credentials: 'include',
       }
     );
   }
 
   setPreferredWorkingHoursForEmployee(data: SetPreferredWorkingHoursRequest) {
     return this._restClient.clientSideFetch<SetPreferredWorkingHoursResponse>(
-      "preferred-working-hours",
+      'preferred-working-hours',
       {
-        method: "POST",
-        credentials: "include",
+        method: 'POST',
+        credentials: 'include',
         body: data,
       }
     );
@@ -113,8 +113,8 @@ export default class EmploymentApi extends BaseApi {
     return this._restClient.clientSideFetch<GetPreferredWorkingHoursResponse>(
       `preferred-working-hours/${data.employeeId}`,
       {
-        method: "GET",
-        credentials: "include",
+        method: 'GET',
+        credentials: 'include',
       }
     );
   }

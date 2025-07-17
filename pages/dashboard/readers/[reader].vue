@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import type { BreadcrumbItem, FormSubmitEvent } from "#ui/types";
-import { FetchError } from "ofetch";
-import {
-  UpdateCardReaderSchema,
-  type UpdateCardReaderRequest,
-} from "~/types/schemas/cardReader";
+import type { BreadcrumbItem, FormSubmitEvent } from '#ui/types';
+import { FetchError } from 'ofetch';
+import { UpdateCardReaderSchema, type UpdateCardReaderRequest } from '~/types/schemas/cardReader';
 
-definePageMeta({ layout: "admin" });
+definePageMeta({ layout: 'admin' });
 
 const route = useRoute();
 const readerId = route.params.reader as string;
@@ -19,32 +16,32 @@ const toast = useToast();
 
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Czytniki",
-    to: "/dashboard/readers",
+    label: 'Czytniki',
+    to: '/dashboard/readers',
   },
 ];
 const allowedTypes = ref([
   {
-    label: "Wejściowy",
-    value: "ENTRY",
+    label: 'Wejściowy',
+    value: 'ENTRY',
   },
   {
-    label: "Wyjściowy",
-    value: "EXIT",
+    label: 'Wyjściowy',
+    value: 'EXIT',
   },
   {
-    label: "Obustronny",
-    value: "BOTH",
+    label: 'Obustronny',
+    value: 'BOTH',
   },
 ]);
 const updateReaderState = reactive<UpdateCardReaderRequest>({
   readerId: readerId,
-  name: "",
-  type: "ENTRY",
+  name: '',
+  type: 'ENTRY',
 });
 
 onMounted(async () => {
@@ -64,18 +61,18 @@ const onSubmit = async (event: FormSubmitEvent<UpdateCardReaderRequest>) => {
     await fetchReader();
 
     toast.add({
-      title: "Sukces",
-      description: "Dane czytnika zostały zaktualizowane poprawnie.",
-      color: "success",
+      title: 'Sukces',
+      description: 'Dane czytnika zostały zaktualizowane poprawnie.',
+      color: 'success',
       duration: 3000,
     });
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd edycji danych pracownika",
-          description: "Podane dane są błędne",
-          color: "error",
+          title: 'Błąd edycji danych pracownika',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -83,17 +80,17 @@ const onSubmit = async (event: FormSubmitEvent<UpdateCardReaderRequest>) => {
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   }
@@ -111,10 +108,9 @@ const fetchReader = async () => {
 };
 const deleteReader = async (): Promise<void> => {
   await api.cardReader.delete({ readerId });
-  router.push("/dashboard/readers");
+  router.push('/dashboard/readers');
 };
 const cancelEdit = () => {
-  updateReaderState.readerId = readerId;
   updateReaderState.name = reader.value.name;
   updateReaderState.type = reader.value.type;
 
@@ -153,11 +149,7 @@ const cancelEdit = () => {
       <template #header>
         <div class="flex justify-between items-center">
           <span class="text-lg font-bold">Dane czytnika</span>
-          <UButton
-            icon="i-heroicons-pencil-square"
-            @click="editable = !editable"
-            color="primary"
-          >
+          <UButton icon="i-heroicons-pencil-square" @click="editable = !editable" color="primary">
             Edytuj dane
           </UButton>
         </div>
@@ -204,18 +196,8 @@ const cancelEdit = () => {
         </UFormField>
         <template v-if="editable">
           <div class="flex gap-2">
-            <UButton
-              @click="cancelEdit"
-              color="error"
-              icon="i-heroicons-x-mark"
-              label="Anuluj"
-            />
-            <UButton
-              color="primary"
-              icon="i-heroicons-check"
-              label="Zapisz zmiany"
-              type="submit"
-            />
+            <UButton @click="cancelEdit" color="error" icon="i-heroicons-x-mark" label="Anuluj" />
+            <UButton color="primary" icon="i-heroicons-check" label="Zapisz zmiany" type="submit" />
           </div>
         </template>
       </UForm>

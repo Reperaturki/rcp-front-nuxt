@@ -1,16 +1,17 @@
-import BaseApi from "./common/BaseApi";
-import type Configuration from "./common/Configuration";
-import AuthApi from "./auth/AuthApi";
-import UserApi from "./user/UserApi";
-import AttendanceApi from "./attendance/AttendanceApi";
-import CardApi from "./card/CardApi";
-import CardReaderApi from "./cardReader/CardReaderApi";
-import EmployeeApi from "./employee/EmployeeApi";
-import EmploymentApi from "./employment/EmploymentApi";
-import HolidayApi from "./holiday/HolidayApi";
-import LeaveApi from "./leave/LeaveApi";
-import WorkdayAdjustmentApi from "./workdayAdjustment/WorkdayAdjustmentApi";
-import StatisticsApi from "./statistics/StatisticsApi";
+import BaseApi from './common/BaseApi';
+import type Configuration from './common/Configuration';
+import AuthApi from './auth/AuthApi';
+import UserApi from './user/UserApi';
+import AttendanceApi from './attendance/AttendanceApi';
+import CardApi from './card/CardApi';
+import CardReaderApi from './cardReader/CardReaderApi';
+import EmployeeApi from './employee/EmployeeApi';
+import EmploymentApi from './employment/EmploymentApi';
+import HolidayApi from './holiday/HolidayApi';
+import LeaveApi from './leave/LeaveApi';
+import WorkdayAdjustmentApi from './workdayAdjustment/WorkdayAdjustmentApi';
+import StatisticsApi from './statistics/StatisticsApi';
+import DepartmentApi from './department/DepartmentApi';
 
 export default class Api extends BaseApi {
   auth: AuthApi;
@@ -24,34 +25,39 @@ export default class Api extends BaseApi {
   leave: LeaveApi;
   workdayAdjustment: WorkdayAdjustmentApi;
   statistics: StatisticsApi;
+  department: DepartmentApi;
 
   constructor(configuration: Configuration) {
     super(configuration);
-    this.auth = new AuthApi({ ...configuration, prefix: "auth" });
-    this.user = new UserApi({ ...configuration, prefix: "user" });
+    this.auth = new AuthApi({ ...configuration, prefix: 'auth' });
+    this.user = new UserApi({ ...configuration, prefix: 'user' });
     this.attendance = new AttendanceApi({
       ...configuration,
-      prefix: "attendance",
+      prefix: 'attendance',
     });
-    this.card = new CardApi({ ...configuration, prefix: "card" });
+    this.card = new CardApi({ ...configuration, prefix: 'card' });
     this.cardReader = new CardReaderApi({
       ...configuration,
-      prefix: "card-reader",
+      prefix: 'card-reader',
     });
-    this.employee = new EmployeeApi({ ...configuration, prefix: "employee" });
+    this.employee = new EmployeeApi({ ...configuration, prefix: 'employee' });
     this.employment = new EmploymentApi({
       ...configuration,
-      prefix: "employment",
+      prefix: 'employment',
     });
-    this.holiday = new HolidayApi({ ...configuration, prefix: "holiday" });
-    this.leave = new LeaveApi({ ...configuration, prefix: "leave" });
+    this.holiday = new HolidayApi({ ...configuration, prefix: 'holiday' });
+    this.leave = new LeaveApi({ ...configuration, prefix: 'leave' });
     this.workdayAdjustment = new WorkdayAdjustmentApi({
       ...configuration,
-      prefix: "workday-adjustment",
+      prefix: 'workday-adjustment',
     });
     this.statistics = new StatisticsApi({
       ...configuration,
-      prefix: "statistics",
+      prefix: 'statistics',
+    });
+    this.department = new DepartmentApi({
+      ...configuration,
+      prefix: 'department',
     });
   }
 }
