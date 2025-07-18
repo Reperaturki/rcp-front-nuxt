@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import * as z from "zod";
-import type { FormSubmitEvent } from "#ui/types";
-import { FetchError } from "ofetch";
-import { TYPE } from "vue-toastification";
-import { ROUTES } from "@/constants/routes";
+import * as z from 'zod';
+import type { FormSubmitEvent } from '#ui/types';
+import { FetchError } from 'ofetch';
+import { TYPE } from 'vue-toastification';
+import { ROUTES } from '@/constants/routes';
 
 const api = useApi();
 const router = useRouter();
@@ -15,15 +15,15 @@ const sessionStore = useSessionStore();
 const showPassword = ref<boolean>(false);
 
 const schema = z.object({
-  email: z.string().email("Podaj poprawny adres email"),
-  password: z.string().min(8, "Hasło musi mieć minimum 8 znaków"),
+  email: z.string().email('Podaj poprawny adres email'),
+  password: z.string().min(8, 'Hasło musi mieć minimum 8 znaków'),
 });
 
 type Schema = z.output<typeof schema>;
 
 const state = reactive<Partial<Schema>>({
-  email: "",
-  password: "",
+  email: '',
+  password: '',
 });
 
 const toast = useToast();
@@ -43,14 +43,20 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
 
     sessionStore.session = response?.user;
 
-    router.push(ROUTES.DASHBOARD_PAGE);
+    if (sessionStore.session?.role.name === 'admin') {
+      router.push(ROUTES.DASHBOARD_PAGE);
+    } else if (sessionStore.session?.role.name === 'leavesRequester') {
+      router.push(ROUTES.LEAVES_REQUEST_PAGE);
+    } else {
+      router.push(ROUTES.ROOT_PAGE);
+    }
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 401) {
         toast.add({
-          title: "Błąd logowania",
-          description: "Nieprawidłowy email lub hasło",
-          color: "error",
+          title: 'Błąd logowania',
+          description: 'Nieprawidłowy email lub hasło',
+          color: 'error',
           duration: 3000,
         });
 
@@ -59,9 +65,9 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   } finally {
@@ -77,12 +83,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
         <h1 class="text-xl font-bold text-center">Logowanie</h1>
       </template>
 
-      <UForm
-        :schema="schema"
-        :state="state"
-        @submit="onSubmit"
-        class="space-y-4"
-      >
+      <UForm :schema="schema" :state="state" @submit="onSubmit" class="space-y-4">
         <UFormField label="Email" name="email">
           <UInput class="w-full" v-model="state.email" type="email" />
         </UFormField>
@@ -114,9 +115,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
         </p>
 
         <div class="pt-2">
-          <UButton type="submit" block :loading="isLoading">
-            Zaloguj się
-          </UButton>
+          <UButton type="submit" block :loading="isLoading"> Zaloguj się </UButton>
         </div>
       </UForm>
     </UCard>

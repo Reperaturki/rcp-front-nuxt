@@ -24,12 +24,30 @@ const state = reactive<Partial<CreateEmployeeRequest>>({
 });
 
 const fetchDepartments = async () => {
-  const result = await api.department.getAllDepartments();
+  try {
+    const result = await api.department.getAllDepartments();
 
-  departments.value = result.departments.map((dept) => ({
-    id: dept.id,
-    label: dept.name,
-  }));
+    departments.value = result.departments.map((dept) => ({
+      id: dept.id,
+      label: dept.name,
+    }));
+  } catch (e: any) {
+    if (e instanceof FetchError) {
+      toast.add({
+        title: 'Wystąpił błąd podczas pobierania oddziałów',
+        description: e.message,
+        color: 'error',
+      });
+      return;
+    }
+
+    toast.add({
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
+      duration: 3000,
+    });
+  }
 };
 
 const onSubmit = async (event: FormSubmitEvent<CreateEmployeeRequest>) => {

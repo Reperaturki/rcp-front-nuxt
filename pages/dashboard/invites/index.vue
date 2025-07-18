@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { TableColumn, BreadcrumbItem } from "#ui/types";
+import type { TableColumn, BreadcrumbItem } from '#ui/types';
 
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
 type Invite = {
@@ -10,7 +10,10 @@ type Invite = {
   accepted: boolean;
   acceptedAt: Date | null;
   email: string;
-  role: string;
+  role: {
+    id: string;
+    name: string;
+  };
   expiresAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -22,48 +25,46 @@ const isLoading = ref(true);
 
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Zaproszenia",
-    to: "/dashboard/invites",
+    label: 'Zaproszenia',
+    to: '/dashboard/invites',
   },
 ];
 
 const columns: TableColumn<Invite>[] = [
   {
-    accessorKey: "id",
-    header: "ID",
+    accessorKey: 'id',
+    header: 'ID',
     cell: ({ row }) => {
-      const id = row.getValue("id");
+      const id = row.getValue('id');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/invites/${id}`,
-          class: "underline text-primary",
+          class: 'underline text-primary',
         },
         () => `#${id}`
       );
     },
   },
   {
-    accessorKey: "email",
-    header: "Email",
+    accessorKey: 'email',
+    header: 'Email',
     cell: ({ row }) => {
-      const email = row.getValue("email");
+      const email = row.getValue('email');
       return email;
     },
   },
   {
     // accessorKey: "accepted",
-    accessorKey: "id",
-    header: "Status",
+    accessorKey: 'id',
+    header: 'Status',
     cell: ({ row }) => {
-      const id = row.getValue("id");
-      const accepted = invites.value.find(
-        (invite) => invite.id === id
-      ).accepted;
+      const id = row.getValue('id');
+      const accepted = invites.value.find((invite) => invite.id === id).accepted;
       const acceptedAtRaw: Date | null = invites.value.find(
         (invite) => invite.id === id
       ).acceptedAt;
@@ -73,10 +74,10 @@ const columns: TableColumn<Invite>[] = [
       if (accepted && acceptedAtRaw) {
         const acceptedAt: Date = new Date(acceptedAtRaw);
         return h(
-          resolveComponent("UBadge"),
+          resolveComponent('UBadge'),
           {
-            color: "success",
-            variant: "subtle",
+            color: 'success',
+            variant: 'subtle',
           },
           () =>
             `Zaakceptowane: ${acceptedAt.toLocaleDateString()} ${acceptedAt.toLocaleTimeString()}`
@@ -85,19 +86,19 @@ const columns: TableColumn<Invite>[] = [
       const expiresAt: Date = new Date(expiresAtRaw);
       if (new Date() > expiresAt) {
         return h(
-          resolveComponent("UBadge"),
+          resolveComponent('UBadge'),
           {
-            color: "error",
-            variant: "subtle",
+            color: 'error',
+            variant: 'subtle',
           },
           () => `Wygasło`
         );
       }
       return h(
-        resolveComponent("UBadge"),
+        resolveComponent('UBadge'),
         {
-          color: "neutral",
-          variant: "subtle",
+          color: 'neutral',
+          variant: 'subtle',
         },
         () =>
           `Oczekuje do: ${expiresAt.toLocaleDateString()} ${expiresAt.toLocaleTimeString()}`
@@ -105,32 +106,26 @@ const columns: TableColumn<Invite>[] = [
     },
   },
   {
-    accessorKey: "role",
-    header: "Rola użytkownika",
+    accessorKey: 'role',
+    header: 'Rola użytkownika',
     cell: ({ row }) => {
-      const role = row.getValue("role");
-      if (role === "user") {
-        return "Użytkownik";
-      }
-      if (role === "admin") {
-        return "Administrator";
-      }
-      return role;
+      const role = row.getValue('role') as { id: string; name: string };
+      return role.name;
     },
   },
   {
-    accessorKey: "createdAt",
-    header: "Utworzone",
+    accessorKey: 'createdAt',
+    header: 'Utworzone',
     cell: ({ row }) => {
-      const createdAt: Date = new Date(row.getValue("createdAt"));
+      const createdAt: Date = new Date(row.getValue('createdAt'));
       return `${createdAt.toLocaleDateString()} ${createdAt.toLocaleTimeString()}`;
     },
   },
   {
-    accessorKey: "updatedAt",
-    header: "Zaktualizowano",
+    accessorKey: 'updatedAt',
+    header: 'Zaktualizowano',
     cell: ({ row }) => {
-      const updatedAt: Date = new Date(row.getValue("updatedAt"));
+      const updatedAt: Date = new Date(row.getValue('updatedAt'));
       return `${updatedAt.toLocaleDateString()} ${updatedAt.toLocaleTimeString()}`;
     },
   },

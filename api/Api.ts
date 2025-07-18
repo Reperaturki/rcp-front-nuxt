@@ -12,6 +12,7 @@ import LeaveApi from './leave/LeaveApi';
 import WorkdayAdjustmentApi from './workdayAdjustment/WorkdayAdjustmentApi';
 import StatisticsApi from './statistics/StatisticsApi';
 import DepartmentApi from './department/DepartmentApi';
+import RoleApi from './roles/RoleApi';
 
 export default class Api extends BaseApi {
   auth: AuthApi;
@@ -26,6 +27,7 @@ export default class Api extends BaseApi {
   workdayAdjustment: WorkdayAdjustmentApi;
   statistics: StatisticsApi;
   department: DepartmentApi;
+  roles: RoleApi;
 
   constructor(configuration: Configuration) {
     super(configuration);
@@ -58,6 +60,10 @@ export default class Api extends BaseApi {
     this.department = new DepartmentApi({
       ...configuration,
       prefix: 'department',
+    });
+    this.roles = new RoleApi({
+      ...configuration,
+      prefix: 'role',
     });
   }
 }

@@ -1,13 +1,17 @@
-import { FetchError } from "ofetch";
-import type { GetMeResponse } from "../types/models/user";
-import { ROUTES } from "../constants/routes";
+import type { GetMeResponse } from '../types/models/user';
 
-export const useSessionStore = defineStore("session", () => {
+export const useSessionStore = defineStore('session', () => {
   const session = ref<null | GetMeResponse>(null);
 
   const isAuthenticated = computed(() => !!session.value);
   const isActive = computed(() => session.value?.isActive);
-  const isAdmin = computed(() => session.value?.role === "admin");
+  const isAdmin = computed(() => session.value?.role.name === 'admin');
+  const isLeavesRequester = computed(
+    () => session.value?.role.name === 'leavesRequester'
+  );
+  const isLeavesManager = computed(
+    () => session.value?.role.name === 'leavesManager'
+  );
 
   const fetchSession = async () => {
     const api = useApi();
@@ -23,7 +27,7 @@ export const useSessionStore = defineStore("session", () => {
 
       errorHandler.handleFetchErrorSSR(
         fetchError,
-        "Błąd podczas ładowania profilu użytkownika"
+        'Błąd podczas ładowania profilu użytkownika'
       );
       return;
     }
@@ -37,5 +41,7 @@ export const useSessionStore = defineStore("session", () => {
     isAuthenticated,
     isActive,
     isAdmin,
+    isLeavesRequester,
+    isLeavesManager,
   };
 });
