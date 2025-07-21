@@ -1,8 +1,9 @@
 <script setup lang="ts">
+//******VARIABLES/STATES*********
 const props = defineProps({
   class: {
     type: [String, Array, Object],
-    default: "",
+    default: '',
   },
 });
 </script>

@@ -1,43 +1,40 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from "#ui/types";
+import type { FormSubmitEvent } from '#ui/types';
 import {
   CreateCardReaderSchema,
   type CreateCardReaderRequest,
-} from "~/types/schemas/cardReader";
-import { FetchError } from "ofetch";
+} from '~/types/schemas/cardReader';
+import { FetchError } from 'ofetch';
 
-definePageMeta({
-  layout: "admin",
-});
-
+//******HOOKS*********
 const api = useApi();
 const toast = useToast();
 const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 
+//******VARIABLES/STATES*********
 const isLoading = ref(false);
-
 const allowedTypes = ref([
   {
-    label: "Wejściowy",
-    value: "ENTRY",
+    label: 'Wejściowy',
+    value: 'ENTRY',
   },
   {
-    label: "Wyjściowy",
-    value: "EXIT",
+    label: 'Wyjściowy',
+    value: 'EXIT',
   },
   {
-    label: "Obustronny",
-    value: "BOTH",
+    label: 'Obustronny',
+    value: 'BOTH',
   },
 ]);
-
 const state = reactive<Partial<CreateCardReaderRequest>>({
-  name: "",
-  type: "",
+  name: '',
+  type: '',
 });
 
+//******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<CreateCardReaderRequest>) => {
   event.preventDefault();
   selfClosingToast.dismiss();
@@ -51,14 +48,14 @@ const onSubmit = async (event: FormSubmitEvent<CreateCardReaderRequest>) => {
       type: event.data.type,
     });
 
-    router.push("/dashboard/readers");
+    router.push('/dashboard/readers');
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd tworzenia czytnika",
-          description: "Podane dane są błędne",
-          color: "error",
+          title: 'Błąd tworzenia czytnika',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -66,18 +63,18 @@ const onSubmit = async (event: FormSubmitEvent<CreateCardReaderRequest>) => {
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
 
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   } finally {
@@ -108,12 +105,7 @@ const onSubmit = async (event: FormSubmitEvent<CreateCardReaderRequest>) => {
         </UFormField>
 
         <div class="pt-2">
-          <UButton
-            label="Dodaj czytnik"
-            block
-            :loading="isLoading"
-            type="submit"
-          />
+          <UButton label="Dodaj czytnik" block :loading="isLoading" type="submit" />
         </div>
       </UForm>
     </UCard>

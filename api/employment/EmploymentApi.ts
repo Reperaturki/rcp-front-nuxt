@@ -7,7 +7,9 @@ import type {
   GetPreferredWorkingHoursResponse,
   SetPreferredWorkingHoursResponse,
   GetEmploymentTypeByIdResponse,
-} from '../../../rcp-types/api/models/employment';
+  DeleteEmploymentTypeResponse,
+  UnassignEmploymentResponse,
+} from '../../types/models/employment';
 import type {
   CreateEmploymentTypeRequest,
   AssignEmploymentRequest,
@@ -15,15 +17,9 @@ import type {
   GetPreferredWorkingHoursRequest,
   SetPreferredWorkingHoursRequest,
   GetEmploymentTypeByIdRequest,
-} from '../../../rcp-types/api/schemas/employment';
-import type {
   DeleteEmploymentTypeRequest,
   UnassignEmploymentRequest,
-} from '~/types/schemas/employment';
-import type {
-  DeleteEmploymentTypeResponse,
-  UnassignEmploymentResponse,
-} from '~/types/models/employment';
+} from '../../types/schemas/employment';
 
 export default class EmploymentApi extends BaseApi {
   create(data: CreateEmploymentTypeRequest) {

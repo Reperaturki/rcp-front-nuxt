@@ -2,26 +2,27 @@
 import type { FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
 import {
-  CreateEmployeeSchema,
-  type CreateEmployeeRequest,
-} from '../../../types/schemas/employee';
-import {
   CreateDepartmentSchema,
   type CreateDepartmentRequest,
 } from '~/types/schemas/department';
+import { Roles } from '~/constants/roles';
 
+//******HOOKS*********
 const api = useApi();
 const toast = useToast();
 const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 
+//******VARIABLES/STATES*********
 const isLoading = ref(false);
-
+const leaveRequesters = ref<{ id: string; label: string }[]>([]);
 const state = reactive<Partial<CreateDepartmentRequest>>({
   name: '',
+  userId: '',
 });
 
+//******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<CreateDepartmentRequest>) => {
   event?.preventDefault();
   selfClosingToast.dismiss();
@@ -32,6 +33,7 @@ const onSubmit = async (event: FormSubmitEvent<CreateDepartmentRequest>) => {
   try {
     await api.department.create({
       name: state.name as string,
+      userId: state.userId as string,
     });
 
     router.push('/dashboard/departments');
@@ -66,6 +68,52 @@ const onSubmit = async (event: FormSubmitEvent<CreateDepartmentRequest>) => {
     isLoading.value = false;
   }
 };
+const fetchLeavesRequester = async () => {
+  try {
+    const data = await api.user.getUserByRole({ role: Roles.LEAVES_REQUESTER });
+
+    data.users.forEach((user) => {
+      const requester = {
+        id: user.id,
+        label: user.email,
+      };
+
+      if (!user.department) {
+        leaveRequesters.value.push(requester);
+      }
+    });
+  } catch (e: any) {
+    if (e instanceof FetchError) {
+      if (e.statusCode === 422) {
+        toast.add({
+          title: 'Błąd pobierania danych użytkowników zbiorowych',
+          description: 'Podane dane są błędne',
+          color: 'error',
+          duration: 3000,
+        });
+
+        return;
+      }
+
+      toast.add({
+        title: 'Błąd pobierania danych użytkowników zbiorowych',
+        description: e.message,
+        color: 'error',
+      });
+      return;
+    }
+
+    toast.add({
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
+      duration: 3000,
+    });
+  }
+};
+onMounted(async () => {
+  await fetchLeavesRequester();
+});
 </script>
 
 <template>
@@ -86,6 +134,14 @@ const onSubmit = async (event: FormSubmitEvent<CreateDepartmentRequest>) => {
             class="w-full bg-zinc-150 dark:bg-zinc-800"
             v-model="state.name"
             type="text"
+          />
+        </UFormField>
+        <UFormField label="Mail (konta zbiorowego)" name="departmentId">
+          <USelect
+            v-model="state.userId"
+            value-key="id"
+            :items="leaveRequesters"
+            class="w-full"
           />
         </UFormField>
         <div class="pt-2">

@@ -1,15 +1,9 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from "#ui/types";
-import { FetchError } from "ofetch";
-import {
-  SetPreferredWorkingHoursSchema,
-  type SetPreferredWorkingHoursRequest,
-} from "~/types/schemas/employment";
+import type { FormSubmitEvent } from '#ui/types';
+import { FetchError } from 'ofetch';
+import { type SetPreferredWorkingHoursRequest } from '~/types/schemas/employment';
 
-definePageMeta({
-  layout: "admin",
-});
-
+//******HOOKS*********
 const route = useRoute();
 const api = useApi();
 const toast = useToast();
@@ -17,70 +11,30 @@ const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 
+//******VARIABLES/STATES*********
 const isLoading = ref(false);
-
 const employeeId = route.query.employeeId as string;
-
 const state = reactive<Partial<SetPreferredWorkingHoursRequest>>({
   employeeId: employeeId,
-  startTime: "08:00",
+  startTime: '08:00',
   startDate: `${new Date().getFullYear()}-${
     new Date().getMonth() < 9
-      ? "0" + (new Date().getMonth() + 1)
+      ? '0' + (new Date().getMonth() + 1)
       : new Date().getMonth() + 1
   }-${
-    new Date().getDate() < 10
-      ? "0" + new Date().getDate()
-      : new Date().getDate()
+    new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()
   }`,
   endDate: null,
 });
 
-const isDeleting = ref(false);
+//******DATE/TIME FORMATTING*********
+const { onKeyDown, onDateInput, onTimeInput } = useDateTimeInput(
+  state.startDate as string,
+  state.startTime
+);
 
-const onKeyDown = (e: KeyboardEvent) => {
-  isDeleting.value = e.key === "Backspace";
-};
-
-const onDateInput = (e: Event) => {
-  const input = e.target as HTMLInputElement;
-  let value = input.value.replace(/\D/g, ""); // usuń wszystko poza cyframi
-
-  if (value.length > 8) value = value.slice(0, 8);
-
-  // dodaj separator '-' w odpowiednich miejscach
-  if (!isDeleting.value) {
-    if (value.length >= 6) {
-      value = `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}`;
-    } else if (value.length >= 4) {
-      value = `${value.slice(0, 4)}-${value.slice(4)}`;
-    }
-  }
-
-  state.startDate = value;
-  input.value = value;
-};
-
-const onTimeInput = (e: Event) => {
-  const input = e.target as HTMLInputElement;
-  let value = input.value.replace(/\D/g, "");
-
-  if (value.length > 5) value = value.slice(0, 5);
-
-  if (!isDeleting.value) {
-    if (value.length >= 2) {
-      value = `${value.slice(0, 2)}:${value.slice(2)}`;
-    }
-  }
-
-  state.startTime = value;
-  input.value = value;
-};
-
-const onSubmit = async (
-  event: FormSubmitEvent<SetPreferredWorkingHoursRequest>
-) => {
-  console.log("benc");
+//******FUNCTIONS*********
+const onSubmit = async (event: FormSubmitEvent<SetPreferredWorkingHoursRequest>) => {
   event.preventDefault();
   selfClosingToast.dismiss();
   errorHandler.clearError();
@@ -100,9 +54,9 @@ const onSubmit = async (
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd przypisywania godziny rozpoczęcia pracy dla pracownika",
-          description: "Podane dane są błędne",
-          color: "error",
+          title: 'Błąd przypisywania godziny rozpoczęcia pracy dla pracownika',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -110,17 +64,17 @@ const onSubmit = async (
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   } finally {

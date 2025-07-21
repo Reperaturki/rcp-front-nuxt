@@ -13,18 +13,17 @@ import {
 import type { ChartEvent } from 'chart.js/dist/core/core.plugins';
 import { Line } from 'vue-chartjs';
 
+//******HOOKS*********
 const router = useRouter();
+const colorMode = useColorMode();
 
+//******VARIABLES/STATES*********
 const props = defineProps<{
   chartData: any;
 }>();
-
-const colorMode = useColorMode();
-
 const borderColor = computed(() =>
   colorMode.value === 'dark' ? '#22c55e' : '#15803d'
 );
-
 const chartOptions = computed(() => ({
   responsive: true,
   onClick: (event: ChartEvent, elements: any[]) => {
@@ -39,7 +38,6 @@ const chartOptions = computed(() => ({
     });
   },
 }));
-
 const lineChartData = computed(() => ({
   labels: props.chartData.labels,
   datasets: [
@@ -54,6 +52,7 @@ const lineChartData = computed(() => ({
   ],
 }));
 
+//******FUNCTIONS*********
 ChartJS.register(
   LineController,
   LineElement,

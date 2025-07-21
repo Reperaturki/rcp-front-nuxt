@@ -1,10 +1,15 @@
 <script setup lang="ts">
+//******HOOKS*********
 const colorMode = useColorMode();
+
+//******VARIABLES/STATES*********
 const icon = computed(() =>
-  colorMode.value === "dark" ? "i-lucide-sun" : "i-lucide-moon"
+  colorMode.value === 'dark' ? 'i-lucide-sun' : 'i-lucide-moon'
 );
+
+//******FUNCTIONS*********
 const toggle = () => {
-  colorMode.preference = colorMode.value === "dark" ? "light" : "dark";
+  colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark';
 };
 </script>
 

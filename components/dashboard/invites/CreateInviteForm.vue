@@ -3,21 +3,22 @@ import type { FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
 import { CreateInviteSchema, type CreateInviteRequest } from '~/types/schemas/auth';
 
+//******HOOKS*********
 const api = useApi();
 const toast = useToast();
 const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 
+//******VARIABLES/STATES*********
 const isLoading = ref(false);
-
 const roles = ref<{ id: string; label: string }[]>([]);
-
 const state = reactive<Partial<CreateInviteRequest>>({
   email: '',
   roleId: '',
 });
 
+//******FUNCTIONS*********
 const fetchRoles = async () => {
   try {
     const result = await api.roles.getAll();
@@ -99,8 +100,8 @@ const onSubmit = async (event: FormSubmitEvent<CreateInviteRequest>) => {
   }
 };
 
-onMounted(() => {
-  fetchRoles();
+onMounted(async () => {
+  await fetchRoles();
 });
 </script>
 

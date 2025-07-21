@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Roles } from '~/constants/roles';
-import { ROUTES } from '../constants/routes';
 
+//******HOOKS*********
 const api = useApi();
 const toast = useToast();
-
 const sessionStore = useSessionStore();
 
+//******FUNCTIONS*********
 const logout = async () => {
   await api.auth.logout();
   sessionStorage.session = null;

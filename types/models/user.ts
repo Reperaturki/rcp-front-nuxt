@@ -30,3 +30,23 @@ export interface UpdateMeResponse {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface GetUsersByRoleResponse {
+  users: {
+    id: string;
+    email: string;
+    role: {
+      id: string;
+      name: string;
+      createdAt: Date;
+      updatedAt: Date;
+    };
+    department: {
+      id: string;
+      name: string;
+    } | null;
+    username: string;
+    createdAt: Date;
+    updatedAt: Date;
+  }[];
+}

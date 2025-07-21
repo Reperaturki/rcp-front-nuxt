@@ -6,16 +6,16 @@ import {
   type CreateEmployeeRequest,
 } from '../../../types/schemas/employee';
 
+//******HOOKS*********
 const api = useApi();
 const toast = useToast();
 const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 
+//******VARIABLES/STATES*********
 const isLoading = ref(false);
-
 const departments = ref<{ id: string; label: string }[]>([]);
-
 const state = reactive<Partial<CreateEmployeeRequest>>({
   firstName: '',
   middleName: null,
@@ -23,6 +23,7 @@ const state = reactive<Partial<CreateEmployeeRequest>>({
   departmentId: '',
 });
 
+//******FUNCTIONS*********
 const fetchDepartments = async () => {
   try {
     const result = await api.department.getAllDepartments();
@@ -49,7 +50,6 @@ const fetchDepartments = async () => {
     });
   }
 };
-
 const onSubmit = async (event: FormSubmitEvent<CreateEmployeeRequest>) => {
   event?.preventDefault();
   selfClosingToast.dismiss();
@@ -97,9 +97,8 @@ const onSubmit = async (event: FormSubmitEvent<CreateEmployeeRequest>) => {
     isLoading.value = false;
   }
 };
-
-onMounted(() => {
-  fetchDepartments();
+onMounted(async () => {
+  await fetchDepartments();
 });
 </script>
 

@@ -1,89 +1,49 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from "#ui/types";
-import { FetchError } from "ofetch";
+import type { FormSubmitEvent } from '#ui/types';
+import { FetchError } from 'ofetch';
 import {
   type CreateAdjustmentRequest,
   CreateAdjustmentSchema,
-} from "~/types/schemas/workdayAdjustment";
+} from '~/types/schemas/workdayAdjustment';
 
-definePageMeta({
-  layout: "admin",
-});
-
+//******HOOKS*********
 const api = useApi();
 const toast = useToast();
 const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 
+//******VARIABLES/STATES*********
 const isLoading = ref(false);
-
 const typeOptions = [
   {
-    label: "Późniejsze rozpoczęcie pracy",
-    value: "LATE_START",
+    label: 'Późniejsze rozpoczęcie pracy',
+    value: 'LATE_START',
   },
   {
-    label: "Wcześniejszy koniec pracy",
-    value: "EARLY_END",
+    label: 'Wcześniejszy koniec pracy',
+    value: 'EARLY_END',
   },
 ];
-
 const state = reactive<Partial<CreateAdjustmentRequest>>({
   date: `${new Date().getFullYear()}-${
     new Date().getMonth() < 9
-      ? "0" + (new Date().getMonth() + 1)
+      ? '0' + (new Date().getMonth() + 1)
       : new Date().getMonth() + 1
   }-${
-    new Date().getDate() < 10
-      ? "0" + new Date().getDate()
-      : new Date().getDate()
+    new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()
   }`,
-  reason: "",
-  time: "",
+  reason: '',
+  time: '',
   type: typeOptions[0].value,
 });
+//******DATE/TIME FORMATTING*********
+const { onKeyDown, onDateInput, onTimeInput } = useDateTimeInput(
+  state.date as string,
+  state.time
+);
 
-const isDeleting = ref(false);
-
-const onKeyDown = (e: KeyboardEvent) => {
-  isDeleting.value = e.key === "Backspace";
-};
-
-const onDateInput = (e: Event) => {
-  const input = e.target as HTMLInputElement;
-  let value = input.value.replace(/\D/g, "");
-
-  if (value.length > 8) value = value.slice(0, 8);
-
-  if (!isDeleting.value) {
-    if (value.length >= 6) {
-      value = `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}`;
-    } else if (value.length >= 4) {
-      value = `${value.slice(0, 4)}-${value.slice(4)}`;
-    }
-  }
-
-  state.date = value;
-  input.value = value;
-};
-
-const onTimeInput = (e: Event) => {
-  const input = e.target as HTMLInputElement;
-  let value = input.value.replace(/\D/g, "");
-
-  if (value.length > 5) value = value.slice(0, 5);
-
-  if (!isDeleting.value) {
-    if (value.length >= 2) {
-      value = `${value.slice(0, 2)}:${value.slice(2)}`;
-    }
-  }
-
-  state.time = value;
-  input.value = value;
-};
-
+//******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<CreateAdjustmentRequest>) => {
   event.preventDefault();
   selfClosingToast.dismiss();
@@ -99,14 +59,14 @@ const onSubmit = async (event: FormSubmitEvent<CreateAdjustmentRequest>) => {
       type: event.data.type,
     });
 
-    router.push("/dashboard/workday-adjustments");
+    router.push('/dashboard/workday-adjustments');
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd dodawania dostosowania dnia pracy",
-          description: "Podane dane są błędne",
-          color: "error",
+          title: 'Błąd dodawania dostosowania dnia pracy',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -114,18 +74,18 @@ const onSubmit = async (event: FormSubmitEvent<CreateAdjustmentRequest>) => {
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
 
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   } finally {

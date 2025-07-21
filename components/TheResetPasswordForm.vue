@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import * as z from "zod";
-import type { FormSubmitEvent } from "#ui/types";
-import { FetchError } from "ofetch";
+import type { FormSubmitEvent } from '#ui/types';
+import { FetchError } from 'ofetch';
 import {
   ResetPasswordSchema,
   type ResetPasswordRequest,
-} from "~/types/schemas/auth";
+} from '~/types/schemas/auth';
 
+//******HOOKS*********
 const api = useApi();
 const router = useRouter();
 const route = useRoute();
@@ -14,19 +14,18 @@ const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 const toast = useToast();
 
+//******VARIABLES/STATES*********
 const token = route.query.token as string;
-
 const isLoading = ref<boolean>(false);
-
 const showPassword = ref<boolean>(false);
 const showRePassword = ref<boolean>(false);
-
 const state = reactive<Partial<ResetPasswordRequest>>({
-  newPassword: "",
-  reNewPassword: "",
+  newPassword: '',
+  reNewPassword: '',
   token,
 });
 
+//******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<ResetPasswordRequest>) => {
   event.preventDefault();
   selfClosingToast.dismiss();
@@ -42,20 +41,20 @@ const onSubmit = async (event: FormSubmitEvent<ResetPasswordRequest>) => {
     });
 
     toast.add({
-      title: "Hasło zostało zresetowane",
-      description: "Możesz się teraz zalogować",
-      color: "info",
+      title: 'Hasło zostało zresetowane',
+      description: 'Możesz się teraz zalogować',
+      color: 'info',
       duration: 3000,
     });
 
-    router.push("/login");
+    router.push('/login');
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 400) {
         toast.add({
-          title: "Nie udało się zresetować hasła",
-          description: "Link jest błędny lub wygasł",
-          color: "error",
+          title: 'Nie udało się zresetować hasła',
+          description: 'Link jest błędny lub wygasł',
+          color: 'error',
           duration: 3000,
         });
 
@@ -64,9 +63,9 @@ const onSubmit = async (event: FormSubmitEvent<ResetPasswordRequest>) => {
 
       if (e.statusCode === 403) {
         toast.add({
-          title: "Nie udało się zresetować hasła",
-          description: "Nowe hasło nie może być takie samo jak 5 ostatnich",
-          color: "error",
+          title: 'Nie udało się zresetować hasła',
+          description: 'Nowe hasło nie może być takie samo jak 5 ostatnich',
+          color: 'error',
           duration: 3000,
         });
 
@@ -75,9 +74,9 @@ const onSubmit = async (event: FormSubmitEvent<ResetPasswordRequest>) => {
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   } finally {
@@ -137,9 +136,7 @@ const onSubmit = async (event: FormSubmitEvent<ResetPasswordRequest>) => {
         </UFormField>
 
         <div class="pt-2">
-          <UButton type="submit" block :loading="isLoading">
-            Resetuj hasło
-          </UButton>
+          <UButton type="submit" block :loading="isLoading"> Resetuj hasło </UButton>
         </div>
       </UForm>
     </UCard>

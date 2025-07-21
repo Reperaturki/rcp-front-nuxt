@@ -1,26 +1,38 @@
-import BaseApi from "../common/BaseApi";
+import BaseApi from '../common/BaseApi';
 import type {
   GetMeResponse,
+  GetUsersByRoleResponse,
   UpdateMeResponse,
-} from "../../../rcp-types/api/models/user";
+} from '../../types/models/user';
 import type {
   GetMeRequest,
+  GetUserByRoleRequest,
   UpdateMeRequest,
-} from "../../../rcp-types/api/schemas/user";
+} from '../../types/schemas/user';
 
 export default class UserApi extends BaseApi {
   me() {
-    return this._restClient.serverSideFetch<GetMeResponse>("me", {
-      method: "GET",
-      credentials: "include",
+    return this._restClient.serverSideFetch<GetMeResponse>('me', {
+      method: 'GET',
+      credentials: 'include',
     });
   }
 
   updateMe(updateMeData: UpdateMeRequest) {
-    return this._restClient.clientSideFetch<UpdateMeResponse>("me", {
-      method: "POST",
-      credentials: "include",
+    return this._restClient.clientSideFetch<UpdateMeResponse>('me', {
+      method: 'POST',
+      credentials: 'include',
       body: updateMeData,
+    });
+  }
+
+  getUserByRole(data: GetUserByRoleRequest) {
+    return this._restClient.clientSideFetch<GetUsersByRoleResponse>('/', {
+      method: 'GET',
+      credentials: 'include',
+      query: {
+        role: data.role,
+      },
     });
   }
 }

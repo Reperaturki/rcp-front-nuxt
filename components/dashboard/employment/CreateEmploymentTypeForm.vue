@@ -1,32 +1,28 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from "#ui/types";
-import { FetchError } from "ofetch";
+import type { FormSubmitEvent } from '#ui/types';
+import { FetchError } from 'ofetch';
 import {
   CreateEmploymentTypeSchema,
   type CreateEmploymentTypeRequest,
-} from "~/types/schemas/employment";
+} from '~/types/schemas/employment';
 
-definePageMeta({
-  layout: "admin",
-});
-
+//******HOOKS*********
 const api = useApi();
 const toast = useToast();
 const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 
+//******VARIABLES/STATES*********
 const isLoading = ref(false);
-
 const state = reactive<Partial<CreateEmploymentTypeRequest>>({
-  name: "",
+  name: '',
   workingHours: 0,
   breakTimeMinutes: 0,
 });
 
-const onSubmit = async (
-  event: FormSubmitEvent<CreateEmploymentTypeRequest>
-) => {
+//******FUNCTIONS*********
+const onSubmit = async (event: FormSubmitEvent<CreateEmploymentTypeRequest>) => {
   event.preventDefault();
   selfClosingToast.dismiss();
   errorHandler.clearError();
@@ -40,14 +36,14 @@ const onSubmit = async (
       breakTimeMinutes: event.data.breakTimeMinutes,
     });
 
-    router.push("/dashboard/employment");
+    router.push('/dashboard/employment');
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd tworzenia Etatu",
-          description: "Podane dane są błędne",
-          color: "error",
+          title: 'Błąd tworzenia Etatu',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -55,18 +51,18 @@ const onSubmit = async (
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
 
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   } finally {
@@ -111,12 +107,7 @@ const onSubmit = async (
         </UFormField>
 
         <div class="pt-2">
-          <UButton
-            label="Dodaj etat"
-            block
-            :loading="isLoading"
-            type="submit"
-          />
+          <UButton label="Dodaj etat" block :loading="isLoading" type="submit" />
         </div>
       </UForm>
     </UCard>

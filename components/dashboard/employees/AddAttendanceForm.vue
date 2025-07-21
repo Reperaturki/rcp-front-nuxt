@@ -3,18 +3,25 @@ import type { FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
 import type { RegisterAttendanceRequest } from '~/types/schemas/attendance';
 
+//******HOOKS*********
 const api = useApi();
 const toast = useToast();
 const router = useRouter();
 const route = useRoute();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
+
+//******VARIABLES/STATES*********
 const isLoading = ref(false);
 const cardKey = typeof route.query.cardKey === 'string' ? route.query.cardKey : '';
 const firstName =
-  typeof route.query.employeeFirstName === 'string' ? route.query.employeeFirstName : '';
+  typeof route.query.employeeFirstName === 'string'
+    ? route.query.employeeFirstName
+    : '';
 const lastName =
-  typeof route.query.employeeLastName === 'string' ? route.query.employeeLastName : '';
+  typeof route.query.employeeLastName === 'string'
+    ? route.query.employeeLastName
+    : '';
 const fullName = `${firstName} ${lastName}`.trim();
 const readerOptions = ref<
   {
@@ -22,8 +29,9 @@ const readerOptions = ref<
     label: string;
   }[]
 >([]);
-
-const state = reactive<Partial<RegisterAttendanceRequest> & { date: string; time: string }>({
+const state = reactive<
+  Partial<RegisterAttendanceRequest> & { date: string; time: string }
+>({
   cardKey: cardKey,
   readerId: undefined,
   dateTimeRead: Date.now(),
@@ -31,7 +39,15 @@ const state = reactive<Partial<RegisterAttendanceRequest> & { date: string; time
   time: new Date().toTimeString().slice(0, 5),
 });
 
-onMounted(async () => {
+//******DATE/TIME FORMATTING*********
+const { onKeyDown, onDateInput, onTimeInput } = useDateTimeInput(
+  state.date,
+  state.time
+);
+
+//******FUNCTIONS*********
+
+const fetchReaders = async () => {
   try {
     const readers = await api.cardReader.list({
       limit: 100,
@@ -65,46 +81,6 @@ onMounted(async () => {
       });
     }
   }
-});
-
-const isDeleting = ref(false);
-
-const onKeyDown = (e: KeyboardEvent) => {
-  isDeleting.value = e.key === 'Backspace';
-};
-
-const onDateInput = (e: Event) => {
-  const input = e.target as HTMLInputElement;
-  let value = input.value.replace(/\D/g, '');
-
-  if (value.length > 8) value = value.slice(0, 8);
-
-  if (!isDeleting.value) {
-    if (value.length >= 6) {
-      value = `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}`;
-    } else if (value.length >= 4) {
-      value = `${value.slice(0, 4)}-${value.slice(4)}`;
-    }
-  }
-
-  state.date = value;
-  input.value = value;
-};
-
-const onTimeInput = (e: Event) => {
-  const input = e.target as HTMLInputElement;
-  let value = input.value.replace(/\D/g, '');
-
-  if (value.length > 5) value = value.slice(0, 5);
-
-  if (!isDeleting.value) {
-    if (value.length >= 2) {
-      value = `${value.slice(0, 2)}:${value.slice(2)}`;
-    }
-  }
-
-  state.time = value;
-  input.value = value;
 };
 
 const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
@@ -155,6 +131,10 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
     isLoading.value = false;
   }
 };
+
+onMounted(async () => {
+  await fetchReaders();
+});
 </script>
 
 <template>
@@ -176,7 +156,9 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
         </UFormField>
 
         <UFormField
-          :label="state.readerId === readerOptions[0]?.id ? 'Data wejścia' : 'Data wyjścia'"
+          :label="
+            state.readerId === readerOptions[0]?.id ? 'Data wejścia' : 'Data wyjścia'
+          "
           name="date"
         >
           <UInput
@@ -191,7 +173,11 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
         </UFormField>
 
         <UFormField
-          :label="state.readerId === readerOptions[0]?.id ? 'Godzina wejścia' : 'Godzina wyjścia'"
+          :label="
+            state.readerId === readerOptions[0]?.id
+              ? 'Godzina wejścia'
+              : 'Godzina wyjścia'
+          "
           name="time"
         >
           <UInput
@@ -206,7 +192,9 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
         </UFormField>
 
         <div class="pt-2">
-          <UButton type="submit" block :loading="isLoading"> Dodaj obecność </UButton>
+          <UButton type="submit" block :loading="isLoading">
+            Dodaj obecność
+          </UButton>
         </div>
       </UForm>
     </UCard>

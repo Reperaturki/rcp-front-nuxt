@@ -2,16 +2,18 @@
 import * as z from 'zod';
 import type { FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
-import { TYPE } from 'vue-toastification';
 import { ROUTES } from '@/constants/routes';
 
+//******HOOKS*********
 const api = useApi();
 const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
-
 const sessionStore = useSessionStore();
+const toast = useToast();
 
+//******VARIABLES/STATES*********
+const isLoading = ref(false);
 const showPassword = ref<boolean>(false);
 
 const schema = z.object({
@@ -26,9 +28,7 @@ const state = reactive<Partial<Schema>>({
   password: '',
 });
 
-const toast = useToast();
-const isLoading = ref(false);
-
+//******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<Schema>) => {
   event.preventDefault();
   selfClosingToast.dismiss();

@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import type { BreadcrumbItem, FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
-import {
-  UpdateCardReaderSchema,
-  type UpdateCardReaderRequest,
-} from '~/types/schemas/cardReader';
+import { Roles } from '~/constants/roles';
 import {
   UpdateDepartmentSchema,
   type UpdateDepartmentRequest,
@@ -21,6 +18,8 @@ const editable = ref(false);
 const router = useRouter();
 const toast = useToast();
 
+const leaveRequesters = ref<{ id: string; label: string }[]>([]);
+
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -34,17 +33,16 @@ const breadcrumbItems: BreadcrumbItem[] = [
 const updateDepartmentState = reactive<UpdateDepartmentRequest>({
   departmentId: departmentId,
   name: '',
+  userId: '',
 });
 
-onMounted(async () => {
-  fetchDepartment();
-});
 const onSubmit = async (event: FormSubmitEvent<UpdateDepartmentRequest>) => {
   event.preventDefault();
   try {
     await api.department.update({
       departmentId: updateDepartmentState.departmentId,
       name: updateDepartmentState.name,
+      userId: updateDepartmentState.userId,
     });
 
     editable.value = false;
@@ -86,6 +84,49 @@ const onSubmit = async (event: FormSubmitEvent<UpdateDepartmentRequest>) => {
     });
   }
 };
+const fetchLeavesRequester = async () => {
+  try {
+    const data = await api.user.getUserByRole({ role: Roles.LEAVES_REQUESTER });
+
+    data.users.forEach((user) => {
+      const requester = {
+        id: user.id,
+        label: user.email,
+      };
+
+      if (!user.department) {
+        leaveRequesters.value.push(requester);
+      }
+    });
+  } catch (e: any) {
+    if (e instanceof FetchError) {
+      if (e.statusCode === 422) {
+        toast.add({
+          title: 'Błąd pobierania danych użytkowników zbiorowych',
+          description: 'Podane dane są błędne',
+          color: 'error',
+          duration: 3000,
+        });
+
+        return;
+      }
+
+      toast.add({
+        title: 'Błąd pobierania danych użytkowników zbiorowych',
+        description: e.message,
+        color: 'error',
+      });
+      return;
+    }
+
+    toast.add({
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
+      duration: 3000,
+    });
+  }
+};
 const fetchDepartment = async () => {
   department.value = await api.department.getDepartmentDetails({ departmentId });
   breadcrumbItems.push({
@@ -105,6 +146,11 @@ const cancelEdit = () => {
 
   editable.value = false;
 };
+
+onMounted(async () => {
+  await fetchDepartment();
+  await fetchLeavesRequester();
+});
 </script>
 
 <template>
@@ -164,6 +210,16 @@ const cancelEdit = () => {
         <UFormField label="Nazwa" name="name">
           <UInput
             v-model="updateDepartmentState.name"
+            :disabled="!editable"
+            :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
+            :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"
+          />
+        </UFormField>
+        <UFormField label="Mail (konta zbiorowego)" name="departmentId">
+          <USelect
+            v-model="updateDepartmentState.userId"
+            value-key="id"
+            :items="leaveRequesters"
             :disabled="!editable"
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
             :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"

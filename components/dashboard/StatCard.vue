@@ -1,4 +1,5 @@
 <script setup lang="ts">
+//******VARIABLES/STATES*********
 defineProps<{
   title: string;
   value: number | string;

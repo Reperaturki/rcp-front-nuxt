@@ -4,10 +4,13 @@ import { pl } from '@nuxt/ui/locale';
 import { id } from 'date-fns/locale';
 import { FetchError } from 'ofetch';
 
+//******HOOKS*********
 const api = useApi();
 const session = useSessionStore();
 const toast = useToast();
 
+//******VARIABLES/STATES*********
+const employees = ref<{ id: string; label: string }[]>([]);
 const state = reactive<
   Partial<{ employeeId: string; startingDate: string; endingDate: string }>
 >({
@@ -15,17 +18,13 @@ const state = reactive<
   startingDate: '',
   endingDate: '',
 });
-
 const modelValue = shallowRef({
   start: undefined,
   end: undefined,
 });
 
-const employees = ref<{ id: string; label: string }[]>([]);
-
-onMounted(async () => {
-  console.log(!session.session?.department);
-
+//******FUNCTIONS*********
+const fetchDepartmentEmployees = async () => {
   if (!session.session?.department) {
     toast.add({
       title:
@@ -36,11 +35,11 @@ onMounted(async () => {
       duration: 15000,
     });
   } else {
-    try {
-      const data = await api.employee.getByDepartment({
-        departmentId: session.session.department.id,
-      });
+    const data = await api.employee.getByDepartment({
+      departmentId: session.session.department.id,
+    });
 
+    if (data.employees) {
       data.employees.map((element) => {
         const employee = {
           id: element.id,
@@ -49,9 +48,17 @@ onMounted(async () => {
 
         employees.value.push(employee);
       });
+    } else {
+      toast.add({
+        title: 'Wystąpił błąd',
+        description: `Brak pracowników przypisanych do działu obecnie zalogowanego użytkownika`,
+        color: 'error',
+        duration: 5000,
+      });
+    }
+    try {
     } catch (e: any) {
       if (e instanceof FetchError) {
-        console.log(e.statusCode, e.response?._data);
         toast.add({
           title: 'Wystąpił błąd',
           description: `${e.statusCode}: ${e.response?._data.message}`,
@@ -70,6 +77,9 @@ onMounted(async () => {
       });
     }
   }
+};
+onMounted(async () => {
+  await fetchDepartmentEmployees();
 });
 </script>
 

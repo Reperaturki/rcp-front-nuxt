@@ -1,26 +1,29 @@
 <script setup lang="ts">
-import * as z from "zod";
-import type { FormSubmitEvent } from "#ui/types";
-import { FetchError } from "ofetch";
+import * as z from 'zod';
+import type { FormSubmitEvent } from '#ui/types';
+import { FetchError } from 'ofetch';
 
+//******HOOKS*********
 const api = useApi();
 const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 const toast = useToast();
 
-const isLoading = ref<boolean>(false);
+//******VARIABLES/STATES*********
+const isLoading = ref<boolean>(false); // MOVE IT INTO Types/schemas
 
 const schema = z.object({
-  email: z.string().email("Podaj poprawny adres email"),
+  email: z.string().email('Podaj poprawny adres email'),
 });
 
 type Schema = z.output<typeof schema>;
 
 const state = reactive<Partial<Schema>>({
-  email: "",
+  email: '',
 });
 
+//******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<Schema>) => {
   event.preventDefault();
   selfClosingToast.dismiss();
@@ -35,19 +38,19 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
 
     console.log(response);
     toast.add({
-      title: "Email wysłany",
+      title: 'Email wysłany',
       description:
-        "Na podany adres Email został wysłany link do resetu hasła ważny przez 15 minut",
-      color: "success",
+        'Na podany adres Email został wysłany link do resetu hasła ważny przez 15 minut',
+      color: 'success',
       duration: 3000,
     });
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd walidacji danych",
-          description: "Podano nieprawidłowy email",
-          color: "error",
+          title: 'Błąd walidacji danych',
+          description: 'Podano nieprawidłowy email',
+          color: 'error',
           duration: 3000,
         });
 
@@ -56,9 +59,9 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
 
       if (e.statusCode === 404) {
         toast.add({
-          title: "Sprawdź adres Email",
-          description: "Użytkownik o podanym adresie email nie istnieje",
-          color: "error",
+          title: 'Sprawdź adres Email',
+          description: 'Użytkownik o podanym adresie email nie istnieje',
+          color: 'error',
           duration: 3000,
         });
 
@@ -67,11 +70,11 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
 
       if (e.statusCode === 429) {
         toast.add({
-          title: "Email już wysłany",
+          title: 'Email już wysłany',
           description: `Kolejny Email można wysłać za ${Math.floor(
             e.response?._data.retryAfterSeconds / 60
           )}min ${e.response?._data.retryAfterSeconds % 60}s`,
-          color: "info",
+          color: 'info',
           duration: 3000,
         });
 
@@ -80,9 +83,9 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   } finally {

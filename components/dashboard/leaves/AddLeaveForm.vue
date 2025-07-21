@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from "#ui/types";
-import { FetchError } from "ofetch";
-import { AddLeaveSchema, type AddLeaveRequest } from "~/types/schemas/leave";
+import type { FormSubmitEvent } from '#ui/types';
+import { FetchError } from 'ofetch';
+import { AddLeaveSchema, type AddLeaveRequest } from '~/types/schemas/leave';
 
+//******HOOKS*********
 const route = useRoute();
 const api = useApi();
 const toast = useToast();
@@ -10,48 +11,26 @@ const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 
+//******VARIABLES/STATES*********
 const isLoading = ref(false);
-
 const employeeId = route.query.employeeId as string;
-
 const state = reactive<Partial<AddLeaveRequest>>({
   date: `${new Date().getFullYear()}-${
     new Date().getMonth() < 9
-      ? "0" + (new Date().getMonth() + 1)
+      ? '0' + (new Date().getMonth() + 1)
       : new Date().getMonth() + 1
   }-${
-    new Date().getDate() < 10
-      ? "0" + new Date().getDate()
-      : new Date().getDate()
+    new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()
   }`,
   employeeId: employeeId,
   hours: 0,
 });
+//******DATE/TIME FORMATTING*********
+const { onKeyDown, onDateInput, onTimeInput } = useDateTimeInput(
+  state.date as string
+);
 
-const isDeleting = ref(false);
-
-const onKeyDown = (e: KeyboardEvent) => {
-  isDeleting.value = e.key === "Backspace";
-};
-
-const onDateInput = (e: Event) => {
-  const input = e.target as HTMLInputElement;
-  let value = input.value.replace(/\D/g, "");
-
-  if (value.length > 8) value = value.slice(0, 8);
-
-  if (!isDeleting.value) {
-    if (value.length >= 6) {
-      value = `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}`;
-    } else if (value.length >= 4) {
-      value = `${value.slice(0, 4)}-${value.slice(4)}`;
-    }
-  }
-
-  state.date = value;
-  input.value = value;
-};
-
+//******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
   event.preventDefault();
   selfClosingToast.dismiss();
@@ -71,9 +50,9 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd dodawania urlopu dla pracownika",
-          description: "Podane dane są błędne",
-          color: "error",
+          title: 'Błąd dodawania urlopu dla pracownika',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -82,10 +61,10 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
 
       if (e.statusCode === 403) {
         toast.add({
-          title: "Bład dodawania urlopu dla pracownika",
+          title: 'Bład dodawania urlopu dla pracownika',
           description:
-            "Ilość godzin urlopu nie może przekraczać ilości godzin etatu",
-          color: "error",
+            'Ilość godzin urlopu nie może przekraczać ilości godzin etatu',
+          color: 'error',
           duration: 3000,
         });
 
@@ -94,9 +73,9 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
 
       if (e.statusCode === 409) {
         toast.add({
-          title: "Błąd dodawania urlopu dla pracownika",
-          description: "Na wybrany dzień jest już przypisany urlop",
-          color: "error",
+          title: 'Błąd dodawania urlopu dla pracownika',
+          description: 'Na wybrany dzień jest już przypisany urlop',
+          color: 'error',
           duration: 3000,
         });
 
@@ -104,17 +83,17 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   } finally {
@@ -128,12 +107,7 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
     <UCard class="bg-zinc-150 dark:bg-zinc-750">
       <template #header>Dodawanie urlopu</template>
 
-      <UForm
-        :schema="AddLeaveSchema"
-        :state
-        @submit="onSubmit"
-        class="space-y-4"
-      >
+      <UForm :schema="AddLeaveSchema" :state @submit="onSubmit" class="space-y-4">
         <UFormField label="ID pracownika" name="employeeId">
           <UInput
             class="w-full cursor-not-allowed bg-zinc-150 dark:bg-zinc-800"
@@ -162,9 +136,7 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
         </UFormField>
 
         <div class="pt-2">
-          <UButton type="submit" block :loading="isLoading">
-            Dodaj urlop
-          </UButton>
+          <UButton type="submit" block :loading="isLoading"> Dodaj urlop </UButton>
         </div>
       </UForm>
     </UCard>
