@@ -1,4 +1,5 @@
 import { ROUTES } from '../constants/routes';
+import { Roles } from '~/constants/roles';
 
 export default defineNuxtRouteMiddleware(async (to) => {
   const nuxtApp = useNuxtApp();
@@ -8,35 +9,37 @@ export default defineNuxtRouteMiddleware(async (to) => {
   await callOnce(sessionStore.fetchSession);
 
   if (sessionStore.isAuthenticated) {
-    if (to.meta.accessibleAfterLogin === false && sessionStore.isAdmin) {
-      return navigateTo(ROUTES.AFTER_LOGIN_HOMEPAGE);
-    } else if (
-      to.meta.accessibleAfterLogin === false &&
-      sessionStore.isLeavesRequester
-    ) {
-      return navigateTo(ROUTES.LEAVES_REQUEST_PAGE);
+    if (to.meta.accessibleAfterLogin === false) {
+      if (sessionStore.isInRole(Roles.ADMIN)) {
+        return navigateTo(ROUTES.AFTER_LOGIN_HOMEPAGE);
+      } else if (sessionStore.isInRole(Roles.LEAVES_REQUESTER)) {
+        return navigateTo(ROUTES.LEAVES_REQUEST_PAGE);
+      }
     }
   }
 
   if (
     to.path.includes(ROUTES.LEAVES_MANAGMENT_PAGE) &&
-    !(sessionStore.isAdmin || sessionStore.isLeavesManager)
+    !sessionStore.isInRole([Roles.ADMIN, Roles.LEAVES_MANAGER])
   ) {
     return navigateTo(ROUTES.LEAVES_REQUEST_PAGE);
   }
 
   if (
     to.path.includes(ROUTES.LEAVES_REQUEST_PAGE) &&
-    !(
-      sessionStore.isLeavesRequester ||
-      sessionStore.isAdmin ||
-      sessionStore.isLeavesManager
-    )
+    !sessionStore.isInRole([
+      Roles.LEAVES_REQUESTER,
+      Roles.ADMIN,
+      Roles.LEAVES_MANAGER,
+    ])
   ) {
     return navigateTo(ROUTES.ROOT_PAGE);
   }
 
-  if (to.path.includes(ROUTES.DASHBOARD_PAGE) && !sessionStore.isAdmin) {
+  if (
+    to.path.includes(ROUTES.DASHBOARD_PAGE) &&
+    !sessionStore.isInRole(Roles.ADMIN)
+  ) {
     return navigateTo(ROUTES.ROOT_PAGE);
   }
 

@@ -17,6 +17,21 @@ export interface GetAllEmployeesResponse {
   limit: number;
 }
 
+export interface GetEmployeesByDepartmentResponse {
+  employees: {
+    id: string;
+    firstName: string;
+    middleName: string | null;
+    lastName: string;
+    department: {
+      id: string;
+      name: string;
+    } | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }[];
+}
+
 export interface GetOneEmployeeResponse {
   id: string;
   firstName: string;

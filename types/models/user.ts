@@ -7,6 +7,10 @@ export interface GetMeResponse {
     createdAt: Date;
     updatedAt: Date;
   };
+  department: {
+    id: string;
+    name: string;
+  } | null;
   username: string;
   isActive: boolean;
   createdAt: Date;

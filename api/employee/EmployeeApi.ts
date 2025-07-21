@@ -5,6 +5,7 @@ import type {
   GetAllEmployeesResponse,
   DeleteEmployeeResponse,
   UpdateEmployeeResponse,
+  GetEmployeesByDepartmentResponse,
 } from '../../types/models/employee';
 import type {
   CreateEmployeeRequest,
@@ -12,6 +13,7 @@ import type {
   DeleteEmployeeRequest,
   GetAllEmployeesRequest,
   UpdateEmployeeRequest,
+  GetEmployeesByDepartmentRequest,
 } from '../../types/schemas/employee';
 
 export default class EmployeeApi extends BaseApi {
@@ -43,17 +45,30 @@ export default class EmployeeApi extends BaseApi {
     });
   }
 
+  getByDepartment(data: GetEmployeesByDepartmentRequest) {
+    return this._restClient.clientSideFetch<GetEmployeesByDepartmentResponse>(
+      `/by-department/${data.departmentId}`,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+  }
+
   update(data: UpdateEmployeeRequest) {
-    return this._restClient.clientSideFetch<UpdateEmployeeResponse>(`${data.employeeId}`, {
-      method: 'PATCH',
-      credentials: 'include',
-      body: {
-        firstName: data.firstName,
-        lastName: data.lastName,
-        middleName: data.middleName,
-        departmentId: data.departmentId,
-      },
-    });
+    return this._restClient.clientSideFetch<UpdateEmployeeResponse>(
+      `${data.employeeId}`,
+      {
+        method: 'PATCH',
+        credentials: 'include',
+        body: {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          middleName: data.middleName,
+          departmentId: data.departmentId,
+        },
+      }
+    );
   }
 
   delete(data: DeleteEmployeeRequest) {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CalendarDate } from '@internationalized/date';
 import { pl } from '@nuxt/ui/locale';
+import RequestLeaveForm from '~/components/leaves/request/RequestLeaveForm.vue';
 
 definePageMeta({
   layout: 'default',
@@ -15,8 +16,8 @@ const state = reactive<
 });
 
 const modelValue = shallowRef({
-  start: new CalendarDate(2025, 7, 18),
-  end: new CalendarDate(2025, 7, 20),
+  start: undefined,
+  end: undefined,
 });
 </script>
 
@@ -57,25 +58,7 @@ const modelValue = shallowRef({
       class="max-w-4xl mx-auto flex flex-col items-center justify-center overflow-hidden bg-zinc-50 dark:bg-zinc-800 p-10 rounded-xl shadow animate-fade-in-up"
     >
       <h2 class="text-center text-2xl font-semibold mb-16">Formularz urlopów</h2>
-      <UForm :state="state" class="space-y-8">
-        <UFormField label="Email" name="email">
-          <UApp>
-            <UCalendar
-              v-model="modelValue"
-              class="p-2"
-              :number-of-months="2"
-              range
-            />
-          </UApp>
-        </UFormField>
-        <UFormField label="Pracownik" name="departmentId">
-          <USelect v-model="state.employeeId" value-key="id" class="w-full" />
-        </UFormField>
-
-        <div class="pt-2">
-          <UButton type="submit" block> Wyślij zgłoszenie </UButton>
-        </div>
-      </UForm>
+      <RequestLeaveForm></RequestLeaveForm>
     </section>
   </div>
 </template>

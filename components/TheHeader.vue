@@ -1,9 +1,18 @@
 <script setup lang="ts">
-import { ROUTES } from "../constants/routes";
+import { Roles } from '~/constants/roles';
+import { ROUTES } from '../constants/routes';
+
+const api = useApi();
+const toast = useToast();
 
 const sessionStore = useSessionStore();
 
-const logout = async () => {};
+const logout = async () => {
+  await api.auth.logout();
+  sessionStorage.session = null;
+  toast.add({ title: 'Wylogowano', color: 'neutral' });
+  window.location.reload();
+};
 </script>
 
 <template>
@@ -16,7 +25,7 @@ const logout = async () => {};
       <div class="flex gap-3">
         <ColorToggle />
         <UButton
-          v-if="sessionStore.isAdmin"
+          v-if="sessionStore.isInRole(Roles.ADMIN)"
           label="Panel"
           color="primary"
           variant="soft"

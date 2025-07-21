@@ -1,17 +1,18 @@
+import { Roles } from '~/constants/roles';
 import type { GetMeResponse } from '../types/models/user';
 
 export const useSessionStore = defineStore('session', () => {
   const session = ref<null | GetMeResponse>(null);
 
   const isAuthenticated = computed(() => !!session.value);
-  const isActive = computed(() => session.value?.isActive);
-  const isAdmin = computed(() => session.value?.role.name === 'admin');
-  const isLeavesRequester = computed(
-    () => session.value?.role.name === 'leavesRequester'
-  );
-  const isLeavesManager = computed(
-    () => session.value?.role.name === 'leavesManager'
-  );
+  const isInRole = (roleOrRoles: string | string[]) => {
+    if (!session.value?.role?.name) return false;
+
+    if (Array.isArray(roleOrRoles)) {
+      return roleOrRoles.includes(session.value.role.name);
+    }
+    return session.value.role.name === roleOrRoles;
+  };
 
   const fetchSession = async () => {
     const api = useApi();
@@ -39,9 +40,6 @@ export const useSessionStore = defineStore('session', () => {
     session,
     fetchSession,
     isAuthenticated,
-    isActive,
-    isAdmin,
-    isLeavesRequester,
-    isLeavesManager,
+    isInRole,
   };
 });

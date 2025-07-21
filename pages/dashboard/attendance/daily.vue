@@ -139,7 +139,7 @@ const columns: TableColumn<Attendance>[] = [
           to: `/dashboard/employees/${employee.id}`,
           class: 'text-primary underline',
         },
-        () => `${(employee.firstName, ' ', employee.lastName)}`
+        () => `${employee.firstName + ' ' + employee.lastName}`
       );
     },
   },
