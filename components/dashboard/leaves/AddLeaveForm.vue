@@ -14,21 +14,39 @@ const selfClosingToast = useSelfClosingToast();
 //******VARIABLES/STATES*********
 const isLoading = ref(false);
 const employeeId = route.query.employeeId as string;
-const state = reactive<Partial<AddLeaveRequest>>({
-  date: `${new Date().getFullYear()}-${
+const startDate = ref(
+  `${new Date().getFullYear()}-${
     new Date().getMonth() < 9
       ? '0' + (new Date().getMonth() + 1)
       : new Date().getMonth() + 1
-  }-${
-    new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()
-  }`,
-  employeeId: employeeId,
-  hours: 0,
-});
-//******DATE/TIME FORMATTING*********
-const { onKeyDown, onDateInput, onTimeInput } = useDateTimeInput(
-  state.date as string
+  }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
 );
+const endDate = ref(
+  `${new Date().getFullYear()}-${
+    new Date().getMonth() < 9
+      ? '0' + (new Date().getMonth() + 1)
+      : new Date().getMonth() + 1
+  }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
+);
+const state = reactive<Partial<AddLeaveRequest>>({
+  startDate: startDate.value,
+  endDate: endDate.value,
+  employeeId: employeeId,
+});
+
+//******DATE/TIME FORMATTING*********
+// Separate composable instances for each date
+const startDateInput = useDateTimeInput(startDate);
+const endDateInput = useDateTimeInput(endDate);
+
+// Watch the refs and update state
+watch(startDate, (newValue) => {
+  state.startDate = newValue;
+});
+
+watch(endDate, (newValue) => {
+  state.endDate = newValue;
+});
 
 //******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
@@ -40,9 +58,9 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
 
   try {
     await api.leave.add({
-      date: event.data.date,
+      startDate: event.data.startDate,
+      endDate: event.data.endDate,
       employeeId: event.data.employeeId,
-      hours: event.data.hours,
     });
 
     router.push(`/dashboard/employees/${employeeId}`);
@@ -61,7 +79,7 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
 
       if (e.statusCode === 403) {
         toast.add({
-          title: 'Bład dodawania urlopu dla pracownika',
+          title: 'Błąd dodawania urlopu dla pracownika',
           description:
             'Ilość godzin urlopu nie może przekraczać ilości godzin etatu',
           color: 'error',
@@ -74,7 +92,8 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
       if (e.statusCode === 409) {
         toast.add({
           title: 'Błąd dodawania urlopu dla pracownika',
-          description: 'Na wybrany dzień jest już przypisany urlop',
+          description:
+            'Upewnij się że użytkownik nie ma już dodanego urlopu w podanym okresie.',
           color: 'error',
           duration: 3000,
         });
@@ -116,22 +135,22 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
             type="text"
           />
         </UFormField>
-        <UFormField label="Data urlopu" name="date">
+        <UFormField label="Rozpoczęcie urlopu" name="startDate">
           <UInput
             class="w-full bg-zinc-150 dark:bg-zinc-800"
-            v-model="state.date"
+            v-model="startDate"
             type="text"
-            @input="onDateInput"
-            @keydown="onKeyDown"
+            @input="startDateInput.onDateInput"
+            @keydown="startDateInput.onKeyDown"
           />
         </UFormField>
-        <UFormField label="Ilość godzin" name="hours">
+        <UFormField label="Zakończenie urlopu" name="endDate">
           <UInput
             class="w-full bg-zinc-150 dark:bg-zinc-800"
-            type="number"
-            v-model="state.hours"
-            min="1"
-            max="24"
+            type="text"
+            v-model="endDate"
+            @input="endDateInput.onDateInput"
+            @keydown="endDateInput.onKeyDown"
           />
         </UFormField>
 

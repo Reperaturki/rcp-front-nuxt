@@ -14,6 +14,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
         return navigateTo(ROUTES.AFTER_LOGIN_HOMEPAGE);
       } else if (sessionStore.isInRole(Roles.LEAVES_REQUESTER)) {
         return navigateTo(ROUTES.LEAVES_REQUEST_PAGE);
+      } else if (sessionStore.isInRole(Roles.LEAVES_MANAGER)) {
+        return navigateTo(ROUTES.LEAVES_MANAGMENT_PAGE);
       }
     }
   }

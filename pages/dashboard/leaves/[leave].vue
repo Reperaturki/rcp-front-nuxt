@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { type UpdateLeaveRequest } from "~/types/schemas/leave";
-import type { FormSubmitEvent, BreadcrumbItem } from "#ui/types";
-import { FetchError } from "ofetch";
+import { type UpdateLeaveRequest } from '~/types/schemas/leave';
+import type { FormSubmitEvent, BreadcrumbItem } from '#ui/types';
+import { FetchError } from 'ofetch';
 
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
 const route = useRoute();
@@ -18,24 +18,20 @@ const leave = ref<any>(null);
 
 const state = reactive<Partial<UpdateLeaveRequest>>({
   leaveId,
-  hours: 0,
+  isApproved: false,
 });
 
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Pracownicy",
-    to: "/dashboard/employees",
+    label: 'Pracownicy',
+    to: '/dashboard/employees',
   },
-  // {
-  //   label: leave.value.employee.firstName + leave.value.employee.lastName,
-  //   to: `/dashboard/employees/${leave.value.employee.id}`,
-  // },
   {
-    label: "Urlop",
+    label: 'Urlop',
     to: `/dashboard/leaves/${leaveId}`,
   },
 ];
@@ -45,24 +41,30 @@ const deleteLeave = async () => {
   router.push(`/dashboard/employees/${leave.value.employee.id}`);
 };
 
-const onSubmit = async (event: FormSubmitEvent<UpdateLeaveRequest>) => {
-  event.preventDefault();
+const approveLeave = async () => {
+  state.isApproved = true;
 
   try {
     await api.leave.update({
-      hours: event.data.hours,
-      leaveId: event.data.leaveId,
+      leaveId: state.leaveId!,
+      isApproved: true,
     });
 
     router.push(`/dashboard/employees/${leave.value.employee.id}`);
+
+    toast.add({
+      title: 'Sukces',
+      description: 'Urlop został zatwierdzony.',
+      color: 'success',
+      duration: 3000,
+    });
   } catch (e: any) {
     if (e instanceof FetchError) {
-      if (e.statusCode === 403) {
+      if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd edycji urlopu",
-          description:
-            "Nie można przypisać więcej godzin urlopu niż godzin etatu",
-          color: "error",
+          title: 'Błąd zatwierdzania urlopu',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -70,17 +72,17 @@ const onSubmit = async (event: FormSubmitEvent<UpdateLeaveRequest>) => {
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   }
@@ -88,9 +90,8 @@ const onSubmit = async (event: FormSubmitEvent<UpdateLeaveRequest>) => {
 
 onMounted(async () => {
   leave.value = await api.leave.getById({ leaveId });
-  state.hours = leave.value.hours;
   breadcrumbItems.splice(2, 0, {
-    label: leave.value.employee.firstName + " " + leave.value.employee.lastName,
+    label: leave.value.employee.firstName + ' ' + leave.value.employee.lastName,
     to: `/dashboard/employees/${leave.value.employee.id}`,
   });
   isLoading.value = false;
@@ -104,13 +105,41 @@ onMounted(async () => {
         <span class="mx-2 text-(--ui-text-muted)">/</span>
       </template>
     </UBreadcrumb>
-    <div class="flex justify-between">
+    <div class="flex justify-between items-center">
       <h1 class="text-2xl font-bold">Edycja urlopu</h1>
-      <UButton label="Usuń urlop" color="error" @click="deleteLeave" />
+      <div class="flex gap-4 items-center">
+        <UButton label="Usuń urlop" color="error" @click="deleteLeave" />
+        <UModal
+          title="Zatwierdzanie urlopu"
+          :description="`Czy napewno chcesz zatwierdzić urlop?`"
+          :dismissible="false"
+        >
+          <UButton
+            v-if="leave.isApproved === false"
+            color="success"
+            variant="solid"
+            icon="i-heroicons-check"
+            class="cursor-pointer"
+            label="Zatwierdź urlop"
+          />
+
+          <template #footer>
+            <UButton
+              label="Zatwierdź urlop"
+              color="success"
+              @click="
+                () => {
+                  approveLeave();
+                }
+              "
+            />
+          </template>
+        </UModal>
+      </div>
     </div>
 
     <UCard class="bg-zinc-100 dark:bg-zinc-800">
-      <UForm :state @submit="onSubmit" class="flex flex-col gap-4">
+      <UForm :state class="flex flex-col gap-4">
         <UFormField label="ID urlopu" name="leaveId">
           <UInput
             v-model="state.leaveId"
@@ -121,38 +150,28 @@ onMounted(async () => {
         </UFormField>
         <UFormField label="Pracownik" name="employee">
           <UInput
-            :model-value="
-              leave.employee.firstName + ' ' + leave.employee.lastName
-            "
+            :model-value="leave.employee.firstName + ' ' + leave.employee.lastName"
             disabled
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
             class="cursor-not-allowed w-full"
           />
         </UFormField>
-        <UFormField label="Data" name="date">
+        <UFormField label="Początek urlopu" name="date">
           <UInput
-            :model-value="new Date(leave.date).toLocaleDateString()"
+            :model-value="new Date(leave.startDate).toLocaleDateString()"
             disabled
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
             class="cursor-not-allowed w-full"
           />
         </UFormField>
-        <UFormField label="Godziny urlopu" name="hours">
+        <UFormField label="Koniec urlopu" name="date">
           <UInput
-            class="w-full"
-            v-model="state.hours"
+            :model-value="new Date(leave.endDate).toLocaleDateString()"
+            disabled
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
-            type="number"
-            min="1"
-            max="24"
+            class="cursor-not-allowed w-full"
           />
         </UFormField>
-
-        <div class="pt-2 w-full">
-          <UButton type="submit" block :loading="isLoading">
-            Zaktualizuj urlop
-          </UButton>
-        </div>
       </UForm>
     </UCard>
   </div>

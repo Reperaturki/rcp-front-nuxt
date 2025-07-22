@@ -354,14 +354,31 @@ const cancelEdit = () => {
           />
         </div>
       </template>
-      <div class="space-y-2 flex flex-col">
+      <div class="space-y-2 flex flex-col justify-between">
         <NuxtLink
           v-for="leave in employee.leaves"
+          :key="leave.id"
           :to="`/dashboard/leaves/${leave.id}`"
-          class="text-sm font-mediumw-full p-2 border rounded-md bg-white dark:bg-zinc-900"
+          class="text-sm flex justify-between font-medium w-full p-2 border rounded-md bg-white dark:bg-zinc-900"
         >
-          📅 {{ new Date(leave.date).toLocaleDateString('pl-PL') }},
-          {{ leave.hours }}h
+          <span>
+            📅
+            {{
+              new Date(leave.startDate).toLocaleDateString('pl-PL') +
+              ' - ' +
+              new Date(leave.endDate).toLocaleDateString('pl-PL')
+            }}
+          </span>
+          <UBadge
+            v-if="leave.isApproved === false"
+            size="md"
+            color="error"
+            variant="subtle"
+            >Niezatwierdzony</UBadge
+          >
+          <UBadge v-else size="md" color="primary" variant="subtle"
+            >Zatwierdzony</UBadge
+          >
         </NuxtLink>
       </div>
     </UCard>

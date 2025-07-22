@@ -70,7 +70,7 @@ const onSubmit = async (event: FormSubmitEvent<AcceptInviteRequest>) => {
 
       <UForm
         :schema="AcceptInviteSchema"
-        :formState
+        :state="formState"
         @submit="onSubmit"
         class="space-y-4"
       >

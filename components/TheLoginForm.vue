@@ -3,6 +3,7 @@ import * as z from 'zod';
 import type { FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
 import { ROUTES } from '@/constants/routes';
+import { Roles } from '~/constants/roles';
 
 //******HOOKS*********
 const api = useApi();
@@ -43,12 +44,14 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
 
     sessionStore.session = response?.user;
 
-    if (sessionStore.session?.role.name === 'admin') {
-      router.push(ROUTES.DASHBOARD_PAGE);
-    } else if (sessionStore.session?.role.name === 'leavesRequester') {
-      router.push(ROUTES.LEAVES_REQUEST_PAGE);
+    if (sessionStore.isInRole(Roles.ADMIN)) {
+      router.replace(ROUTES.DASHBOARD_PAGE);
+    } else if (sessionStore.isInRole(Roles.LEAVES_REQUESTER)) {
+      router.replace(ROUTES.LEAVES_REQUEST_PAGE);
+    } else if (sessionStore.isInRole(Roles.LEAVES_MANAGER)) {
+      router.replace(ROUTES.LEAVES_MANAGMENT_PAGE);
     } else {
-      router.push(ROUTES.ROOT_PAGE);
+      router.replace(ROUTES.ROOT_PAGE);
     }
   } catch (e: any) {
     if (e instanceof FetchError) {

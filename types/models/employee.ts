@@ -51,8 +51,8 @@ export interface GetOneEmployeeResponse {
   }[];
   leaves: {
     id: string;
-    date: Date;
-    hours: number;
+    startDate: Date;
+    endDate: Date;
     metadata?: Record<string, any>;
   }[];
   employmentRecords: {

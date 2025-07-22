@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { CalendarDate } from '@internationalized/date';
+import type { FormSubmitEvent } from '@nuxt/ui/.';
+import { format } from 'date-fns';
 import { pl } from '@nuxt/ui/locale';
 import { id } from 'date-fns/locale';
 import { FetchError } from 'ofetch';
+import { AddLeaveSchema, type AddLeaveRequest } from '~/types/schemas/leave';
 
 //******HOOKS*********
 const api = useApi();
@@ -11,14 +13,12 @@ const toast = useToast();
 
 //******VARIABLES/STATES*********
 const employees = ref<{ id: string; label: string }[]>([]);
-const state = reactive<
-  Partial<{ employeeId: string; startingDate: string; endingDate: string }>
->({
+const state = reactive<AddLeaveRequest>({
   employeeId: '',
-  startingDate: '',
-  endingDate: '',
+  startDate: '',
+  endDate: '',
 });
-const modelValue = shallowRef({
+const selectedDates = shallowRef({
   start: undefined,
   end: undefined,
 });
@@ -78,16 +78,89 @@ const fetchDepartmentEmployees = async () => {
     }
   }
 };
+
+const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
+  event?.preventDefault();
+
+  try {
+    if (!selectedDates.value.start || !selectedDates.value.end) {
+      toast.add({
+        title: 'Wymagane daty',
+        description: 'Wybierz początkową i końcową datę urlopu',
+        color: 'error',
+        duration: 5000,
+      });
+      return;
+    }
+
+    state.startDate = format(selectedDates.value.start as Date, 'yyyy-MM-dd');
+    state.endDate = format(selectedDates.value.end as Date, 'yyyy-MM-dd');
+
+    const parsed = AddLeaveSchema.safeParse(state);
+    if (!parsed.success) {
+      toast.add({
+        title: 'Podano nieprawidłowe dane',
+        description: 'Upewnij się że poprawnie wybrałeś datę i użytkownika z listy',
+        color: 'error',
+        duration: 5000,
+      });
+      return;
+    }
+
+    await api.leave.add({
+      employeeId: event.data.employeeId,
+      startDate: state.startDate,
+      endDate: state.endDate,
+    });
+
+    state.employeeId = '';
+
+    toast.add({
+      title: 'Wniosek o urlop wysłany',
+      description: 'Zgłoszenie urlopu zostało wysłane prawidłowo',
+      color: 'success',
+      duration: 5000,
+    });
+  } catch (e: any) {
+    if (e instanceof FetchError) {
+      if (e.statusCode === 422) {
+        toast.add({
+          title: 'Błąd podczas wysyłania wniosku o urlop',
+          description: 'Podane dane są błędne',
+          color: 'error',
+          duration: 5000,
+        });
+
+        return;
+      }
+
+      toast.add({
+        title: 'Wystąpił błąd',
+        description: e.message,
+        color: 'error',
+      });
+      return;
+    }
+
+    toast.add({
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
+      duration: 5000,
+    });
+  }
+};
+
 onMounted(async () => {
   await fetchDepartmentEmployees();
 });
 </script>
 
 <template>
-  <UForm :state="state" class="space-y-8">
+  <UForm @submit="onSubmit" :state="state" class="space-y-8">
     <UFormField label="Data urlopu" name="email">
       <UApp>
-        <UCalendar v-model="modelValue" class="p-2" :number-of-months="2" range />
+        <UCalendar v-model="selectedDates" class="p-2" :number-of-months="2" range />
       </UApp>
     </UFormField>
     <UFormField label="Pracownik" name="departmentId">

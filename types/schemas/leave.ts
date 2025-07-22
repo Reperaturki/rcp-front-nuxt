@@ -1,75 +1,82 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 export const AddLeaveSchema = z.object({
   employeeId: z
-    .string({ message: "Employee id must be string" })
-    .uuid("Employee id must be uuid"),
-  date: z
-    .string({ message: "Date must be string" })
-    .min(10, "Start date it too short")
-    .max(10, "Start Date is too long")
+    .string({ message: 'Employee id must be string' })
+    .uuid('Employee id must be uuid'),
+  startDate: z
+    .string({ message: 'Date must be string' })
+    .min(10, 'Start date it too short')
+    .max(10, 'Start Date is too long')
     .regex(
       new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
-      "Invalid start date format, expected: YYYY-MM-DD"
+      'Invalid start date format, expected: YYYY-MM-DD'
     ),
-  hours: z
-    .number({ message: "Hours of leave must be number" })
-    .min(1, "Minimum hours is 1")
-    .max(24, "Maximum hours is 24"),
+  endDate: z
+    .string({ message: 'Date must be string' })
+    .min(10, 'Start date it too short')
+    .max(10, 'Start Date is too long')
+    .regex(
+      new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
+      'Invalid start date format, expected: YYYY-MM-DD'
+    ),
 });
 
 export type AddLeaveRequest = z.infer<typeof AddLeaveSchema>;
 
 export const GetLeavesForEmployeeSchema = z.object({
   employeeId: z
-    .string({ message: "Employee id must be string" })
-    .uuid("Employee id must be UUID"),
+    .string({ message: 'Employee id must be string' })
+    .uuid('Employee id must be UUID'),
   startDate: z
-    .string({ message: "Date must be string" })
-    .min(10, "Start date it too short")
-    .max(10, "Start Date is too long")
+    .string({ message: 'Date must be string' })
+    .min(10, 'Start date it too short')
+    .max(10, 'Start Date is too long')
     .regex(
       new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
-      "Invalid start date format, expected: YYYY-MM-DD"
+      'Invalid start date format, expected: YYYY-MM-DD'
     ),
   endDate: z
-    .string({ message: "Date must be string" })
-    .min(10, "Start date it too short")
-    .max(10, "Start Date is too long")
+    .string({ message: 'Date must be string' })
+    .min(10, 'Start date it too short')
+    .max(10, 'Start Date is too long')
     .regex(
       new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
-      "Invalid start date format, expected: YYYY-MM-DD"
+      'Invalid start date format, expected: YYYY-MM-DD'
     ),
 });
 
-export type GetLeavesForEmployeeRequest = z.infer<
-  typeof GetLeavesForEmployeeSchema
->;
+export type GetLeavesForEmployeeRequest = z.infer<typeof GetLeavesForEmployeeSchema>;
+
+export const GetAllLeavesSchema = z.object({
+  onlyApproved: z
+    .boolean({ message: 'Approved must be from value: TRUE or FALSE.' })
+    .optional(),
+});
+
+export type GetAllLeavesRequest = z.infer<typeof GetAllLeavesSchema>;
 
 export const RemoveLeaveSchema = z.object({
   leaveId: z
-    .string({ message: "Leave id must be string" })
-    .uuid("Leave id must be UUID"),
+    .string({ message: 'Leave id must be string' })
+    .uuid('Leave id must be UUID'),
 });
 
 export type RemoveLeaveRequest = z.infer<typeof RemoveLeaveSchema>;
 
 export const UpdateLeaveSchema = z.object({
   leaveId: z
-    .string({ message: "Leave id must be string" })
-    .uuid("Leave id must be UUID"),
-  hours: z
-    .number({ message: "Hours must be number" })
-    .min(1, "Minimum hours is 1")
-    .max(24, "Maximum hours is 24"),
+    .string({ message: 'Leave id must be string' })
+    .uuid('Leave id must be UUID'),
+  isApproved: z.boolean({ message: 'Approved statust must be TRUE or FALSE' }),
 });
 
 export type UpdateLeaveRequest = z.infer<typeof UpdateLeaveSchema>;
 
 export const GetRemainingLeaveForEmployeeSchema = z.object({
   employeeId: z
-    .string({ message: "Employee id must be string" })
-    .uuid("Employee id must be UUID"),
+    .string({ message: 'Employee id must be string' })
+    .uuid('Employee id must be UUID'),
 });
 
 export type GetRemainingLeaveForEmployeeRequest = z.infer<

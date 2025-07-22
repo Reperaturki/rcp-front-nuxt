@@ -1,7 +1,8 @@
 // composables/useDateTimeInput.ts
 import { ref } from 'vue';
+import type { Ref } from 'vue';
 
-export function useDateTimeInput(date: string, time?: string) {
+export function useDateTimeInput(date: Ref<string>, time?: Ref<string>) {
   const isDeleting = ref(false);
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -26,7 +27,7 @@ export function useDateTimeInput(date: string, time?: string) {
       }
     }
 
-    date = value;
+    date.value = value;
     input.value = value;
   };
 
@@ -46,7 +47,7 @@ export function useDateTimeInput(date: string, time?: string) {
       }
     }
 
-    time = value;
+    time.value = value;
     input.value = value;
   };
 
