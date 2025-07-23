@@ -47,6 +47,7 @@ export default class DepartmentApi extends BaseApi {
         credentials: 'include',
         body: {
           name: data.name,
+          userId: data.userId,
         },
       }
     );

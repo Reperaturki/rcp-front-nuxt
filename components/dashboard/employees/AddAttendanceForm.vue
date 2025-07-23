@@ -29,21 +29,32 @@ const readerOptions = ref<
     label: string;
   }[]
 >([]);
+const date = ref(
+  `${new Date().getFullYear()}-${
+    new Date().getMonth() < 9
+      ? '0' + (new Date().getMonth() + 1)
+      : new Date().getMonth() + 1
+  }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
+);
+const time = ref('');
 const state = reactive<
   Partial<RegisterAttendanceRequest> & { date: string; time: string }
 >({
   cardKey: cardKey,
   readerId: undefined,
   dateTimeRead: Date.now(),
-  date: new Date().toISOString().slice(0, 10),
-  time: new Date().toTimeString().slice(0, 5),
+  date: date.value,
+  time: time.value,
 });
 
 //******DATE/TIME FORMATTING*********
-const { onKeyDown, onDateInput, onTimeInput } = useDateTimeInput(
-  state.date,
-  state.time
-);
+const { onKeyDown, onDateInput, onTimeInput } = useDateTimeInput(date, time);
+watch(date, (newValue) => {
+  state.date = newValue;
+});
+watch(time, (newValue) => {
+  state.time = newValue;
+});
 
 //******FUNCTIONS*********
 

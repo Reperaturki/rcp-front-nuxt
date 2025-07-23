@@ -2,6 +2,7 @@
 import type { BreadcrumbItem, FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
 import { Roles } from '~/constants/roles';
+import type { GetDepartmentDetailsResponse } from '~/types/models/department';
 import {
   UpdateDepartmentSchema,
   type UpdateDepartmentRequest,
@@ -13,11 +14,11 @@ definePageMeta({ layout: 'admin' });
 const route = useRoute();
 const departmentId = route.params.department as string;
 const api = useApi();
-const department = ref<any>(null);
 const isLoading = ref(true);
 const editable = ref(false);
 const router = useRouter();
 const toast = useToast();
+const department = ref<GetDepartmentDetailsResponse>();
 const leaveRequesters = ref<{ id: string; label: string }[]>([]);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
@@ -86,6 +87,7 @@ const onSubmit = async (event: FormSubmitEvent<UpdateDepartmentRequest>) => {
 };
 const fetchLeavesRequester = async () => {
   try {
+    leaveRequesters.value = [];
     const data = await api.user.getUserByRole({ role: Roles.LEAVES_REQUESTER });
 
     data.users.forEach((user) => {
@@ -94,7 +96,10 @@ const fetchLeavesRequester = async () => {
         label: user.email,
       };
 
-      if (!user.department) {
+      if (
+        !user.department ||
+        user.department.id === updateDepartmentState.departmentId
+      ) {
         leaveRequesters.value.push(requester);
       }
     });
@@ -127,22 +132,54 @@ const fetchLeavesRequester = async () => {
     });
   }
 };
-const fetchDepartment = async () => {
-  department.value = await api.department.getDepartmentDetails({ departmentId });
-  breadcrumbItems.push({
-    label: `${department.value.name}`,
-    to: `/dashboard/departments/${department.value.id}`,
-  });
-  isLoading.value = false;
+const fetchDepartment = async (): Promise<void> => {
+  try {
+    const data = await api.department.getDepartmentDetails({ departmentId });
+    department.value = data;
+    breadcrumbItems.push({
+      label: `${data.name}`,
+      to: `/dashboard/departments/${data.id}`,
+    });
 
-  updateDepartmentState.name = department.value.name;
+    updateDepartmentState.name = data.name;
+    updateDepartmentState.userId = data.user?.id ?? '';
+
+    isLoading.value = false;
+  } catch (e: any) {
+    if (e instanceof FetchError) {
+      if (e.statusCode === 422) {
+        toast.add({
+          title: 'Błąd pobierania danych działu firmy',
+          description: 'Podane dane są błędne',
+          color: 'error',
+          duration: 3000,
+        });
+
+        return;
+      }
+
+      toast.add({
+        title: 'Błąd pobierania danych danych działu',
+        description: e.message,
+        color: 'error',
+      });
+      return;
+    }
+
+    toast.add({
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
+      duration: 3000,
+    });
+  }
 };
 const deleteDepartment = async (): Promise<void> => {
   await api.department.delete({ departmentId });
   router.push('/dashboard/departments');
 };
 const cancelEdit = () => {
-  updateDepartmentState.name = department.value.name;
+  updateDepartmentState.name = updateDepartmentState.name;
 
   editable.value = false;
 };
@@ -226,7 +263,7 @@ onMounted(async () => {
         </UFormField>
         <UFormField label="Utworzono" name="createdAt">
           <UInput
-            :model-value="new Date(department.createdAt).toLocaleString('pl-PL')"
+            :model-value="new Date(department!.createdAt).toLocaleString('pl-PL')"
             disabled
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
             class="cursor-not-allowed w-full"
@@ -234,7 +271,7 @@ onMounted(async () => {
         </UFormField>
         <UFormField label="Zmodyfikowano" name="updatedAt">
           <UInput
-            :model-value="new Date(department.updatedAt).toLocaleString('pl-PL')"
+            :model-value="new Date(department!.updatedAt).toLocaleString('pl-PL')"
             disabled
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
             class="cursor-not-allowed w-full"

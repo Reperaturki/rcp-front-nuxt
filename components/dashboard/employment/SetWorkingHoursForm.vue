@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
-import { type SetPreferredWorkingHoursRequest } from '~/types/schemas/employment';
+import {
+  SetPreferredWorkingHoursSchema,
+  type SetPreferredWorkingHoursRequest,
+} from '~/types/schemas/employment';
 
 //******HOOKS*********
 const route = useRoute();
@@ -14,24 +17,32 @@ const selfClosingToast = useSelfClosingToast();
 //******VARIABLES/STATES*********
 const isLoading = ref(false);
 const employeeId = route.query.employeeId as string;
-const state = reactive<Partial<SetPreferredWorkingHoursRequest>>({
-  employeeId: employeeId,
-  startTime: '08:00',
-  startDate: `${new Date().getFullYear()}-${
+const startDate = ref(
+  `${new Date().getFullYear()}-${
     new Date().getMonth() < 9
       ? '0' + (new Date().getMonth() + 1)
       : new Date().getMonth() + 1
-  }-${
-    new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()
-  }`,
+  }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
+);
+const startTime = ref('');
+const state = reactive<Partial<SetPreferredWorkingHoursRequest>>({
+  employeeId: employeeId,
+  startTime: startTime.value,
+  startDate: startDate.value,
   endDate: null,
 });
 
 //******DATE/TIME FORMATTING*********
 const { onKeyDown, onDateInput, onTimeInput } = useDateTimeInput(
-  state.startDate as string,
-  state.startTime
+  startDate,
+  startTime
 );
+watch(startDate, (newValue) => {
+  state.startDate = newValue;
+});
+watch(startTime, (newValue) => {
+  state.startTime = newValue;
+});
 
 //******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<SetPreferredWorkingHoursRequest>) => {
@@ -89,7 +100,12 @@ const onSubmit = async (event: FormSubmitEvent<SetPreferredWorkingHoursRequest>)
     <UCard class="bg-zinc-150 dark:bg-zinc-750">
       <template #header>Zmiana godzin rozpoczęcia pracy</template>
 
-      <UForm :state @submit="onSubmit" class="space-y-4">
+      <UForm
+        :state
+        :schema="SetPreferredWorkingHoursSchema"
+        @submit="onSubmit"
+        class="space-y-4"
+      >
         <UFormField label="ID Pracownika" name="employeeId">
           <UInput
             class="w-full bg-zinc-150 dark:bg-zinc-800 cursor-not-allowed"

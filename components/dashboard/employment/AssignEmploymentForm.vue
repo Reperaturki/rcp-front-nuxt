@@ -19,21 +19,25 @@ const isLoading = ref(false);
 const query = route.query;
 const employeeId = ref<string>(query.employeeId as string);
 const employmentTypes = ref<{ id: string; label: string }[]>([]);
-const state = reactive<Partial<AssignEmploymentRequest>>({
-  employeeId: employeeId.value,
-  employmentTypeId: '',
-  startDate: `${new Date().getFullYear()}-${
+const startDate = ref(
+  `${new Date().getFullYear()}-${
     new Date().getMonth() < 9
       ? '0' + (new Date().getMonth() + 1)
       : new Date().getMonth() + 1
-  }-${
-    new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()
-  }`,
+  }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
+);
+const state = reactive<Partial<AssignEmploymentRequest>>({
+  employeeId: employeeId.value,
+  employmentTypeId: '',
+  startDate: startDate.value,
   endDate: null,
 });
 
 //******DATE/TIME FORMATTING*********
-const { onKeyDown, onDateInput } = useDateTimeInput(state.startDate as string);
+const { onKeyDown, onDateInput } = useDateTimeInput(startDate);
+watch(startDate, (newValue) => {
+  state.startDate = newValue;
+});
 
 //******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<AssignEmploymentRequest>) => {
