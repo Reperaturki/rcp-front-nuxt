@@ -1,5 +1,3 @@
-// utils/calendarColors.ts
-
 export const calendarColors = {
   yellow: {
     colorName: 'yellow',

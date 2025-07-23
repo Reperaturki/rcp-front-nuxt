@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { ROUTES } from '../constants/routes';
-
-const router = useRouter();
+//******VARIABLES/STATES*********
 const toast = useToast();
 const api = useApi();
 const sessionStorage = useSessionStore();
-
 const isSidebarOpen = ref(false);
 
+//******FUNCTIONS*********
 const logout = async () => {
   await api.auth.logout();
   sessionStorage.session = null;

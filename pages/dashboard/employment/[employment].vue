@@ -1,31 +1,32 @@
 <script setup lang="ts">
-import type { BreadcrumbItem } from "#ui/types";
-import { FetchError } from "ofetch";
+import type { BreadcrumbItem } from '#ui/types';
+import { FetchError } from 'ofetch';
 
+//******META*********
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 const route = useRoute();
 const router = useRouter();
 const api = useApi();
 const toast = useToast();
-
 const isLoading = ref(true);
 const employmentTypeId = route.params.employment as string;
 const employment = ref<any>(null);
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Etaty",
-    to: "/dashboard/employment",
+    label: 'Etaty',
+    to: '/dashboard/employment',
   },
 ];
 
+//******FUNCTIONS*********
 const fetchEmploymentType = async () => {
   isLoading.value = true;
   employment.value = await api.employment.getTypeById({ employmentTypeId });
@@ -37,22 +38,17 @@ const fetchEmploymentType = async () => {
   }
   isLoading.value = false;
 };
-
-onMounted(async () => {
-  await fetchEmploymentType();
-});
-
 const deleteEmploymentType = async (): Promise<void> => {
   try {
     await api.employment.delete({ employmentId: employmentTypeId });
-    router.push("/dashboard/employment");
+    router.push('/dashboard/employment');
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: "Błąd edycji danych pracownika",
-          description: "Podane dane są błędne",
-          color: "error",
+          title: 'Błąd edycji danych pracownika',
+          description: 'Podane dane są błędne',
+          color: 'error',
           duration: 3000,
         });
 
@@ -60,21 +56,24 @@ const deleteEmploymentType = async (): Promise<void> => {
       }
 
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: e.message,
-        color: "error",
+        color: 'error',
       });
       return;
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   }
 };
+onMounted(async () => {
+  await fetchEmploymentType();
+});
 </script>
 
 <template>

@@ -1,17 +1,10 @@
 <script setup lang="ts">
 import type { TableColumn, BreadcrumbItem } from '@nuxt/ui/';
 
+//******META*********
 definePageMeta({ layout: 'admin' });
 
-const api = useApi();
-const cards = ref<any[]>([]);
-const isLoading = ref(false);
-const page = ref<number>(1);
-const total = ref<number>(0);
-const limit = ref<number>(100);
-const orderBy = ref<string | undefined>();
-const orderBySorting = ref<string | undefined>();
-
+//******VARIABLES/STATES*********
 type Card = {
   id: string;
   key: string;
@@ -24,7 +17,14 @@ type Card = {
   createdAt: Date;
   updatedAt: Date;
 };
-
+const api = useApi();
+const cards = ref<any[]>([]);
+const isLoading = ref(false);
+const page = ref<number>(1);
+const total = ref<number>(0);
+const limit = ref<number>(100);
+const orderBy = ref<string | undefined>();
+const orderBySorting = ref<string | undefined>();
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -36,6 +36,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
+//******DATA TABLE*********
 const columns: TableColumn<Card>[] = [
   {
     accessorKey: 'id',
@@ -109,6 +110,7 @@ const columns: TableColumn<Card>[] = [
   },
 ];
 
+//******FUNCTIONS*********
 onMounted(async () => {
   isLoading.value = true;
   const response = await api.card.getAllCards({

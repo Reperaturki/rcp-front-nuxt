@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { TableColumn, BreadcrumbItem } from '#ui/types';
 
+//******META*********
 definePageMeta({
   layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 type Invite = {
   id: string;
   accepted: boolean;
@@ -18,11 +20,9 @@ type Invite = {
   createdAt: Date;
   updatedAt: Date;
 };
-
 const api = useApi();
 const invites = ref<any[]>([]);
 const isLoading = ref(true);
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -34,6 +34,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
+//******DATA TABLE*********
 const columns: TableColumn<Invite>[] = [
   {
     accessorKey: 'id',
@@ -131,13 +132,13 @@ const columns: TableColumn<Invite>[] = [
   },
 ];
 
+//******FUNCTIONS*********
 const fetchInvites = async () => {
   isLoading.value = true;
   invites.value = await api.auth.listInvites();
 
   isLoading.value = false;
 };
-
 onMounted(async () => {
   await fetchInvites();
 });

@@ -2,18 +2,10 @@
 import type { TableColumn, BreadcrumbItem } from '@nuxt/ui';
 import { FetchError } from 'ofetch';
 
+//******META*********
 definePageMeta({ layout: 'admin' });
 
-const route = useRoute();
-const router = useRouter();
-const toast = useToast();
-
-const cardId = route.params.card as string;
-const isLoading = ref(true);
-
-const api = useApi();
-const card = ref<any>(null);
-
+//******VARIABLES/STATES*********
 type Card = {
   id: string;
   key: string;
@@ -26,7 +18,13 @@ type Card = {
   createdAt: Date;
   updatedAt: Date;
 };
-
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
+const cardId = route.params.card as string;
+const isLoading = ref(true);
+const api = useApi();
+const card = ref<any>(null);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -38,6 +36,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
+//******DATA TABLE*********
 const columns: TableColumn<Card>[] = [
   {
     accessorKey: 'id',
@@ -90,8 +89,7 @@ const columns: TableColumn<Card>[] = [
   },
 ];
 
-// TODO: Add card deletion
-
+//******FUNCTIONS*********
 const deleteCard = async () => {
   try {
     await api.card.deleteCard({ cardId });
@@ -115,7 +113,6 @@ const deleteCard = async () => {
     });
   }
 };
-
 onMounted(async () => {
   card.value = await api.card.getCardById({ cardId });
   isLoading.value = false;

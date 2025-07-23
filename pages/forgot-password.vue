@@ -1,4 +1,5 @@
 <script setup lang="ts">
+//******META*********
 definePageMeta({
   accessibleAfterLogin: false,
 });

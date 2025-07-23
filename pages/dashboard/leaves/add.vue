@@ -1,28 +1,29 @@
 <script setup lang="ts">
-import type { BreadcrumbItem } from "#ui/types";
+import type { BreadcrumbItem } from '#ui/types';
 
+//******META*********
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 const route = useRoute();
 const employeeId = route.query.employeeId as string;
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Pracownicy",
-    to: "/dashboard/employees",
+    label: 'Pracownicy',
+    to: '/dashboard/employees',
   },
   {
     label: `${employeeId}`,
     to: `/dashboard/employees/${employeeId}`,
   },
   {
-    label: "Dodaj urlop",
+    label: 'Dodaj urlop',
     to: `/dashboard/leaves/add?employeeId=${employeeId}`,
   },
 ];

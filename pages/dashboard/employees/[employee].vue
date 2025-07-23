@@ -6,21 +6,21 @@ import {
   type UpdateEmployeeRequest,
 } from '~/types/schemas/employee';
 
+//******META*********
 definePageMeta({
   layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 const route = useRoute();
 const api = useApi();
 const router = useRouter();
 const toast = useToast();
-
 const employeeId = route.params.employee as string;
 const employee = ref<any>(null);
-
 const isLoading = ref(true);
 const editable = ref(false);
-
+const departments = ref<{ id: string; label: string }[]>([]);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -31,14 +31,6 @@ const breadcrumbItems: BreadcrumbItem[] = [
     to: '/dashboard/employees',
   },
 ];
-
-const deleteEmployee = async (): Promise<void> => {
-  await api.employee.delete({ id: employeeId });
-  router.push('/dashboard/employees');
-};
-
-const departments = ref<{ id: string; label: string }[]>([]);
-
 const updateEmployeeState = reactive<Partial<UpdateEmployeeRequest>>({
   employeeId: employeeId,
   firstName: '',
@@ -47,6 +39,11 @@ const updateEmployeeState = reactive<Partial<UpdateEmployeeRequest>>({
   departmentId: '',
 });
 
+//******FUNCTIONS*********
+const deleteEmployee = async (): Promise<void> => {
+  await api.employee.delete({ id: employeeId });
+  router.push('/dashboard/employees');
+};
 const updateEmployee = async (event: FormSubmitEvent<UpdateEmployeeRequest>) => {
   event.preventDefault();
 
@@ -97,7 +94,6 @@ const updateEmployee = async (event: FormSubmitEvent<UpdateEmployeeRequest>) => 
     });
   }
 };
-
 const fetchEmployee = async () => {
   isLoading.value = true;
   employee.value = await api.employee.getOne({ id: employeeId });
@@ -113,7 +109,6 @@ const fetchEmployee = async () => {
   }
   isLoading.value = false;
 };
-
 const fetchDepartments = async () => {
   const result = await api.department.getAllDepartments();
 
@@ -122,7 +117,6 @@ const fetchDepartments = async () => {
     label: dept.name,
   }));
 };
-
 const unassignEmployment = async (employmentId: string): Promise<void> => {
   try {
     await api.employment.unassignFromEmployee({
@@ -167,12 +161,6 @@ const unassignEmployment = async (employmentId: string): Promise<void> => {
     });
   }
 };
-
-onMounted(async () => {
-  await fetchEmployee();
-  await fetchDepartments();
-});
-
 const cancelEdit = () => {
   updateEmployeeState.firstName = employee.value.firstName;
   updateEmployeeState.middleName = employee.value.middleName;
@@ -181,6 +169,10 @@ const cancelEdit = () => {
 
   editable.value = false;
 };
+onMounted(async () => {
+  await fetchEmployee();
+  await fetchDepartments();
+});
 </script>
 
 <template>
@@ -369,10 +361,13 @@ const cancelEdit = () => {
               new Date(leave.endDate).toLocaleDateString('pl-PL')
             }}
           </span>
+          <UBadge v-if="leave.rejectedAt" size="md" color="error" variant="subtle"
+            >Odrzucony</UBadge
+          >
           <UBadge
-            v-if="leave.isApproved === false"
+            v-else-if="leave.isApproved === false"
             size="md"
-            color="error"
+            color="warning"
             variant="subtle"
             >Niezatwierdzony</UBadge
           >

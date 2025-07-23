@@ -1,19 +1,12 @@
 <script setup lang="ts">
-import type { TableColumn, BreadcrumbItem } from "#ui/types";
+import type { TableColumn, BreadcrumbItem } from '#ui/types';
 
+//******META*********
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
-const api = useApi();
-const employmentTypes = ref<any[]>([]);
-const isLoading = ref(true);
-const page = ref<number>(1);
-const total = ref<number>(0);
-const limit = ref<number>(100);
-const orderBy = ref<string | undefined>();
-const orderBySorting = ref<string | undefined>();
-
+//******VARIABLES/STATES*********
 type Employment = {
   id: string;
   name: string;
@@ -23,92 +16,99 @@ type Employment = {
   createdAt: Date;
   updatedAt: Date;
 };
-
+const api = useApi();
+const employmentTypes = ref<any[]>([]);
+const isLoading = ref(true);
+const page = ref<number>(1);
+const total = ref<number>(0);
+const limit = ref<number>(100);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Etaty",
-    to: "/dashboard/employment",
+    label: 'Etaty',
+    to: '/dashboard/employment',
   },
 ];
 
+//******DATA TABLE*********
 const columns: TableColumn<Employment>[] = [
   {
-    accessorKey: "id",
-    header: "ID",
+    accessorKey: 'id',
+    header: 'ID',
     cell: ({ row }) => {
-      const id = row.getValue("id");
+      const id = row.getValue('id');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/employment/${id}`,
-          class: "text-primary underline",
+          class: 'text-primary underline',
         },
         () => `#${id}`
       );
     },
   },
   {
-    accessorKey: "name",
-    header: "Nazwa",
+    accessorKey: 'name',
+    header: 'Nazwa',
     cell: ({ row }) => {
-      const name = row.getValue("name");
-      const id = row.getValue("id");
+      const name = row.getValue('name');
+      const id = row.getValue('id');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/employment/${id}`,
-          class: "text-primary underline",
+          class: 'text-primary underline',
         },
         () => name
       );
     },
   },
   {
-    accessorKey: "workingHours",
-    header: "Norma",
+    accessorKey: 'workingHours',
+    header: 'Norma',
     cell: ({ row }) => {
-      const workingHours = row.getValue("workingHours");
+      const workingHours = row.getValue('workingHours');
       return `${workingHours}h`;
     },
   },
   {
-    accessorKey: "breakTimeMinutes",
-    header: "Czas przerwy",
+    accessorKey: 'breakTimeMinutes',
+    header: 'Czas przerwy',
     cell: ({ row }) => {
-      const breakTimeMinutes = row.getValue("breakTimeMinutes");
+      const breakTimeMinutes = row.getValue('breakTimeMinutes');
       return `${breakTimeMinutes}min`;
     },
   },
   {
-    accessorKey: "createdAt",
-    header: "Utworzono",
+    accessorKey: 'createdAt',
+    header: 'Utworzono',
     cell: ({ row }) => {
-      const createdAt: Date = new Date(row.getValue("createdAt"));
+      const createdAt: Date = new Date(row.getValue('createdAt'));
       return (
-        createdAt.toLocaleDateString("pl-PL") +
-        " " +
-        createdAt.toLocaleTimeString("pl-PL")
+        createdAt.toLocaleDateString('pl-PL') +
+        ' ' +
+        createdAt.toLocaleTimeString('pl-PL')
       );
     },
   },
   {
-    accessorKey: "updatedAt",
-    header: "Zmodyfikowano",
+    accessorKey: 'updatedAt',
+    header: 'Zmodyfikowano',
     cell: ({ row }) => {
-      const updatedAt: Date = new Date(row.getValue("updatedAt"));
+      const updatedAt: Date = new Date(row.getValue('updatedAt'));
       return (
-        updatedAt.toLocaleDateString("pl-PL") +
-        " " +
-        updatedAt.toLocaleTimeString("pl-PL")
+        updatedAt.toLocaleDateString('pl-PL') +
+        ' ' +
+        updatedAt.toLocaleTimeString('pl-PL')
       );
     },
   },
 ];
 
+//******FUNCTIONS*********
 onMounted(async () => {
   const response = await api.employment.getAllType();
   employmentTypes.value = response.employmentTypes;
@@ -143,11 +143,7 @@ onMounted(async () => {
       </UCard>
 
       <div class="pt-5 w-full flex items-center justify-center">
-        <UPagination
-          v-model:page="page"
-          :total="total"
-          :items-per-page="limit"
-        />
+        <UPagination v-model:page="page" :total="total" :items-per-page="limit" />
       </div>
 
       <div class="space-y-2">

@@ -18,7 +18,7 @@ type Leaves = {
   employee: { id: string; firstName: string; lastName: string };
   isApproved: boolean;
   createdAt: Date;
-  deletedAt: Date;
+  rejectedAt: Date;
 };
 const dataForTable = ref<Leaves[]>([]);
 const api = useApi();
@@ -161,9 +161,9 @@ const columns: TableColumn<Leaves>[] = [
     header: ({ column }) => getHeader(column, 'Status'),
     cell: ({ row }) => {
       const isApproved = row.getValue('isApproved') as boolean;
-      const deletedAt = row.getValue('deletedAt') as Date;
-      const badgeColor = deletedAt ? 'error' : isApproved ? 'success' : 'warning';
-      const badgeContent = deletedAt
+      const rejectedAt = row.getValue('rejectedAt') as Date;
+      const badgeColor = rejectedAt ? 'error' : isApproved ? 'success' : 'warning';
+      const badgeContent = rejectedAt
         ? 'Odrzucony'
         : isApproved
         ? 'Zatwierdzony'
@@ -188,7 +188,7 @@ const columns: TableColumn<Leaves>[] = [
       },
     },
     cell: ({ row }) => {
-      if (!row.getValue('isApproved') && !row.getValue('deletedAt')) {
+      if (!row.getValue('isApproved') && !row.getValue('rejectedAt')) {
         const leaveId = row.getValue('id') as string;
         return h(
           'div',
@@ -224,7 +224,7 @@ const columns: TableColumn<Leaves>[] = [
     },
   },
   {
-    accessorKey: 'deletedAt',
+    accessorKey: 'rejectedAt',
     header: () => null,
     cell: () => null,
   },

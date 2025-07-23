@@ -1,11 +1,11 @@
-import Toast, { POSITION, type PluginOptions } from "vue-toastification";
-import "vue-toastification/dist/index.css";
+import Toast, { POSITION, type PluginOptions } from 'vue-toastification';
+import 'vue-toastification/dist/index.css';
 
 export default defineNuxtPlugin((nuxtApp) => {
   const pluginOptions: PluginOptions = {
     hideProgressBar: true,
     position: POSITION.BOTTOM_CENTER,
-    maxToasts: 10,
+    maxToasts: 5,
     newestOnTop: true,
     timeout: 5000,
     filterBeforeCreate: (toast, toasts) => {

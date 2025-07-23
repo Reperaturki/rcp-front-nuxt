@@ -1,6 +1,7 @@
 <script setup lang="ts">
+//******META*********
 definePageMeta({
-  layout: "default",
+  layout: 'default',
 });
 </script>
 
@@ -24,8 +25,8 @@ definePageMeta({
           <span class="text-primary">kontroli czasu pracy</span>
         </h1>
         <p class="text-gray-500 dark:text-gray-400 mb-6">
-          Prosty, bezpieczny i skalowalny system do rejestrowania obecności,
-          urlopów i nadgodzin.
+          Prosty, bezpieczny i skalowalny system do rejestrowania obecności, urlopów
+          i nadgodzin.
         </p>
         <div class="flex justify-center gap-4">
           <UButton color="primary" size="lg" to="/login">Zaloguj się</UButton>
@@ -38,9 +39,7 @@ definePageMeta({
     <section
       class="max-w-4xl mx-auto bg-zinc-50 dark:bg-zinc-800 p-10 rounded-xl shadow animate-fade-in-up"
     >
-      <h2 class="text-center text-2xl font-semibold mb-6">
-        Najważniejsze funkcje
-      </h2>
+      <h2 class="text-center text-2xl font-semibold mb-6">Najważniejsze funkcje</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div class="flex items-start gap-4">
           <UIcon name="i-heroicons-clock" class="text-xl text-primary" />
@@ -105,11 +104,7 @@ definePageMeta({
     transparent 65%
   );
   mask-image: radial-gradient(circle at center, black 60%, transparent 100%);
-  -webkit-mask-image: radial-gradient(
-    circle at center,
-    black 60%,
-    transparent 100%
-  );
+  -webkit-mask-image: radial-gradient(circle at center, black 60%, transparent 100%);
 }
 
 .dark .bg-radial-spotlight {

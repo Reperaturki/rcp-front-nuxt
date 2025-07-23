@@ -9,13 +9,12 @@ import {
   getLocalTimeZone,
 } from '@internationalized/date';
 
-const UButton = resolveComponent('UButton');
-const UDropdownMenu = resolveComponent('UDropdownMenu');
-
+//******META*********
 definePageMeta({
   layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 type Attendance = {
   id: string;
   date: string;
@@ -23,6 +22,8 @@ type Attendance = {
   reader: { id: string; name: string };
   action: string;
 };
+const UButton = resolveComponent('UButton');
+const UDropdownMenu = resolveComponent('UDropdownMenu');
 const dataForTable = ref<Attendance[]>([]);
 const route = useRoute();
 const api = useApi();
@@ -44,6 +45,7 @@ const dateFormatter = new DateFormatter('pl-PL', {
   dateStyle: 'medium',
 });
 
+//******DATA TABLE*********
 const getHeader = (column: Column<Attendance>, label: string) => {
   const isSorted = column.getIsSorted();
 
@@ -98,7 +100,6 @@ const getHeader = (column: Column<Attendance>, label: string) => {
       })
   );
 };
-
 const columns: TableColumn<Attendance>[] = [
   {
     accessorKey: 'id',
@@ -170,8 +171,8 @@ const columns: TableColumn<Attendance>[] = [
   },
 ];
 
+//******FUNCTIONS*********
 watch(selectedDate, () => loadReads(selectedDate.value));
-
 const loadReads = async (date: CalendarDate | null) => {
   isLoading.value = true;
   dataForTable.value = [];
@@ -228,7 +229,6 @@ const loadReads = async (date: CalendarDate | null) => {
     isLoading.value = false;
   }
 };
-
 onMounted(async () => {
   if (route.query.date) {
     selectedDate.value = new CalendarDate(

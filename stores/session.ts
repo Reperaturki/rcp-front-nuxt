@@ -2,9 +2,13 @@ import { Roles } from '~/constants/roles';
 import type { GetMeResponse } from '../types/models/user';
 
 export const useSessionStore = defineStore('session', () => {
+  //******GLOBAL SESSION*********
   const session = ref<null | GetMeResponse>(null);
 
+  //******GETTERS*********
   const isAuthenticated = computed(() => !!session.value);
+
+  //******FUNCTIONS*********
   const isInRole = (roleOrRoles: string | string[]) => {
     if (!session.value?.role?.name) return false;
 
@@ -13,7 +17,6 @@ export const useSessionStore = defineStore('session', () => {
     }
     return session.value.role.name === roleOrRoles;
   };
-
   const fetchSession = async () => {
     const api = useApi();
     const errorHandler = useErrorHandler();

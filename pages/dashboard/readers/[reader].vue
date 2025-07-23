@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import type { BreadcrumbItem, FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
-import { UpdateCardReaderSchema, type UpdateCardReaderRequest } from '~/types/schemas/cardReader';
+import {
+  UpdateCardReaderSchema,
+  type UpdateCardReaderRequest,
+} from '~/types/schemas/cardReader';
 
+//******META*********
 definePageMeta({ layout: 'admin' });
 
+//******VARIABLES/STATES*********
 const route = useRoute();
 const readerId = route.params.reader as string;
 const api = useApi();
@@ -13,7 +18,6 @@ const isLoading = ref(true);
 const editable = ref(false);
 const router = useRouter();
 const toast = useToast();
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -44,9 +48,28 @@ const updateReaderState = reactive<UpdateCardReaderRequest>({
   type: 'ENTRY',
 });
 
-onMounted(async () => {
-  fetchReader();
-});
+//******FUNCTIONS*********
+const fetchReader = async () => {
+  reader.value = await api.cardReader.getById({ readerId }); // zakładam że masz getOne
+  breadcrumbItems.push({
+    label: `${reader.value.name}`,
+    to: `/dashboard/readers/${reader.value.id}`,
+  });
+  isLoading.value = false;
+
+  updateReaderState.name = reader.value.name;
+  updateReaderState.type = reader.value.type;
+};
+const deleteReader = async (): Promise<void> => {
+  await api.cardReader.delete({ readerId });
+  router.push('/dashboard/readers');
+};
+const cancelEdit = () => {
+  updateReaderState.name = reader.value.name;
+  updateReaderState.type = reader.value.type;
+
+  editable.value = false;
+};
 const onSubmit = async (event: FormSubmitEvent<UpdateCardReaderRequest>) => {
   event.preventDefault();
   try {
@@ -95,27 +118,9 @@ const onSubmit = async (event: FormSubmitEvent<UpdateCardReaderRequest>) => {
     });
   }
 };
-const fetchReader = async () => {
-  reader.value = await api.cardReader.getById({ readerId }); // zakładam że masz getOne
-  breadcrumbItems.push({
-    label: `${reader.value.name}`,
-    to: `/dashboard/readers/${reader.value.id}`,
-  });
-  isLoading.value = false;
-
-  updateReaderState.name = reader.value.name;
-  updateReaderState.type = reader.value.type;
-};
-const deleteReader = async (): Promise<void> => {
-  await api.cardReader.delete({ readerId });
-  router.push('/dashboard/readers');
-};
-const cancelEdit = () => {
-  updateReaderState.name = reader.value.name;
-  updateReaderState.type = reader.value.type;
-
-  editable.value = false;
-};
+onMounted(async () => {
+  fetchReader();
+});
 </script>
 
 <template>
@@ -149,7 +154,11 @@ const cancelEdit = () => {
       <template #header>
         <div class="flex justify-between items-center">
           <span class="text-lg font-bold">Dane czytnika</span>
-          <UButton icon="i-heroicons-pencil-square" @click="editable = !editable" color="primary">
+          <UButton
+            icon="i-heroicons-pencil-square"
+            @click="editable = !editable"
+            color="primary"
+          >
             Edytuj dane
           </UButton>
         </div>
@@ -196,8 +205,18 @@ const cancelEdit = () => {
         </UFormField>
         <template v-if="editable">
           <div class="flex gap-2">
-            <UButton @click="cancelEdit" color="error" icon="i-heroicons-x-mark" label="Anuluj" />
-            <UButton color="primary" icon="i-heroicons-check" label="Zapisz zmiany" type="submit" />
+            <UButton
+              @click="cancelEdit"
+              color="error"
+              icon="i-heroicons-x-mark"
+              label="Anuluj"
+            />
+            <UButton
+              color="primary"
+              icon="i-heroicons-check"
+              label="Zapisz zmiany"
+              type="submit"
+            />
           </div>
         </template>
       </UForm>

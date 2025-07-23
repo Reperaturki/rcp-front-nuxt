@@ -1,16 +1,18 @@
 <script setup lang="ts">
+//******META*********
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 const api = useApi();
-
 const chartDataset = ref();
 const employeeCount = ref(0);
 const attendanceCount = ref(0);
 const activeCardsCount = ref(0);
 const daysWithAttendance = ref(0);
 
+//******FUNCTIONS*********
 watchEffect(async () => {
   const summary = await api.statistics.getSummary();
   const chartData = await api.statistics.getAttendanceChartData();
@@ -24,7 +26,7 @@ watchEffect(async () => {
     labels: chartData.labels,
     datasets: [
       {
-        label: "Odczyty kart",
+        label: 'Odczyty kart',
         data: chartData.data,
         fill: true,
         tension: 0.4,

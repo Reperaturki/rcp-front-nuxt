@@ -2,10 +2,12 @@
 import type { BreadcrumbItem } from '#ui/types';
 import CreateDepartmentForm from '~/components/dashboard/departments/CreateDepartmentForm.vue';
 
+//******META*********
 definePageMeta({
   layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',

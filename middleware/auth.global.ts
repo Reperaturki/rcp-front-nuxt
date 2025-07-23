@@ -2,12 +2,12 @@ import { ROUTES } from '../constants/routes';
 import { Roles } from '~/constants/roles';
 
 export default defineNuxtRouteMiddleware(async (to) => {
+  //******VARIABLES/STATES*********
   const nuxtApp = useNuxtApp();
-
   const sessionStore = useSessionStore(nuxtApp.$pinia);
 
+  //******GLOBAL MIDDLEWARE (every route is checked in terms of role/privileges) *********
   await callOnce(sessionStore.fetchSession);
-
   if (sessionStore.isAuthenticated) {
     if (to.meta.accessibleAfterLogin === false) {
       if (sessionStore.isInRole(Roles.ADMIN)) {

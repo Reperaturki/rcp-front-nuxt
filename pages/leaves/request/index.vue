@@ -6,19 +6,6 @@ import RequestLeaveForm from '~/components/leaves/request/RequestLeaveForm.vue';
 definePageMeta({
   layout: 'default',
 });
-
-const state = reactive<
-  Partial<{ employeeId: string; startingDate: string; endingDate: string }>
->({
-  employeeId: '',
-  startingDate: '',
-  endingDate: '',
-});
-
-const modelValue = shallowRef({
-  start: undefined,
-  end: undefined,
-});
 </script>
 
 <template>

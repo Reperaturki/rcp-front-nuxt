@@ -2,7 +2,6 @@
 import type { FormSubmitEvent } from '#ui/types';
 import { AcceptInviteSchema, type AcceptInviteRequest } from '~/types/schemas/auth';
 import { FetchError } from 'ofetch';
-import { ROUTES } from '@/constants/routes';
 
 //******HOOKS*********
 const api = useApi();

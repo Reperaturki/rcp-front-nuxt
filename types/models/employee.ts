@@ -53,6 +53,7 @@ export interface GetOneEmployeeResponse {
     id: string;
     startDate: Date;
     endDate: Date;
+    deletedAt: Date | null;
     metadata?: Record<string, any>;
   }[];
   employmentRecords: {

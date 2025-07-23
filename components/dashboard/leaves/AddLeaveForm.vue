@@ -35,11 +35,9 @@ const state = reactive<Partial<AddLeaveRequest>>({
 });
 
 //******DATE/TIME FORMATTING*********
-// Separate composable instances for each date
 const startDateInput = useDateTimeInput(startDate);
 const endDateInput = useDateTimeInput(endDate);
 
-// Watch the refs and update state
 watch(startDate, (newValue) => {
   state.startDate = newValue;
 });
@@ -81,7 +79,7 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
         toast.add({
           title: 'Błąd dodawania urlopu dla pracownika',
           description:
-            'Ilość godzin urlopu nie może przekraczać ilości godzin etatu',
+            'Użytkownik nie posiada przypisanego etatu co uniemożliwia dodanie urlopu.',
           color: 'error',
           duration: 3000,
         });

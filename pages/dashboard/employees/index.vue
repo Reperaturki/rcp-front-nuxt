@@ -1,20 +1,12 @@
 <script setup lang="ts">
 import type { TableColumn, BreadcrumbItem } from '#ui/types';
 
+//******META*********
 definePageMeta({
   layout: 'admin',
 });
 
-const api = useApi();
-const toast = useToast();
-const router = useRouter();
-
-const page = ref<number>(1);
-const total = ref<number>(0);
-const limit = ref<number>(100);
-const orderBy = ref<string | undefined>();
-const orderBySorting = ref<string | undefined>();
-
+//******VARIABLES/STATES*********
 type Employee = {
   id: string;
   firstName: string;
@@ -28,9 +20,15 @@ type Employee = {
   createdAt: Date;
   updatedAt: Date;
 };
-
+const api = useApi();
+const toast = useToast();
+const router = useRouter();
+const page = ref<number>(1);
+const total = ref<number>(0);
+const limit = ref<number>(100);
+const orderBy = ref<string | undefined>();
+const orderBySorting = ref<string | undefined>();
 const employees = ref<any[]>([]);
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -42,6 +40,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
+//******DATA TABLE*********
 const columns: TableColumn<Employee>[] = [
   {
     accessorKey: 'id',
@@ -140,6 +139,7 @@ const columns: TableColumn<Employee>[] = [
   },
 ];
 
+//******FUNCTIONS*********
 const getEmployees = async () => {
   try {
     const result = await api.employee.getAll({
@@ -159,7 +159,6 @@ const getEmployees = async () => {
     });
   }
 };
-
 onMounted(async () => {
   await getEmployees();
 });

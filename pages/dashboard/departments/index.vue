@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import type { TableColumn, BreadcrumbItem } from '@nuxt/ui/.';
 
+//******META*********
 definePageMeta({ layout: 'admin' });
 
+//******VARIABLES/STATES*********
+type Department = {
+  id: string;
+  name: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
 const router = useRouter();
 const api = useApi();
 const departments = ref<any[]>([]);
@@ -10,16 +18,6 @@ const isLoading = ref(false);
 const page = ref<number>(1);
 const total = ref<number>(0);
 const limit = ref<number>(100);
-const orderBy = ref<string | undefined>();
-const orderBySorting = ref<string | undefined>();
-
-type Department = {
-  id: string;
-  name: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -31,6 +29,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
+//******DATA TABLE*********
 const columns: TableColumn<Department>[] = [
   {
     accessorKey: 'id',
@@ -89,10 +88,11 @@ const columns: TableColumn<Department>[] = [
   },
 ];
 
+//******FUNCTIONS*********
 onMounted(async () => {
   isLoading.value = true;
   const response = await api.department.getAllDepartments();
-  departments.value = response.departments; // zakładam że masz taką metodę
+  departments.value = response.departments;
   isLoading.value = false;
 });
 </script>

@@ -7,18 +7,25 @@ import { truncateText } from '#imports';
 import type { Column } from '@tanstack/vue-table';
 import type { BreadcrumbItem } from '#ui/types';
 
-const UButton = resolveComponent('UButton');
-const UDropdownMenu = resolveComponent('UDropdownMenu');
-const router = useRouter();
-
+//******META*********
 definePageMeta({
   layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
+type Attendance = {
+  id: string;
+  date: string;
+  card: string;
+  reader: string;
+  action: string;
+};
 const api = useApi();
 const currentDate = ref(new Date());
 const toast = useToast();
-
+const UButton = resolveComponent('UButton');
+const UDropdownMenu = resolveComponent('UDropdownMenu');
+const router = useRouter();
 const employees = ref<any[]>([]);
 const employeesSelectItems = ref<any[]>([]);
 const selectedEmployeeId = ref<string | null>(null);
@@ -30,7 +37,6 @@ const total = ref<number>(0);
 const limit = ref<number>(100);
 const orderBy = ref<string | undefined>();
 const orderBySorting = ref<string | undefined>();
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -41,95 +47,20 @@ const breadcrumbItems: BreadcrumbItem[] = [
     to: '/dashboard/attendance',
   },
 ];
+const sorting = ref([
+  {
+    id: 'date',
+    desc: true,
+  },
+]);
+const filters = ref([
+  {
+    id: 'card',
+    value: '',
+  },
+]);
 
-type Attendance = {
-  id: string;
-  date: string;
-  card: string;
-  reader: string;
-  action: string;
-};
-
-// const tableColumns
-
-const fetchEmployees = async () => {
-  const response = await api.employee.getAll({ limit: 200, offset: 0 });
-  employees.value = response.employees;
-  employeesSelectItems.value = [];
-
-  for (let i = 0; i < employees.value.length; i++) {
-    const item = {
-      label: employees.value[i].firstName + ' ' + employees.value[i].lastName,
-      value: employees.value[i].id,
-    };
-
-    employeesSelectItems.value.push(item);
-  }
-};
-
-const deleteAttendance = async (attendanceId: string) => {
-  try {
-    await api.attendance.deleteEmployeeAttendance({
-      attendanceId: attendanceId,
-    });
-
-    dataForTable.value = dataForTable.value.filter(
-      (record) => record.id !== attendanceId
-    );
-
-    total.value--;
-
-    toast.add({
-      title: 'Sukces',
-      description: 'Rekord obecności został usunięty.',
-      color: 'primary',
-    });
-  } catch (error) {
-    toast.add({
-      title: 'Błąd',
-      description: 'Nie udało się usunąć obecności.',
-      color: 'error',
-    });
-  }
-};
-
-const fetchAttendance = async () => {
-  if (!selectedEmployeeId.value) return;
-
-  isLoading.value = true;
-
-  const data = await api.attendance.getMonthlyAttendanceForEmployee({
-    employeeId: selectedEmployeeId.value,
-    year: currentDate.value.getFullYear().toString(),
-    month:
-      currentDate.value.getMonth() + 1 < 10
-        ? '0' + (currentDate.value.getMonth() + 1).toString()
-        : (currentDate.value.getMonth() + 1).toString(),
-    limit: limit.value,
-    offset: (page.value - 1) * limit.value,
-    orderBy: orderBy.value,
-    sort: orderBySorting.value,
-  });
-
-  attendance.value = data.attendances || [];
-  // total.value = Math.ceil(data.count / limit.value);
-  total.value = data.count;
-  isLoading.value = false;
-  dataForTable.value = [];
-
-  for (let i = 0; i < attendance.value.length; i++) {
-    const attendanceRecord: Attendance = {
-      id: attendance.value[i].id,
-      date: new Date(attendance.value[i].timestamp).toISOString(),
-      card: attendance.value[i].card.id,
-      reader: attendance.value[i].reader,
-      action: attendance.value[i].metadata.action === 'EXIT' ? 'Wyjście' : 'Wejście',
-    };
-
-    dataForTable.value.push(attendanceRecord);
-  }
-};
-
+//******DATA TABLE*********
 const columns: TableColumn<Attendance>[] = [
   {
     accessorKey: 'id',
@@ -213,7 +144,6 @@ const columns: TableColumn<Attendance>[] = [
       ),
   },
 ];
-
 const getHeader = (column: Column<Attendance>, label: string) => {
   const isSorted = column.getIsSorted();
 
@@ -269,28 +199,82 @@ const getHeader = (column: Column<Attendance>, label: string) => {
   );
 };
 
-const table = useTemplateRef('table');
+//******FUNCTIONS*********
+const fetchEmployees = async () => {
+  const response = await api.employee.getAll({ limit: 200, offset: 0 });
+  employees.value = response.employees;
+  employeesSelectItems.value = [];
 
-const sorting = ref([
-  {
-    id: 'date',
-    desc: true,
-  },
-]);
+  for (let i = 0; i < employees.value.length; i++) {
+    const item = {
+      label: employees.value[i].firstName + ' ' + employees.value[i].lastName,
+      value: employees.value[i].id,
+    };
 
-const filters = ref([
-  {
-    id: 'card',
-    value: '',
-  },
-]);
+    employeesSelectItems.value.push(item);
+  }
+};
+const deleteAttendance = async (attendanceId: string) => {
+  try {
+    await api.attendance.deleteEmployeeAttendance({
+      attendanceId: attendanceId,
+    });
 
-watch(selectedEmployeeId, fetchAttendance);
+    dataForTable.value = dataForTable.value.filter(
+      (record) => record.id !== attendanceId
+    );
 
-onMounted(async () => {
-  await fetchEmployees();
-});
+    total.value--;
 
+    toast.add({
+      title: 'Sukces',
+      description: 'Rekord obecności został usunięty.',
+      color: 'primary',
+    });
+  } catch (error) {
+    toast.add({
+      title: 'Błąd',
+      description: 'Nie udało się usunąć obecności.',
+      color: 'error',
+    });
+  }
+};
+const fetchAttendance = async () => {
+  if (!selectedEmployeeId.value) return;
+
+  isLoading.value = true;
+
+  const data = await api.attendance.getMonthlyAttendanceForEmployee({
+    employeeId: selectedEmployeeId.value,
+    year: currentDate.value.getFullYear().toString(),
+    month:
+      currentDate.value.getMonth() + 1 < 10
+        ? '0' + (currentDate.value.getMonth() + 1).toString()
+        : (currentDate.value.getMonth() + 1).toString(),
+    limit: limit.value,
+    offset: (page.value - 1) * limit.value,
+    orderBy: orderBy.value,
+    sort: orderBySorting.value,
+  });
+
+  attendance.value = data.attendances || [];
+  // total.value = Math.ceil(data.count / limit.value);
+  total.value = data.count;
+  isLoading.value = false;
+  dataForTable.value = [];
+
+  for (let i = 0; i < attendance.value.length; i++) {
+    const attendanceRecord: Attendance = {
+      id: attendance.value[i].id,
+      date: new Date(attendance.value[i].timestamp).toISOString(),
+      card: attendance.value[i].card.id,
+      reader: attendance.value[i].reader,
+      action: attendance.value[i].metadata.action === 'EXIT' ? 'Wyjście' : 'Wejście',
+    };
+
+    dataForTable.value.push(attendanceRecord);
+  }
+};
 const setNewDate = async (month: number) => {
   if (!selectedEmployeeId.value) {
     toast.add({
@@ -304,7 +288,6 @@ const setNewDate = async (month: number) => {
   currentDate.value.setMonth(month);
   await fetchAttendance();
 };
-
 const seeMonthlyReport = () => {
   router.push({
     path: '/dashboard/attendance/monthly-report',
@@ -318,17 +301,19 @@ const seeMonthlyReport = () => {
     },
   });
 };
-
+watch(selectedEmployeeId, fetchAttendance);
 watch(limit, async (oldValue, newValue) => {
   if (oldValue === newValue) return;
 
   await fetchAttendance();
 });
-
 watch(page, async (oldValue, newValue) => {
   if (oldValue === newValue) return;
 
   await fetchAttendance();
+});
+onMounted(async () => {
+  await fetchEmployees();
 });
 </script>
 

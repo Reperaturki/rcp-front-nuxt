@@ -25,23 +25,29 @@ const typeOptions = [
     value: 'EARLY_END',
   },
 ];
-const state = reactive<Partial<CreateAdjustmentRequest>>({
-  date: `${new Date().getFullYear()}-${
+const date = ref(
+  `${new Date().getFullYear()}-${
     new Date().getMonth() < 9
       ? '0' + (new Date().getMonth() + 1)
       : new Date().getMonth() + 1
-  }-${
-    new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()
-  }`,
+  }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
+);
+const time = ref('');
+const state = reactive<Partial<CreateAdjustmentRequest>>({
+  date: date.value,
   reason: '',
-  time: '',
+  time: time.value,
   type: typeOptions[0].value,
 });
+
 //******DATE/TIME FORMATTING*********
-const { onKeyDown, onDateInput, onTimeInput } = useDateTimeInput(
-  state.date as string,
-  state.time
-);
+const { onKeyDown, onDateInput, onTimeInput } = useDateTimeInput(date, time);
+watch(date, (newValue) => {
+  state.date = newValue;
+});
+watch(time, (newValue) => {
+  state.time = newValue;
+});
 
 //******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<CreateAdjustmentRequest>) => {

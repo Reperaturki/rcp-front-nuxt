@@ -54,7 +54,7 @@ onMounted(async () => {
         ],
     };
 
-    if (!leave.deletedAt && leave.isApproved) {
+    if (!leave.rejectedAt && leave.isApproved) {
       eventsService.add(event);
     }
   });

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+//******META*********
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 </script>
 

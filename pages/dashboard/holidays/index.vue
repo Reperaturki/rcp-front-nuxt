@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import type { TableColumn, BreadcrumbItem } from "#ui/types";
+import type { TableColumn, BreadcrumbItem } from '#ui/types';
 
+//******META*********
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 type Holiday = {
   name: string;
   date: string;
@@ -13,126 +15,118 @@ type Holiday = {
   createdAt?: Date;
   updatedAt?: Date;
 };
-
 const api = useApi();
 const holidays = ref<any[]>([]);
 const isLoading = ref(true);
-const page = ref<number>(1);
-const total = ref<number>(0);
-const limit = ref<number>(100);
-const orderBy = ref<string | undefined>();
-const orderBySorting = ref<string | undefined>();
 const currentDate = ref<Date>(new Date());
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Dni wolne",
-    to: "/dashboard/holidays",
+    label: 'Dni wolne',
+    to: '/dashboard/holidays',
   },
 ];
 
+//******DATA TABLE*********
 const columns: TableColumn<Holiday>[] = [
   {
-    accessorKey: "id",
-    header: "ID",
+    accessorKey: 'id',
+    header: 'ID',
     cell: ({ row }) => {
-      const id = row.getValue("id");
+      const id = row.getValue('id');
       if (!id) {
-        return "-";
+        return '-';
       }
       return `#${id}`;
     },
   },
   {
-    accessorKey: "name",
-    header: "Nazwa",
+    accessorKey: 'name',
+    header: 'Nazwa',
     cell: ({ row }) => {
-      const id = row.getValue("id");
-      const name = row.getValue("name");
+      const id = row.getValue('id');
+      const name = row.getValue('name');
       return name;
     },
   },
   {
-    accessorKey: "date",
-    header: "Data",
+    accessorKey: 'date',
+    header: 'Data',
     cell: ({ row }) => {
-      const rawDate = row.getValue("date");
+      const rawDate = row.getValue('date');
 
-      const [day, month, year] = (rawDate as string).split(".");
+      const [day, month, year] = (rawDate as string).split('.');
 
       const date = new Date(Number(year), Number(month) - 1, Number(day));
 
-      return date.toLocaleDateString("pl-PL");
+      return date.toLocaleDateString('pl-PL');
     },
   },
   {
-    accessorKey: "createdAt",
-    header: "Utworzone",
+    accessorKey: 'createdAt',
+    header: 'Utworzone',
     cell: ({ row }) => {
-      const rawDate = row.getValue("createdAt");
+      const rawDate = row.getValue('createdAt');
 
-      if (!rawDate || Object.keys(rawDate).length < 1) return "-";
+      if (!rawDate || Object.keys(rawDate).length < 1) return '-';
 
       const date = new Date(rawDate as string);
 
       return (
-        date.toLocaleDateString("pl-PL") +
-        " " +
-        date.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })
+        date.toLocaleDateString('pl-PL') +
+        ' ' +
+        date.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
       );
     },
   },
   {
-    header: "Akcje",
+    header: 'Akcje',
     cell: ({ row }) => {
-      const id = row.getValue("id");
+      const id = row.getValue('id');
       if (!id) return;
 
       return h(
-        resolveComponent("UButton"),
+        resolveComponent('UButton'),
         {
           onClick: () => deleteHoliday(id as string),
-          color: "error",
-          label: "Usuń",
-          variant: "subtle",
-          class: "cursor-pointer",
+          color: 'error',
+          label: 'Usuń',
+          variant: 'subtle',
+          class: 'cursor-pointer',
         },
-        () => "Usuń"
+        () => 'Usuń'
       );
     },
   },
 ];
 
+//******FUNCTIONS*********
 const setNewDate = async (year: number) => {
   currentDate.value.setFullYear(year);
   await fetchHolidays();
 };
-
 const fetchHolidays = async () => {
   isLoading.value = true;
   const response = await api.holiday.getForYear({
     year: currentDate.value.getFullYear(),
   });
   holidays.value = [...response].sort((a, b) => {
-    const [aDay, aMonth, aYear] = a.date.split(".");
+    const [aDay, aMonth, aYear] = a.date.split('.');
     const aDate = new Date(Number(aYear), Number(aMonth) - 1, Number(aDay));
-    const [bDay, bMonth, bYear] = b.date.split(".");
+    const [bDay, bMonth, bYear] = b.date.split('.');
     const bDate = new Date(Number(bYear), Number(bMonth) - 1, Number(bDay));
 
     return aDate.getTime() - bDate.getTime();
   });
   isLoading.value = false;
 };
-
 const deleteHoliday = async (id: string) => {
   await api.holiday.delete({ id });
   await fetchHolidays();
 };
-
 onMounted(async () => {
   await fetchHolidays();
 });

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import type { TableColumn, BreadcrumbItem } from "#ui/types";
+import type { TableColumn, BreadcrumbItem } from '#ui/types';
 
+//******META*********
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 type Adjustment = {
   id: string;
   date: Date;
@@ -14,7 +16,6 @@ type Adjustment = {
   createdAt: Date;
   updatedAt: Date;
 };
-
 const api = useApi();
 const workdayAdjustments = ref<any[]>([]);
 const isLoading = ref(true);
@@ -23,84 +24,81 @@ const total = ref<number>(0);
 const limit = ref<number>(100);
 const orderBy = ref<string | undefined>();
 const orderBySorting = ref<string | undefined>();
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Dostosowania czasu pracy",
-    to: "/dashboard/workday-adjustments",
+    label: 'Dostosowania czasu pracy',
+    to: '/dashboard/workday-adjustments',
   },
 ];
 
+//******DATA TABLE*********
 const columns: TableColumn<Adjustment>[] = [
   {
-    accessorKey: "id",
-    header: "ID",
+    accessorKey: 'id',
+    header: 'ID',
     cell: ({ row }) => {
-      const id = row.getValue("id");
+      const id = row.getValue('id');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/workday-adjustments/${id}`,
-          class: "text-primary underline",
+          class: 'text-primary underline',
         },
         () => `#${id}`
       );
     },
   },
   {
-    accessorKey: "reason",
-    header: "Powód",
-    cell: ({ row }) => row.getValue("reason"),
+    accessorKey: 'reason',
+    header: 'Powód',
+    cell: ({ row }) => row.getValue('reason'),
   },
   {
-    accessorKey: "date",
-    header: "Data",
+    accessorKey: 'date',
+    header: 'Data',
     cell: ({ row }) => {
-      const date: Date = new Date(row.getValue("date"));
+      const date: Date = new Date(row.getValue('date'));
       return date.toLocaleDateString();
     },
   },
   {
-    accessorKey: "time",
-    header: "Godzina",
-    cell: ({ row }) => row.getValue("time"),
+    accessorKey: 'time',
+    header: 'Godzina',
+    cell: ({ row }) => row.getValue('time'),
   },
   {
-    accessorKey: "type",
-    header: "Typ",
+    accessorKey: 'type',
+    header: 'Typ',
     cell: ({ row }) => {
-      const type = row.getValue("type");
-      return type === "LATE_START"
-        ? "Późniejsze rozpoczęcie pracy"
-        : "Wcześniejsze zakończenie pracy";
+      const type = row.getValue('type');
+      return type === 'LATE_START'
+        ? 'Późniejsze rozpoczęcie pracy'
+        : 'Wcześniejsze zakończenie pracy';
     },
   },
   {
-    accessorKey: "createdAt",
-    header: "Utworzono",
+    accessorKey: 'createdAt',
+    header: 'Utworzono',
     cell: ({ row }) => {
-      const createdAt = new Date(row.getValue("createdAt"));
-      return (
-        createdAt.toLocaleDateString() + " " + createdAt.toLocaleTimeString()
-      );
+      const createdAt = new Date(row.getValue('createdAt'));
+      return createdAt.toLocaleDateString() + ' ' + createdAt.toLocaleTimeString();
     },
   },
   {
-    accessorKey: "updatedAt",
-    header: "Zaktualizowano",
+    accessorKey: 'updatedAt',
+    header: 'Zaktualizowano',
     cell: ({ row }) => {
-      const updatedAt = new Date(row.getValue("updatedAt"));
-      return (
-        updatedAt.toLocaleDateString() + " " + updatedAt.toLocaleTimeString()
-      );
+      const updatedAt = new Date(row.getValue('updatedAt'));
+      return updatedAt.toLocaleDateString() + ' ' + updatedAt.toLocaleTimeString();
     },
   },
 ];
 
+//******FUNCTIONS*********
 const fetchWorkdayAdjustments = async () => {
   isLoading.value = true;
   const response = await api.workdayAdjustment.getAll({
@@ -113,7 +111,6 @@ const fetchWorkdayAdjustments = async () => {
   workdayAdjustments.value = response.adjustments || [];
   total.value = Math.ceil(response.count / limit.value);
 };
-
 onMounted(async () => {
   await fetchWorkdayAdjustments();
 });
@@ -146,11 +143,7 @@ onMounted(async () => {
         />
       </UCard>
       <div class="pt-5 w-full flex items-center justify-center">
-        <UPagination
-          v-model:page="page"
-          :total="total"
-          :items-per-page="limit"
-        />
+        <UPagination v-model:page="page" :total="total" :items-per-page="limit" />
       </div>
     </div>
     <div v-else>Brak dostosowań dnia pracy</div>

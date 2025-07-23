@@ -7,6 +7,7 @@ import {
   type UpdateDepartmentRequest,
 } from '~/types/schemas/department';
 
+//******META*********
 definePageMeta({ layout: 'admin' });
 
 const route = useRoute();
@@ -17,9 +18,7 @@ const isLoading = ref(true);
 const editable = ref(false);
 const router = useRouter();
 const toast = useToast();
-
 const leaveRequesters = ref<{ id: string; label: string }[]>([]);
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -36,6 +35,7 @@ const updateDepartmentState = reactive<UpdateDepartmentRequest>({
   userId: '',
 });
 
+//******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<UpdateDepartmentRequest>) => {
   event.preventDefault();
   try {
@@ -146,7 +146,6 @@ const cancelEdit = () => {
 
   editable.value = false;
 };
-
 onMounted(async () => {
   await fetchDepartment();
   await fetchLeavesRequester();

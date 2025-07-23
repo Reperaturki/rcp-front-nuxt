@@ -1,29 +1,28 @@
 <script setup lang="ts">
-import { type ResendInviteRequest } from "~/types/schemas/auth";
-import { FetchError } from "ofetch";
-import type { BreadcrumbItem } from "#ui/types";
+import { FetchError } from 'ofetch';
+import type { BreadcrumbItem } from '#ui/types';
 
+//******META*********
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 const route = useRoute();
 const router = useRouter();
 const api = useApi();
 const toast = useToast();
-
 const isLoading = ref<boolean>(true);
 const inviteId = route.params.invite as string;
 const invite = ref<any>(null);
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Zaproszenia",
-    to: "/dashboard/invites",
+    label: 'Zaproszenia',
+    to: '/dashboard/invites',
   },
   {
     label: `${inviteId}`,
@@ -31,13 +30,13 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
+//******FUNCTIONS*********
 const deleteInvite = async () => {
   if (invite.value.accepted) {
     toast.add({
-      title: "Nie można usunąć zaproszenia",
-      description:
-        "To zaproszenie zostało już zaakceptowane i nie można go usunąć",
-      color: "error",
+      title: 'Nie można usunąć zaproszenia',
+      description: 'To zaproszenie zostało już zaakceptowane i nie można go usunąć',
+      color: 'error',
       duration: 3000,
     });
     return;
@@ -51,9 +50,9 @@ const deleteInvite = async () => {
     if (e instanceof FetchError) {
       console.log(e.statusCode, e.response?._data);
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: `${e.statusCode}: ${e.response?._data.message}`,
-        color: "error",
+        color: 'error',
         duration: 3000,
       });
 
@@ -61,30 +60,28 @@ const deleteInvite = async () => {
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   }
 };
-
 const resendInvite = async () => {
   if (invite.value.accepted) {
     toast.add({
-      title: "Nie można usunąć zaproszenia",
-      description:
-        "To zaproszenie zostało już zaakceptowane i nie można go usunąć",
-      color: "error",
+      title: 'Nie można usunąć zaproszenia',
+      description: 'To zaproszenie zostało już zaakceptowane i nie można go usunąć',
+      color: 'error',
       duration: 3000,
     });
     return;
   }
   if (new Date() < new Date(invite.value.expiresAt)) {
     toast.add({
-      title: "Nie można wysłać zaproszenia",
-      description: "Poprzednie zaproszenie jeszcze nie wygasło",
-      color: "error",
+      title: 'Nie można wysłać zaproszenia',
+      description: 'Poprzednie zaproszenie jeszcze nie wygasło',
+      color: 'error',
       duration: 3000,
     });
     return;
@@ -95,9 +92,9 @@ const resendInvite = async () => {
     });
 
     toast.add({
-      title: "Zaproszenie wysłane ponownie",
+      title: 'Zaproszenie wysłane ponownie',
       description: `Na adres ${invite.value.email} zostały wysłane dalsze instrukcje.`,
-      color: "info",
+      color: 'info',
       duration: 3000,
     });
 
@@ -106,9 +103,9 @@ const resendInvite = async () => {
     if (e instanceof FetchError) {
       console.log(e.statusCode, e.response?._data);
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: `${e.statusCode}: ${e.response?._data.message}`,
-        color: "error",
+        color: 'error',
         duration: 3000,
       });
 
@@ -116,14 +113,13 @@ const resendInvite = async () => {
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   }
 };
-
 const fetchInvite = async () => {
   isLoading.value = true;
   try {
@@ -132,9 +128,9 @@ const fetchInvite = async () => {
     if (e instanceof FetchError) {
       console.log(e.statusCode, e.response?._data);
       toast.add({
-        title: "Wystąpił błąd",
+        title: 'Wystąpił błąd',
         description: `${e.statusCode}: ${e.response?._data.message}`,
-        color: "error",
+        color: 'error',
         duration: 3000,
       });
 
@@ -142,16 +138,15 @@ const fetchInvite = async () => {
     }
 
     toast.add({
-      title: e?.statusMessage || "Błąd połączenia",
-      description: e?.data?.message || "Coś poszło nie tak",
-      color: "error",
+      title: e?.statusMessage || 'Błąd połączenia',
+      description: e?.data?.message || 'Coś poszło nie tak',
+      color: 'error',
       duration: 3000,
     });
   } finally {
     isLoading.value = false;
   }
 };
-
 onMounted(async () => {
   await fetchInvite();
 });
@@ -228,10 +223,10 @@ onMounted(async () => {
               "
               >{{
                 invite.accepted && invite.acceptedAt
-                  ? "Zaakceptowane"
+                  ? 'Zaakceptowane'
                   : new Date(invite.expiresAt) < new Date()
-                  ? "Wygasło"
-                  : "Oczekuje"
+                  ? 'Wygasło'
+                  : 'Oczekuje'
               }}</UBadge
             >
             <UInput

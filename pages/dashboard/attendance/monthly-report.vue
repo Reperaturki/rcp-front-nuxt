@@ -1,15 +1,12 @@
 <script setup lang="ts">
-import type { TableColumn, BreadcrumbItem } from "#ui/types";
+import type { TableColumn, BreadcrumbItem } from '#ui/types';
 
+//******META*********
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
-const route = useRoute();
-const query = route.query;
-const api = useApi();
-const toast = useToast();
-
+//******VARIABLES/STATES*********
 type ReportData = {
   date: string;
   type: string;
@@ -21,21 +18,23 @@ type ReportData = {
   startTime: string;
   endTime: string;
 };
-
+const route = useRoute();
+const query = route.query;
+const api = useApi();
+const toast = useToast();
 const month = ref(query.month as string);
 const year = ref(query.year as string);
 const employeeId = ref(query.employeeId as string);
 const employeeName = ref(query.name as string);
 const report = ref<any>();
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Obecności",
-    to: "/dashboard/attendance",
+    label: 'Obecności',
+    to: '/dashboard/attendance',
   },
   {
     label: `Raport miesięczny - ${employeeName.value}`,
@@ -43,59 +42,60 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
+//******DATA TABLE*********
 const columns: TableColumn<ReportData>[] = [
   {
-    accessorKey: "date",
-    header: "Data",
-    cell: ({ row }) => row.getValue("date"),
+    accessorKey: 'date',
+    header: 'Data',
+    cell: ({ row }) => row.getValue('date'),
   },
   {
-    accessorKey: "type",
-    header: "Typ dnia",
+    accessorKey: 'type',
+    header: 'Typ dnia',
     cell: ({ row }) => {
-      const type = row.getValue("type");
-      if (type === "Saturday") {
-        return "Sobota";
+      const type = row.getValue('type');
+      if (type === 'Saturday') {
+        return 'Sobota';
       }
-      if (type === "Sunday") {
-        return "Niedziela";
+      if (type === 'Sunday') {
+        return 'Niedziela';
       }
-      if (type === "Holiday") {
-        return "Dzień wolny";
+      if (type === 'Holiday') {
+        return 'Dzień wolny';
       }
-      if (type === "Workday") {
-        return "Dzień roboczy";
+      if (type === 'Workday') {
+        return 'Dzień roboczy';
       }
       return type;
     },
   },
   {
-    accessorKey: "startTime",
-    header: "Godzina rozpoczęcia pracy",
+    accessorKey: 'startTime',
+    header: 'Godzina rozpoczęcia pracy',
     cell: ({ row }) => {
-      const value: string | Date = row.getValue("startTime");
-      if (value === "N/A") {
-        return "-";
+      const value: string | Date = row.getValue('startTime');
+      if (value === 'N/A') {
+        return '-';
       }
       return value;
     },
   },
   {
-    accessorKey: "endTime",
-    header: "Godzina zakończenia pracy",
+    accessorKey: 'endTime',
+    header: 'Godzina zakończenia pracy',
     cell: ({ row }) => {
-      const value: string | Date = row.getValue("endTime");
-      if (value === "N/A") {
-        return "-";
+      const value: string | Date = row.getValue('endTime');
+      if (value === 'N/A') {
+        return '-';
       }
       return value;
     },
   },
   {
-    accessorKey: "date",
-    header: "Do przepracowania",
+    accessorKey: 'date',
+    header: 'Do przepracowania',
     cell: ({ row }) => {
-      const date: string = row.getValue("date");
+      const date: string = row.getValue('date');
 
       const record: ReportData = report.value!.reportData.find(
         (record: ReportData) => record.date === date
@@ -105,16 +105,16 @@ const columns: TableColumn<ReportData>[] = [
       const requiredMinutes: number = record.requiredMinutes;
 
       if (requiredHours === 0 && requiredMinutes === 0) {
-        return "-";
+        return '-';
       }
       return `${requiredHours}h ${requiredMinutes}min`;
     },
   },
   {
-    accessorKey: "date",
-    header: "Przepracowane",
+    accessorKey: 'date',
+    header: 'Przepracowane',
     cell: ({ row }) => {
-      const date: string = row.getValue("date");
+      const date: string = row.getValue('date');
 
       const record: ReportData = report.value!.reportData.find(
         (record: ReportData) => record.date === date
@@ -124,43 +124,44 @@ const columns: TableColumn<ReportData>[] = [
       const workedMinutes: number = record.workedMinutes;
 
       if (workedHours === 0 && workedMinutes === 0) {
-        return "-";
+        return '-';
       }
 
       return `${workedHours}h ${workedMinutes}min`;
     },
   },
   {
-    accessorKey: "shortBreakTime",
-    header: "Czas przerwy",
+    accessorKey: 'shortBreakTime',
+    header: 'Czas przerwy',
     cell: ({ row }) => {
-      const value: number = row.getValue("shortBreakTime");
+      const value: number = row.getValue('shortBreakTime');
       if (value === 0) {
-        return "-";
+        return '-';
       }
       return `${Math.floor(value / 60)}h ${Math.round(value % 60)}min`;
     },
   },
 ];
 
+//******FUNCTIONS*********
 const downloadCsvReport = async () => {
   try {
     const response = await fetch(
       `${useRuntimeConfig().public.apiBase}attendance/monthly-report/csv/${
         employeeId.value
       }/${year.value}/${
-        parseInt(month.value) < 10 ? "0" + month.value : month.value
+        parseInt(month.value) < 10 ? '0' + month.value : month.value
       }`,
       {
-        method: "GET",
-        credentials: "include",
+        method: 'GET',
+        credentials: 'include',
       }
     );
 
     if (!response.ok) {
       toast.add({
-        title: "Nie udało się pobrać zestawienia",
-        color: "error",
+        title: 'Nie udało się pobrać zestawienia',
+        color: 'error',
         description: response.statusText,
       });
       return;
@@ -168,45 +169,44 @@ const downloadCsvReport = async () => {
 
     const blob = await response.blob();
     const url = window.URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    const link = document.createElement('a');
 
     const filename = `Raport_Miesieczny_${employeeName.value}_${
       year.value
-    }_${month.value.padStart(2, "0")}.csv`;
+    }_${month.value.padStart(2, '0')}.csv`;
 
     link.href = url;
-    link.setAttribute("download", filename);
+    link.setAttribute('download', filename);
     document.body.appendChild(link);
     link.click();
     link.remove();
     window.URL.revokeObjectURL(url);
   } catch (e: any) {
     toast.add({
-      title: "Nie udało się pobrać zestawienia",
-      color: "error",
+      title: 'Nie udało się pobrać zestawienia',
+      color: 'error',
       description: e,
     });
   }
 };
-
 const downloadPdfReport = async () => {
   try {
     const response = await fetch(
       `${useRuntimeConfig().public.apiBase}attendance/monthly-report/pdf/${
         employeeId.value
       }/${year.value}/${
-        parseInt(month.value) < 10 ? "0" + month.value : month.value
+        parseInt(month.value) < 10 ? '0' + month.value : month.value
       }`,
       {
-        method: "GET",
-        credentials: "include",
+        method: 'GET',
+        credentials: 'include',
       }
     );
 
     if (!response.ok) {
       toast.add({
-        title: "Nie udało się pobrać zestawienia",
-        color: "error",
+        title: 'Nie udało się pobrać zestawienia',
+        color: 'error',
         description: response.statusText,
       });
       return;
@@ -214,27 +214,26 @@ const downloadPdfReport = async () => {
 
     const blob = await response.blob();
     const url = window.URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    const link = document.createElement('a');
 
     const filename = `Raport_Miesieczny_${employeeName.value}_${
       year.value
-    }_${month.value.padStart(2, "0")}.pdf`;
+    }_${month.value.padStart(2, '0')}.pdf`;
 
     link.href = url;
-    link.setAttribute("download", filename);
+    link.setAttribute('download', filename);
     document.body.appendChild(link);
     link.click();
     link.remove();
     window.URL.revokeObjectURL(url);
   } catch (e: any) {
     toast.add({
-      title: "Nie udało się pobrać zestawienia",
-      color: "error",
+      title: 'Nie udało się pobrać zestawienia',
+      color: 'error',
       description: e,
     });
   }
 };
-
 const downloadAttendanceList = async () => {
   try {
     const response = await fetch(
@@ -242,17 +241,17 @@ const downloadAttendanceList = async () => {
         useRuntimeConfig().public.apiBase
       }attendance/monthly-report/attendance-list/pdf/${employeeId.value}/${
         year.value
-      }/${parseInt(month.value) < 10 ? "0" + month.value : month.value}`,
+      }/${parseInt(month.value) < 10 ? '0' + month.value : month.value}`,
       {
-        method: "GET",
-        credentials: "include",
+        method: 'GET',
+        credentials: 'include',
       }
     );
 
     if (!response.ok) {
       toast.add({
-        title: "Nie udało się pobrać listy obecnośći",
-        color: "error",
+        title: 'Nie udało się pobrać listy obecnośći',
+        color: 'error',
         description: response.statusText,
       });
       return;
@@ -260,31 +259,30 @@ const downloadAttendanceList = async () => {
 
     const blob = await response.blob();
     const url = window.URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    const link = document.createElement('a');
 
     const filename = `Lista_Obecnosci_${employeeName.value}_${
       year.value
-    }_${month.value.padStart(2, "0")}.pdf`;
+    }_${month.value.padStart(2, '0')}.pdf`;
 
     link.href = url;
-    link.setAttribute("download", filename);
+    link.setAttribute('download', filename);
     document.body.appendChild(link);
     link.click();
     link.remove();
     window.URL.revokeObjectURL(url);
   } catch (e: any) {
     toast.add({
-      title: "Nie udało się listy obecności",
-      color: "error",
+      title: 'Nie udało się listy obecności',
+      color: 'error',
       description: e,
     });
   }
 };
-
 onMounted(async () => {
   const result = await api.attendance.generateMonthlyReportForEmployee({
     employeeId: employeeId.value,
-    month: parseInt(month.value) < 10 ? "0" + month.value : month.value,
+    month: parseInt(month.value) < 10 ? '0' + month.value : month.value,
     year: year.value,
   });
 
@@ -330,9 +328,7 @@ onMounted(async () => {
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <DashboardStatCard
           title="Czas pracy"
-          :value="
-            report.totalWorkedHours + 'h ' + report.totalWorkedMinutes + 'min'
-          "
+          :value="report.totalWorkedHours + 'h ' + report.totalWorkedMinutes + 'min'"
           icon="i-heroicons-clock"
         />
         <DashboardStatCard
@@ -375,10 +371,7 @@ onMounted(async () => {
         <DashboardStatCard
           title="Łącznie nadgodzin"
           :value="
-            report.finalOvertimeHours +
-            'h ' +
-            report.finalOvertimeMinutes +
-            'min'
+            report.finalOvertimeHours + 'h ' + report.finalOvertimeMinutes + 'min'
           "
           icon="i-heroicons-arrow-trending-up"
         />

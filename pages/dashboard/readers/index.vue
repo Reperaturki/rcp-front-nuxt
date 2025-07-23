@@ -1,16 +1,10 @@
 <script setup lang="ts">
-import type { TableColumn, BreadcrumbItem } from "#ui/types";
+import type { TableColumn, BreadcrumbItem } from '#ui/types';
 
-definePageMeta({ layout: "admin" });
+//******META*********
+definePageMeta({ layout: 'admin' });
 
-const api = useApi();
-const readers = ref<any[]>([]);
-const page = ref<number>(1);
-const total = ref<number>(0);
-const limit = ref<number>(100);
-const orderBy = ref<string | undefined>();
-const orderBySorting = ref<string | undefined>();
-
+//******VARIABLES/STATES*********
 type Reader = {
   id: string;
   name: string;
@@ -18,75 +12,83 @@ type Reader = {
   metadata?: Record<string, any>;
   createdAt: Date;
 };
-
+const api = useApi();
+const readers = ref<any[]>([]);
+const page = ref<number>(1);
+const total = ref<number>(0);
+const limit = ref<number>(100);
+const orderBy = ref<string | undefined>();
+const orderBySorting = ref<string | undefined>();
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Czytniki",
-    to: "/dashboard/readers",
+    label: 'Czytniki',
+    to: '/dashboard/readers',
   },
 ];
 
+//******DATA TABLE*********
 const columns: TableColumn<Reader>[] = [
   {
-    accessorKey: "id",
-    header: "ID",
+    accessorKey: 'id',
+    header: 'ID',
     cell: ({ row }) => {
-      const readerId = row.getValue("id");
+      const readerId = row.getValue('id');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/readers/${readerId}`,
-          class: "text-primary underline",
+          class: 'text-primary underline',
         },
         () => `#${readerId}`
       );
     },
   },
   {
-    accessorKey: "name",
-    header: "Nazwa",
+    accessorKey: 'name',
+    header: 'Nazwa',
     cell: ({ row }) => {
-      const readerId = row.getValue("id");
+      const readerId = row.getValue('id');
       return h(
-        resolveComponent("NuxtLink"),
+        resolveComponent('NuxtLink'),
         {
           to: `/dashboard/readers/${readerId}`,
-          class: "text-primary underline",
+          class: 'text-primary underline',
         },
-        () => `${row.getValue("name")}`
+        () => `${row.getValue('name')}`
       );
     },
   },
   {
-    accessorKey: "type",
-    header: "Typ",
+    accessorKey: 'type',
+    header: 'Typ',
     cell: ({ row }) => {
-      const type = row.getValue("type");
-      return type === "ENTRY"
-        ? "WEJŚCIOWY"
-        : type === "EXIT"
-        ? "WYJŚCIOWY"
-        : "OBUSTRONNY";
+      const type = row.getValue('type');
+      return type === 'ENTRY'
+        ? 'WEJŚCIOWY'
+        : type === 'EXIT'
+        ? 'WYJŚCIOWY'
+        : 'OBUSTRONNY';
     },
   },
   {
-    accessorKey: "createdAt",
-    header: "Utworzony",
+    accessorKey: 'createdAt',
+    header: 'Utworzony',
     cell: ({ row }) => {
-      const createdAt: Date = new Date(row.getValue("createdAt"));
+      const createdAt: Date = new Date(row.getValue('createdAt'));
       return (
-        createdAt.toLocaleDateString("pl-PL") +
-        " " +
-        createdAt.toLocaleTimeString("pl-PL")
+        createdAt.toLocaleDateString('pl-PL') +
+        ' ' +
+        createdAt.toLocaleTimeString('pl-PL')
       );
     },
   },
 ];
 
+//******FUNCTIONS*********
 onMounted(async () => {
   const result = await api.cardReader.list({
     limit: limit.value,
@@ -120,11 +122,7 @@ onMounted(async () => {
       </UCard>
 
       <div class="pt-5 w-full flex items-center justify-center">
-        <UPagination
-          v-model:page="page"
-          :total="total"
-          :items-per-page="limit"
-        />
+        <UPagination v-model:page="page" :total="total" :items-per-page="limit" />
       </div>
 
       <div class="space-y-2">

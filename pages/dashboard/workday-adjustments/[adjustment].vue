@@ -1,54 +1,49 @@
 <script setup lang="ts">
-import type { BreadcrumbItem } from "#ui/types";
-
+import type { BreadcrumbItem } from '#ui/types';
+//******META*********
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 const route = useRoute();
 const adjustmentId = route.params.adjustment as string;
-
 const api = useApi();
 const router = useRouter();
-
 const adjustment = ref<any>(null);
 const isLoading = ref(true);
 const editable = ref(false);
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Dostosowania dni pracy",
-    to: "/dashboard/workday-adjustments",
+    label: 'Dostosowania dni pracy',
+    to: '/dashboard/workday-adjustments',
   },
 ];
-
 const adjustmentTypes = [
   {
-    label: "Późniejsze rozpoczęcie pracy",
-    value: "LATE_START",
+    label: 'Późniejsze rozpoczęcie pracy',
+    value: 'LATE_START',
   },
   {
-    label: "Wcześniejszy koniec pracy",
-    value: "EARLY_END",
+    label: 'Wcześniejszy koniec pracy',
+    value: 'EARLY_END',
   },
 ];
 
+//******FUNCTIONS*********
 const deleteAdjustment = async () => {
   await api.workdayAdjustment.delete({ id: adjustmentId });
-  router.push("/dashboard/workday-adjustments");
+  router.push('/dashboard/workday-adjustments');
 };
-
 onMounted(async () => {
   adjustment.value = await api.workdayAdjustment.getById({ adjustmentId });
   if (breadcrumbItems.length < 3) {
     breadcrumbItems.push({
-      label: adjustment.value.reason
-        ? adjustment.value.reason
-        : adjustment.value.id,
+      label: adjustment.value.reason ? adjustment.value.reason : adjustment.value.id,
       to: `/dashboard/workday-adjustments/${adjustment.value.id}`,
     });
   }

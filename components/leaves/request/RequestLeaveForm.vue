@@ -132,6 +132,16 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
         });
 
         return;
+      } else if (e.statusCode === 403) {
+        toast.add({
+          title: 'Błąd podczas wysyłania wniosku o urlop',
+          description:
+            'Wybrany użytkownik nie ma przypisanego żadnego ETATU nie można utworzyć dla niego wniosku o urlop.',
+          color: 'error',
+          duration: 5000,
+        });
+
+        return;
       }
 
       toast.add({

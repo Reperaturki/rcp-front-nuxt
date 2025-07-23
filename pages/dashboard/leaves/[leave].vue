@@ -3,24 +3,23 @@ import { type UpdateLeaveRequest } from '~/types/schemas/leave';
 import type { FormSubmitEvent, BreadcrumbItem } from '#ui/types';
 import { FetchError } from 'ofetch';
 
+//******META*********
 definePageMeta({
   layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 const route = useRoute();
 const router = useRouter();
 const api = useApi();
 const toast = useToast();
-
 const isLoading = ref(true);
 const leaveId = route.params.leave as string;
 const leave = ref<any>(null);
-
 const state = reactive<Partial<UpdateLeaveRequest>>({
   leaveId,
   isApproved: false,
 });
-
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -36,11 +35,11 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
+//******FUNCTIONS*********
 const deleteLeave = async () => {
   await api.leave.delete({ leaveId });
   router.push(`/dashboard/employees/${leave.value.employee.id}`);
 };
-
 const approveLeave = async () => {
   state.isApproved = true;
 
@@ -87,7 +86,6 @@ const approveLeave = async () => {
     });
   }
 };
-
 onMounted(async () => {
   leave.value = await api.leave.getById({ leaveId });
   breadcrumbItems.splice(2, 0, {

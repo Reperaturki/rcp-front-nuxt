@@ -1,22 +1,24 @@
 <script setup lang="ts">
-import type { BreadcrumbItem } from "#ui/types";
+import type { BreadcrumbItem } from '#ui/types';
 
+//******META*********
 definePageMeta({
-  layout: "admin",
+  layout: 'admin',
 });
 
+//******VARIABLES/STATES*********
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: "Panel administracyjny",
-    to: "/dashboard",
+    label: 'Panel administracyjny',
+    to: '/dashboard',
   },
   {
-    label: "Dostosowania dni pracy",
-    to: "/dashboard/workday-adjustments",
+    label: 'Dostosowania dni pracy',
+    to: '/dashboard/workday-adjustments',
   },
   {
-    label: "Dodaj",
-    to: "/dashboard/workday-adjustments/create",
+    label: 'Dodaj',
+    to: '/dashboard/workday-adjustments/create',
   },
 ];
 </script>

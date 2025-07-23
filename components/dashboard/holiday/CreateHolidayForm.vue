@@ -10,21 +10,25 @@ const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 
-//******FUNCTIONS*********
+//******VARIABLES/STATES*********
 const isLoading = ref(false);
-const state = reactive<Partial<AddHolidayRequest>>({
-  date: `${new Date().getFullYear()}-${
+const date = ref(
+  `${new Date().getFullYear()}-${
     new Date().getMonth() < 9
       ? '0' + (new Date().getMonth() + 1)
       : new Date().getMonth() + 1
-  }-${
-    new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()
-  }`,
+  }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
+);
+const state = reactive<Partial<AddHolidayRequest>>({
+  date: date.value,
   isFixed: false,
   name: '',
 });
 //******DATE/TIME FORMATTING*********
-const { onKeyDown, onDateInput } = useDateTimeInput(state.date as string);
+const { onKeyDown, onDateInput } = useDateTimeInput(date);
+watch(date, (newValue) => {
+  state.date = newValue;
+});
 
 //******FUNCTIONS*********
 const onSubmit = async (event: FormSubmitEvent<AddHolidayRequest>) => {
