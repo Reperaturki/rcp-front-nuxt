@@ -43,6 +43,7 @@ export interface GetAllLeavesResponse {
     };
     createdAt: Date;
     updatedAt: Date;
+    deletedAt: Date;
   }[];
 }
 

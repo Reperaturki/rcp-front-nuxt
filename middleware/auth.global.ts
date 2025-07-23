@@ -24,7 +24,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     to.path.includes(ROUTES.LEAVES_MANAGMENT_PAGE) &&
     !sessionStore.isInRole([Roles.ADMIN, Roles.LEAVES_MANAGER])
   ) {
-    return navigateTo(ROUTES.LEAVES_REQUEST_PAGE);
+    return navigateTo(ROUTES.ROOT_PAGE);
   }
 
   if (

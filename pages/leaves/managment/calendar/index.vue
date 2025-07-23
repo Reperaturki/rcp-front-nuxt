@@ -37,16 +37,8 @@ onMounted(async () => {
   calendarApp = createCalendar({
     views: [createViewMonthGrid(), createViewMonthAgenda()],
     plugins: [eventModal, eventsService],
-    events: [
-      {
-        id: 1,
-        title: 'urlop jakub uryga',
-        start: '2025-07-27',
-        end: '2025-07-30',
-        calendarId: 'orange',
-      },
-    ],
     calendars: calendarColors,
+    locale: 'pl-PL',
   });
 
   const data = await api.leave.getAll({ onlyApproved: true });
@@ -56,10 +48,15 @@ onMounted(async () => {
       title: `Urlop ${leave.employee.firstName} ${leave.employee.lastName}`,
       start: new Date(leave.startDate).toISOString().slice(0, 10),
       end: new Date(leave.endDate).toISOString().slice(0, 10),
-      calendarId: 'blue',
+      calendarId:
+        Object.keys(calendarColors)[
+          Math.floor(Math.random() * Object.keys(calendarColors).length)
+        ],
     };
 
-    eventsService.add(event);
+    if (!leave.deletedAt && leave.isApproved) {
+      eventsService.add(event);
+    }
   });
 });
 </script>
