@@ -21,11 +21,11 @@ let calendarApp: any;
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
-    to: '/leaves/managment/calendar',
+    to: '/leaves/managment',
   },
   {
     label: 'Kalendarz urlopów',
-    to: '/leaves/managment/calendar',
+    to: '/leaves/managment',
   },
 ];
 

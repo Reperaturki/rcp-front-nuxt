@@ -31,7 +31,7 @@ const logout = async () => {
           <h2 class="text-xl font-bold mb-6">🕒 RCP</h2>
           <nav class="space-y-2 flex flex-col">
             <ULink
-              to="/leaves/managment/calendar"
+              to="/leaves/managment"
               active-class="text-primary font-semibold"
               @click="isSidebarOpen = false"
               >📅 Kalendarz urlopów</ULink

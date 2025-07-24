@@ -27,7 +27,7 @@ const isLoading = ref<boolean>(false);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
-    to: '/leaves/managment/calendar',
+    to: '/leaves/managment/',
   },
   {
     label: 'Wnioski o urlop',

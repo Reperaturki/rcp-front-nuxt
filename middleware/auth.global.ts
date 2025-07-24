@@ -24,6 +24,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     to.path.includes(ROUTES.LEAVES_MANAGMENT_PAGE) &&
     !sessionStore.isInRole([Roles.ADMIN, Roles.LEAVES_MANAGER])
   ) {
+    console.log('Nawiguje do roota');
     return navigateTo(ROUTES.ROOT_PAGE);
   }
 

@@ -131,6 +131,10 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
       color: 'success',
       duration: 5000,
     });
+
+    setTimeout(() => {
+      window.location.reload();
+    }, 5000);
   } catch (e: any) {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
@@ -148,9 +152,18 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
           description:
             'Wybrany użytkownik nie ma przypisanego żadnego ETATU nie można utworzyć dla niego wniosku o urlop.',
           color: 'error',
-          duration: 5000,
+          duration: 10000,
         });
 
+        return;
+      } else if (e.statusCode === 409) {
+        toast.add({
+          title: 'Błąd podczas wysyłania wniosku o urlop',
+          description:
+            'Użytkownik posiada inny, aktywny wniosek o urlop, który koliduje z podanymi datami',
+          color: 'error',
+          duration: 10000,
+        });
         return;
       }
 
