@@ -3,7 +3,6 @@ import type {
   RequestForLeaveResponse,
   UpdateLeaveResponse,
   RemoveLeaveResponse,
-  GetLeavesForEmployeeResponse,
   GetRemainingLeaveForEmployeeResponse,
   GetLeaveByIdResponse,
   GetAllLeavesResponse,
@@ -11,13 +10,13 @@ import type {
 } from '../../types/models/leave';
 import type {
   RequestForLeaveRequest,
-  GetLeavesForEmployeeRequest,
   GetRemainingLeaveForEmployeeRequest,
   RemoveLeaveRequest,
   UpdateLeaveRequest,
   GetLeaveByIdRequest,
   GetAllLeavesRequest,
   AddLeaveRequest,
+  UpdateLeaveAdminRequest,
 } from '../../types/schemas/leave';
 
 export default class LeaveApi extends BaseApi {
@@ -35,17 +34,6 @@ export default class LeaveApi extends BaseApi {
       credentials: 'include',
       body: data,
     });
-  }
-
-  getForEmployee(data: GetLeavesForEmployeeRequest) {
-    return this._restClient.clientSideFetch<GetLeavesForEmployeeResponse>(
-      '/for-employee',
-      {
-        method: 'GET',
-        credentials: 'include',
-        query: { ...data },
-      }
-    );
   }
 
   getAll(data: GetAllLeavesRequest) {
@@ -81,12 +69,17 @@ export default class LeaveApi extends BaseApi {
     });
   }
 
-  getRemainingForEmployee(data: GetRemainingLeaveForEmployeeRequest) {
-    return this._restClient.clientSideFetch<GetRemainingLeaveForEmployeeResponse>(
-      `remaining/${data.employeeId}`,
+  updateAdmin(data: UpdateLeaveAdminRequest) {
+    return this._restClient.clientSideFetch<UpdateLeaveAdminRequest>(
+      `/admin/${data.leaveId}`,
       {
-        method: 'GET',
+        method: 'PATCH',
         credentials: 'include',
+        body: {
+          startDate: data.startDate,
+          endDate: data.endDate,
+          newStatus: data.newStatus,
+        },
       }
     );
   }

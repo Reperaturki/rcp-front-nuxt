@@ -30,10 +30,11 @@ export interface AddLeaveResponse {
   updatedAt: Date;
 }
 
-export interface GetLeavesForEmployeeResponse {
+export interface GetLeaveByIdResponse {
   id: string;
   startDate: Date;
   endDate: Date;
+  isApproved: boolean;
   metadata?: JsonValue;
   employee: {
     id: string;
@@ -42,6 +43,7 @@ export interface GetLeavesForEmployeeResponse {
   };
   createdAt: Date;
   updatedAt: Date;
+  rejectedAt: Date | null;
 }
 
 export interface GetAllLeavesResponse {
@@ -70,6 +72,21 @@ export interface UpdateLeaveResponse {
   id: string;
   date: Date;
   hours: number;
+  metadata?: JsonValue;
+  employee: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface UpdateLeaveAdminResponse {
+  id: string;
+  startDate: Date;
+  endDate: Date;
+  isApproved: boolean;
   metadata?: JsonValue;
   employee: {
     id: string;

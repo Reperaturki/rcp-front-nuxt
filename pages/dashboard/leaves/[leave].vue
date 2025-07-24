@@ -1,7 +1,13 @@
 <script setup lang="ts">
-import { type UpdateLeaveRequest } from '~/types/schemas/leave';
+import {
+  UpdateLeaveAdminSchema,
+  type UpdateLeaveAdminRequest,
+  type UpdateLeaveRequest,
+} from '~/types/schemas/leave';
 import type { FormSubmitEvent, BreadcrumbItem } from '#ui/types';
 import { FetchError } from 'ofetch';
+import type { GetLeaveByIdResponse } from '~/types/models/leave';
+import { LeaveStatus } from '~/types/enums/leaveTypes';
 
 //******META*********
 definePageMeta({
@@ -14,11 +20,43 @@ const router = useRouter();
 const api = useApi();
 const toast = useToast();
 const isLoading = ref(true);
+const editable = ref(false);
+const statuses = ref([
+  {
+    label: 'Zatwierdzony',
+    value: LeaveStatus.APPROVED,
+  },
+  {
+    label: 'Niezatwierdzony',
+    value: LeaveStatus.PENDING,
+  },
+  {
+    label: 'Odrzucony',
+    value: LeaveStatus.DISAPPROVED,
+  },
+]);
 const leaveId = route.params.leave as string;
-const leave = ref<any>(null);
-const state = reactive<Partial<UpdateLeaveRequest>>({
+const leave = ref<GetLeaveByIdResponse>();
+const leaveStatus = ref<LeaveStatus>(LeaveStatus.APPROVED);
+const startDate = ref(
+  `${new Date().getFullYear()}-${
+    new Date().getMonth() < 9
+      ? '0' + (new Date().getMonth() + 1)
+      : new Date().getMonth() + 1
+  }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
+);
+const endDate = ref(
+  `${new Date().getFullYear()}-${
+    new Date().getMonth() < 9
+      ? '0' + (new Date().getMonth() + 1)
+      : new Date().getMonth() + 1
+  }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
+);
+const state = reactive<UpdateLeaveAdminRequest>({
   leaveId,
-  isApproved: false,
+  startDate: startDate.value,
+  endDate: endDate.value,
+  newStatus: LeaveStatus.APPROVED as LeaveStatus,
 });
 const breadcrumbItems: BreadcrumbItem[] = [
   {
@@ -35,25 +73,59 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
+//******DATE/TIME FORMATTING*********
+const startDateInput = useDateTimeInput(startDate);
+const endDateInput = useDateTimeInput(endDate);
+
+watch(startDate, (newValue) => {
+  state.startDate = newValue;
+});
+
+watch(endDate, (newValue) => {
+  state.endDate = newValue;
+});
+
 //******FUNCTIONS*********
-const deleteLeave = async () => {
-  await api.leave.delete({ leaveId });
-  router.push(`/dashboard/employees/${leave.value.employee.id}`);
+const fetchLeaveDetails = async () => {
+  leave.value = await api.leave.getById({ leaveId });
+  leaveStatus.value = leave.value.rejectedAt
+    ? LeaveStatus.DISAPPROVED
+    : leave.value.isApproved
+    ? LeaveStatus.APPROVED
+    : LeaveStatus.PENDING;
+  breadcrumbItems.splice(2, 0, {
+    label: leave.value.employee.firstName + ' ' + leave.value.employee.lastName,
+    to: `/dashboard/employees/${leave.value.employee.id}`,
+  });
+
+  state.startDate = new Date(leave.value.startDate).toISOString().slice(0, 10);
+  state.endDate = new Date(leave.value.endDate).toISOString().slice(0, 10);
+  state.newStatus = leaveStatus.value;
 };
-const approveLeave = async () => {
-  state.isApproved = true;
+const cancelEdit = () => {
+  state.newStatus = leaveStatus.value;
+  state.startDate = new Date(leave.value!.startDate).toISOString().slice(0, 10);
+  state.endDate = new Date(leave.value!.endDate).toISOString().slice(0, 10);
+
+  editable.value = false;
+};
+const onSubmit = async (event: FormSubmitEvent<UpdateLeaveAdminRequest>) => {
+  event.preventDefault();
 
   try {
-    await api.leave.update({
-      leaveId: state.leaveId!,
-      isApproved: true,
+    await api.leave.updateAdmin({
+      startDate: event.data.startDate,
+      endDate: event.data.endDate,
+      newStatus: event.data.newStatus,
+      leaveId: event.data.leaveId,
     });
+    editable.value = false;
 
-    router.push(`/dashboard/employees/${leave.value.employee.id}`);
+    await fetchLeaveDetails();
 
     toast.add({
       title: 'Sukces',
-      description: 'Urlop został zatwierdzony.',
+      description: 'Dane urlopu zostały zmodyfikowane',
       color: 'success',
       duration: 3000,
     });
@@ -61,10 +133,22 @@ const approveLeave = async () => {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: 'Błąd zatwierdzania urlopu',
+          title: 'Błąd edycji danych urlopu',
           description: 'Podane dane są błędne',
           color: 'error',
           duration: 3000,
+        });
+
+        return;
+      }
+
+      if (e.statusCode === 409) {
+        toast.add({
+          title: 'Wystąpił konflikt.',
+          description:
+            'Wystąpił konflikt. Upewnij się że użytkownik nie ma w podanym okresie innego aktywnego/niezatwierdzonego urlopu oraz ma przypisany etat',
+          color: 'error',
+          duration: 10000,
         });
 
         return;
@@ -87,11 +171,7 @@ const approveLeave = async () => {
   }
 };
 onMounted(async () => {
-  leave.value = await api.leave.getById({ leaveId });
-  breadcrumbItems.splice(2, 0, {
-    label: leave.value.employee.firstName + ' ' + leave.value.employee.lastName,
-    to: `/dashboard/employees/${leave.value.employee.id}`,
-  });
+  await fetchLeaveDetails();
   isLoading.value = false;
 });
 </script>
@@ -105,39 +185,27 @@ onMounted(async () => {
     </UBreadcrumb>
     <div class="flex justify-between items-center">
       <h1 class="text-2xl font-bold">Edycja urlopu</h1>
-      <div class="flex gap-4 items-center">
-        <UButton label="Usuń urlop" color="error" @click="deleteLeave" />
-        <UModal
-          title="Zatwierdzanie urlopu"
-          :description="`Czy napewno chcesz zatwierdzić urlop?`"
-          :dismissible="false"
-        >
-          <UButton
-            v-if="leave.isApproved === false"
-            color="success"
-            variant="solid"
-            icon="i-heroicons-check"
-            class="cursor-pointer"
-            label="Zatwierdź urlop"
-          />
-
-          <template #footer>
-            <UButton
-              label="Zatwierdź urlop"
-              color="success"
-              @click="
-                () => {
-                  approveLeave();
-                }
-              "
-            />
-          </template>
-        </UModal>
-      </div>
     </div>
 
     <UCard class="bg-zinc-100 dark:bg-zinc-800">
-      <UForm :state class="flex flex-col gap-4">
+      <template #header>
+        <div class="flex justify-between items-center">
+          <span class="text-lg font-bold">Informacje podstawowe</span>
+          <UButton
+            icon="i-heroicons-pencil-square"
+            @click="editable = !editable"
+            color="primary"
+          >
+            Edytuj dane
+          </UButton>
+        </div>
+      </template>
+      <UForm
+        :state
+        @submit="onSubmit"
+        :schema="UpdateLeaveAdminSchema"
+        class="flex flex-col gap-4"
+      >
         <UFormField label="ID urlopu" name="leaveId">
           <UInput
             v-model="state.leaveId"
@@ -148,28 +216,58 @@ onMounted(async () => {
         </UFormField>
         <UFormField label="Pracownik" name="employee">
           <UInput
-            :model-value="leave.employee.firstName + ' ' + leave.employee.lastName"
+            :model-value="leave?.employee.firstName + ' ' + leave?.employee.lastName"
             disabled
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
             class="cursor-not-allowed w-full"
           />
         </UFormField>
-        <UFormField label="Początek urlopu" name="date">
+        <UFormField label="Początek urlopu" name="startDate">
           <UInput
-            :model-value="new Date(leave.startDate).toLocaleDateString()"
-            disabled
+            :model-value="state.startDate"
+            :disabled="!editable"
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
             class="cursor-not-allowed w-full"
+            @input="startDateInput.onDateInput"
+            @keydown="startDateInput.onKeyDown"
           />
         </UFormField>
-        <UFormField label="Koniec urlopu" name="date">
+        <UFormField label="Koniec urlopu" name="endDate">
           <UInput
-            :model-value="new Date(leave.endDate).toLocaleDateString()"
-            disabled
+            :model-value="state.endDate"
+            :disabled="!editable"
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
             class="cursor-not-allowed w-full"
+            @input="endDateInput.onDateInput"
+            @keydown="endDateInput.onKeyDown"
           />
         </UFormField>
+        <UFormField label="Status" name="newStatus">
+          <USelect
+            v-model="state.newStatus"
+            value-key="value"
+            :items="statuses"
+            :disabled="!editable"
+            :ui="{ base: 'bg-zinc-50 dark:bg-zinc-950' }"
+            :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"
+          />
+        </UFormField>
+        <template v-if="editable">
+          <div class="flex gap-2">
+            <UButton
+              @click="cancelEdit"
+              color="error"
+              icon="i-heroicons-x-mark"
+              label="Anuluj"
+            />
+            <UButton
+              color="primary"
+              icon="i-heroicons-check"
+              label="Zapisz zmiany"
+              type="submit"
+            />
+          </div>
+        </template>
       </UForm>
     </UCard>
   </div>

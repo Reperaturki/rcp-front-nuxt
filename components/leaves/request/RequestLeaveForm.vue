@@ -8,6 +8,7 @@ import {
   RequestForLeaveSchema,
   type RequestForLeaveRequest,
 } from '~/types/schemas/leave';
+import { CalendarDate, today } from '@internationalized/date';
 
 //******HOOKS*********
 const api = useApi();
@@ -16,6 +17,7 @@ const toast = useToast();
 
 //******VARIABLES/STATES*********
 const employees = ref<{ id: string; label: string }[]>([]);
+const currentDateFormatted = today('Europe/Warsaw').add({ days: 1 });
 const state = reactive<RequestForLeaveRequest>({
   employeeId: '',
   startDate: '',
@@ -177,8 +179,14 @@ onMounted(async () => {
 <template>
   <UForm @submit="onSubmit" :state="state" class="space-y-8">
     <UFormField label="Data urlopu" name="email">
-      <UApp>
-        <UCalendar v-model="selectedDates" class="p-2" :number-of-months="2" range />
+      <UApp :locale="pl">
+        <UCalendar
+          v-model="selectedDates"
+          class="p-2"
+          :min-value="currentDateFormatted"
+          :number-of-months="2"
+          range
+        />
       </UApp>
     </UFormField>
     <UFormField label="Pracownik" name="departmentId">

@@ -1,0 +1,5 @@
+export enum LeaveStatus {
+  APPROVED = 'APPROVED',
+  PENDING = 'PENDING',
+  DISAPPROVED = 'DISAPPROVED',
+}
