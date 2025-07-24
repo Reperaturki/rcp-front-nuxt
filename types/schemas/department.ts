@@ -16,7 +16,7 @@ export type DeleteDepartmentRequest = z.infer<typeof DeleteDepartmentSchema>;
 export const UpdateDepartmentSchema = z.object({
   departmentId: z.string().uuid('Department id must be UUID'),
   name: z.string().min(1, 'Department name is required'),
-  userId: z.string().uuid('User id must be UUID'),
+  userId: z.string().uuid('User id must be UUID').nullable(),
 });
 
 export type UpdateDepartmentRequest = z.infer<typeof UpdateDepartmentSchema>;

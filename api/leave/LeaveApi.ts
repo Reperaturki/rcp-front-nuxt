@@ -1,26 +1,36 @@
 import BaseApi from '../common/BaseApi';
 import type {
-  AddLeaveResponse,
+  RequestForLeaveResponse,
   UpdateLeaveResponse,
   RemoveLeaveResponse,
   GetLeavesForEmployeeResponse,
   GetRemainingLeaveForEmployeeResponse,
   GetLeaveByIdResponse,
   GetAllLeavesResponse,
+  AddLeaveResponse,
 } from '../../types/models/leave';
 import type {
-  AddLeaveRequest,
+  RequestForLeaveRequest,
   GetLeavesForEmployeeRequest,
   GetRemainingLeaveForEmployeeRequest,
   RemoveLeaveRequest,
   UpdateLeaveRequest,
   GetLeaveByIdRequest,
   GetAllLeavesRequest,
+  AddLeaveRequest,
 } from '../../types/schemas/leave';
 
 export default class LeaveApi extends BaseApi {
+  request(data: RequestForLeaveRequest) {
+    return this._restClient.clientSideFetch<RequestForLeaveResponse>('/request', {
+      method: 'POST',
+      credentials: 'include',
+      body: data,
+    });
+  }
+
   add(data: AddLeaveRequest) {
-    return this._restClient.clientSideFetch<AddLeaveResponse>('', {
+    return this._restClient.clientSideFetch<AddLeaveResponse>('/', {
       method: 'POST',
       credentials: 'include',
       body: data,

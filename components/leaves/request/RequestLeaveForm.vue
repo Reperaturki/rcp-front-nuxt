@@ -4,7 +4,10 @@ import { format } from 'date-fns';
 import { pl } from '@nuxt/ui/locale';
 import { id } from 'date-fns/locale';
 import { FetchError } from 'ofetch';
-import { AddLeaveSchema, type AddLeaveRequest } from '~/types/schemas/leave';
+import {
+  RequestForLeaveSchema,
+  type RequestForLeaveRequest,
+} from '~/types/schemas/leave';
 
 //******HOOKS*********
 const api = useApi();
@@ -13,7 +16,7 @@ const toast = useToast();
 
 //******VARIABLES/STATES*********
 const employees = ref<{ id: string; label: string }[]>([]);
-const state = reactive<AddLeaveRequest>({
+const state = reactive<RequestForLeaveRequest>({
   employeeId: '',
   startDate: '',
   endDate: '',
@@ -79,7 +82,7 @@ const fetchDepartmentEmployees = async () => {
   }
 };
 
-const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
+const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
   event?.preventDefault();
 
   try {
@@ -96,7 +99,7 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
     state.startDate = format(selectedDates.value.start as Date, 'yyyy-MM-dd');
     state.endDate = format(selectedDates.value.end as Date, 'yyyy-MM-dd');
 
-    const parsed = AddLeaveSchema.safeParse(state);
+    const parsed = RequestForLeaveSchema.safeParse(state);
     if (!parsed.success) {
       toast.add({
         title: 'Podano nieprawidłowe dane',
@@ -107,13 +110,18 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
       return;
     }
 
-    await api.leave.add({
+    await api.leave.request({
       employeeId: event.data.employeeId,
       startDate: state.startDate,
       endDate: state.endDate,
     });
 
     state.employeeId = '';
+    state.endDate = '';
+    state.startDate = '';
+
+    selectedDates.value.end = undefined;
+    selectedDates.value.start = undefined;
 
     toast.add({
       title: 'Wniosek o urlop wysłany',

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const AddLeaveSchema = z
+export const RequestForLeaveSchema = z
   .object({
     employeeId: z
       .string({ message: 'Employee id must be string' })
@@ -20,6 +20,42 @@ export const AddLeaveSchema = z
       .regex(
         new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
         'Invalid start date format, expected: YYYY-MM-DD'
+      ),
+  })
+  .refine(
+    (data) => {
+      const start = new Date(data.startDate);
+      const end = new Date(data.endDate);
+      return start < end;
+    },
+    {
+      message: 'Start date must be before end date',
+      path: ['startDate'],
+    }
+  );
+
+export type RequestForLeaveRequest = z.infer<typeof RequestForLeaveSchema>;
+
+export const AddLeaveSchema = z
+  .object({
+    employeeId: z
+      .string({ message: 'Employee id must be string' })
+      .uuid('Employee id must be uuid'),
+    startDate: z
+      .string({ message: 'Date must be string' })
+      .min(10, 'Start date it too short')
+      .max(10, 'Start Date is too long')
+      .regex(
+        new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
+        'Invalid start date format, expected: YYYY-MM-DD'
+      ),
+    endDate: z
+      .string({ message: 'Date must be string' })
+      .min(10, 'End date it too short')
+      .max(10, 'End date is too long')
+      .regex(
+        new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
+        'Invalid end date format, expected: YYYY-MM-DD'
       ),
   })
   .refine(

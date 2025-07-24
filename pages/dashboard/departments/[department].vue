@@ -11,6 +11,7 @@ import {
 //******META*********
 definePageMeta({ layout: 'admin' });
 
+//******VARIABLES/STATES*********
 const route = useRoute();
 const departmentId = route.params.department as string;
 const api = useApi();
@@ -19,7 +20,12 @@ const editable = ref(false);
 const router = useRouter();
 const toast = useToast();
 const department = ref<GetDepartmentDetailsResponse>();
-const leaveRequesters = ref<{ id: string; label: string }[]>([]);
+const leaveRequesters = ref<{ id: string | undefined; label: string }[]>([
+  {
+    id: undefined,
+    label: 'Brak użytkownika',
+  },
+]);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -30,24 +36,46 @@ const breadcrumbItems: BreadcrumbItem[] = [
     to: '/dashboard/departments',
   },
 ];
-const updateDepartmentState = reactive<UpdateDepartmentRequest>({
+const updateDepartmentState = reactive<{
+  departmentId: string;
+  name: string;
+  userId: string | undefined;
+}>({
   departmentId: departmentId,
   name: '',
   userId: '',
 });
 
 //******FUNCTIONS*********
-const onSubmit = async (event: FormSubmitEvent<UpdateDepartmentRequest>) => {
+const onSubmit = async (
+  event: FormSubmitEvent<UpdateDepartmentRequest | { userdId: undefined }>
+) => {
   event.preventDefault();
   try {
+    const payload = {
+      ...updateDepartmentState,
+      userId: updateDepartmentState.userId ?? null,
+    };
+
+    const parsed = UpdateDepartmentSchema.safeParse(payload);
+    if (!parsed.success) {
+      toast.add({
+        title: 'Podano nieprawidłowe dane',
+        description:
+          'Upewnij się że ID departamentu, jego nazwa oraz użytkownik przypisany do niego są poprawne.',
+        color: 'error',
+        duration: 5000,
+      });
+      return;
+    }
+
     await api.department.update({
       departmentId: updateDepartmentState.departmentId,
       name: updateDepartmentState.name,
-      userId: updateDepartmentState.userId,
+      userId: updateDepartmentState.userId ?? null,
     });
 
     editable.value = false;
-
     await fetchDepartment();
 
     toast.add({
@@ -87,7 +115,6 @@ const onSubmit = async (event: FormSubmitEvent<UpdateDepartmentRequest>) => {
 };
 const fetchLeavesRequester = async () => {
   try {
-    leaveRequesters.value = [];
     const data = await api.user.getUserByRole({ role: Roles.LEAVES_REQUESTER });
 
     data.users.forEach((user) => {
@@ -179,7 +206,8 @@ const deleteDepartment = async (): Promise<void> => {
   router.push('/dashboard/departments');
 };
 const cancelEdit = () => {
-  updateDepartmentState.name = updateDepartmentState.name;
+  updateDepartmentState.name = department.value?.name ?? '';
+  updateDepartmentState.userId = department.value?.user?.id ?? undefined;
 
   editable.value = false;
 };
@@ -230,7 +258,6 @@ onMounted(async () => {
         </div>
       </template>
       <UForm
-        :schema="UpdateDepartmentSchema"
         :state="updateDepartmentState"
         @submit="onSubmit"
         class="flex flex-col gap-4"

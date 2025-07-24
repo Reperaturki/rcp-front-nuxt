@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
-import { AddLeaveSchema, type AddLeaveRequest } from '~/types/schemas/leave';
+import {
+  RequestForLeaveSchema,
+  type RequestForLeaveRequest,
+} from '~/types/schemas/leave';
 
 //******HOOKS*********
 const route = useRoute();
@@ -28,7 +31,7 @@ const endDate = ref(
       : new Date().getMonth() + 1
   }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
 );
-const state = reactive<Partial<AddLeaveRequest>>({
+const state = reactive<Partial<RequestForLeaveRequest>>({
   startDate: startDate.value,
   endDate: endDate.value,
   employeeId: employeeId,
@@ -47,7 +50,7 @@ watch(endDate, (newValue) => {
 });
 
 //******FUNCTIONS*********
-const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
+const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
   event.preventDefault();
   selfClosingToast.dismiss();
   errorHandler.clearError();
@@ -124,7 +127,12 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
     <UCard class="bg-zinc-150 dark:bg-zinc-750">
       <template #header>Dodawanie urlopu</template>
 
-      <UForm :schema="AddLeaveSchema" :state @submit="onSubmit" class="space-y-4">
+      <UForm
+        :schema="RequestForLeaveSchema"
+        :state
+        @submit="onSubmit"
+        class="space-y-4"
+      >
         <UFormField label="ID pracownika" name="employeeId">
           <UInput
             class="w-full cursor-not-allowed bg-zinc-150 dark:bg-zinc-800"
