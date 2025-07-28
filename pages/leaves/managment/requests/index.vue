@@ -95,25 +95,14 @@ const columns: TableColumn<Leaves>[] = [
     accessorKey: 'startDate',
     header: ({ column }) => getHeader(column, 'Początek urlopu'),
     cell: ({ row }) => {
-      return h(
-        'span',
-        new Date(row.getValue('startDate')).toLocaleString('pl-PL', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        })
-      );
+      return h('span', formatDate(row.getValue('startDate')));
     },
   },
   {
     accessorKey: 'endDate',
     header: ({ column }) => getHeader(column, 'Koniec urlopu'),
     cell: ({ row }) => {
-      return new Date(row.getValue('endDate')).toLocaleString('pl-PL', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
+      return h('span', formatDate(row.getValue('endDate')));
     },
   },
   {

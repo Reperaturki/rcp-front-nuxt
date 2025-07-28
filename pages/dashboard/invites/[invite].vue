@@ -199,13 +199,7 @@ onMounted(async () => {
         <UFormField label="Rola użytkownika" name="role">
           <UInput
             disabled
-            :model-value="
-              invite.role === 'user'
-                ? 'Użytkownik'
-                : invite.role === 'admin'
-                ? 'Administrator'
-                : invite.role
-            "
+            :model-value="invite.role.name"
             class="w-full"
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
           />

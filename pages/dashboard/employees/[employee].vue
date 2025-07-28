@@ -355,11 +355,7 @@ onMounted(async () => {
         >
           <span>
             📅
-            {{
-              new Date(leave.startDate).toLocaleDateString('pl-PL') +
-              ' - ' +
-              new Date(leave.endDate).toLocaleDateString('pl-PL')
-            }}
+            {{ formatDate(leave.startDate) + ' - ' + formatDate(leave.endDate) }}
           </span>
           <UBadge v-if="leave.rejectedAt" size="md" color="error" variant="subtle"
             >Odrzucony</UBadge
