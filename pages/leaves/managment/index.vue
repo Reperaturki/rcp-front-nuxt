@@ -8,6 +8,7 @@ import {
   createCalendar,
   createViewMonthAgenda,
   createViewMonthGrid,
+  type CalendarEventExternal,
 } from '@schedule-x/calendar';
 import '@schedule-x/theme-default/dist/index.css';
 import { calendarColors } from '~/constants/calendarColors';
@@ -29,7 +30,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
-onMounted(async () => {
+const renderCalendar = async () => {
   const eventModal = createEventModalPlugin();
   const eventsService = createEventsServicePlugin();
 
@@ -42,9 +43,16 @@ onMounted(async () => {
 
   const data = await api.leave.getAll({ onlyApproved: true });
   data.leaves.forEach((leave) => {
-    const event = {
+    const event: CalendarEventExternal = {
       id: leave.id,
       title: `Urlop ${leave.employee.firstName} ${leave.employee.lastName}`,
+      description: `Wniosek utworzony: ${new Date(leave.createdAt)
+        .toISOString()
+        .slice(0, 10)} 
+        ${'\u00A0\u00A0\u00A0'}
+        Wniosek zaakceptowany: ${new Date(leave.updatedAt)
+          .toISOString()
+          .slice(0, 10)}`,
       start: new Date(leave.startDate).toISOString().slice(0, 10),
       end: new Date(leave.endDate).toISOString().slice(0, 10),
       calendarId:
@@ -57,6 +65,10 @@ onMounted(async () => {
       eventsService.add(event);
     }
   });
+};
+
+onMounted(async () => {
+  renderCalendar();
 });
 </script>
 
@@ -86,19 +98,10 @@ onMounted(async () => {
 
 <style>
 :root {
-  --sx-color-surface: #fff;
-  --sx-color-surface-dim: #fff;
-  --sx-color-surface-bright: #fff;
-  --sx-color-surface-container: #fff;
-  --sx-color-surface-container-low: #fff;
-  --sx-color-surface-container-high: #fff;
-  --sx-color-background: #fff;
-  --sx-internal-color-light-gray: #fff;
-
-  --sx-color-outline: #8f8f8f;
-  --sx-color-outline-variant: #a0a0a088;
-
   --sx-color-primary: #10b981;
-  --sx-color-on-primary: #fff;
+}
+
+.dark {
+  --sx-color-primary: #10b981;
 }
 </style>
