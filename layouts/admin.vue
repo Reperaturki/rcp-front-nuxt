@@ -91,10 +91,10 @@ const logout = async () => {
               >🛠️ Dostosowania dni pracy</ULink
             >
             <ULink
-              to="/dashboard/settings"
+              to="/dashboard/serial-operations"
               active-class="text-primary font-semibold"
               @click="isSidebarOpen = false"
-              >⚙️ Ustawienia</ULink
+              >👾 Operacje seryjne</ULink
             >
             <ULink
               to="/dashboard/invites"

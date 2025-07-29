@@ -2,13 +2,12 @@
 import type { FormSubmitEvent } from '@nuxt/ui/.';
 import { format } from 'date-fns';
 import { pl } from '@nuxt/ui/locale';
-import { id } from 'date-fns/locale';
 import { FetchError } from 'ofetch';
 import {
   RequestForLeaveSchema,
   type RequestForLeaveRequest,
 } from '~/types/schemas/leave';
-import { CalendarDate, today } from '@internationalized/date';
+import { today } from '@internationalized/date';
 
 //******HOOKS*********
 const api = useApi();
