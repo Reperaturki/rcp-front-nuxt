@@ -3,14 +3,12 @@ import type {
   RequestForLeaveResponse,
   UpdateLeaveResponse,
   RemoveLeaveResponse,
-  GetRemainingLeaveForEmployeeResponse,
   GetLeaveByIdResponse,
   GetAllLeavesResponse,
   AddLeaveResponse,
 } from '../../types/models/leave';
 import type {
   RequestForLeaveRequest,
-  GetRemainingLeaveForEmployeeRequest,
   RemoveLeaveRequest,
   UpdateLeaveRequest,
   GetLeaveByIdRequest,

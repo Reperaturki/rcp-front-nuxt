@@ -24,3 +24,33 @@ export interface RequestPasswordResetResponse {
 export interface ResetPasswordResponse {
   message: string;
 }
+
+export interface CreateInviteResponse {
+  message: string;
+}
+
+export interface ResendInviteResponse {
+  message: string;
+}
+
+export interface AcceptInviteResponse {
+  message: string;
+}
+
+export interface RemoveInviteResponse {
+  message: string;
+}
+
+export interface ListInvitesResponse {
+  id: string;
+  accepted: boolean;
+  acceptedAt: Date | null;
+  email: string;
+  role: {
+    id: String;
+    name: String;
+  };
+  expiresAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}

@@ -9,6 +9,7 @@ definePageMeta({
 
 //******VARIABLES/STATES*********
 const toast = useToast();
+const isLoading = ref(false);
 const currentDate = ref(new Date());
 const breadcrumbItems: BreadcrumbItem[] = [
   {
@@ -42,9 +43,10 @@ const setNewDate = async (month: number) => {
 };
 const downloadReportForEveryone = async () => {
   try {
+    isLoading.value = true;
+
     const year = currentDate.value.getFullYear();
     const month = String(currentDate.value.getMonth() + 1).padStart(2, '0');
-    console.log(currentDate.value.getMonth());
 
     const response = await fetch(
       `${
@@ -77,6 +79,8 @@ const downloadReportForEveryone = async () => {
     link.click();
     link.remove();
     window.URL.revokeObjectURL(url);
+
+    isLoading.value = false;
   } catch (e: any) {
     toast.add({
       title: 'Nie udało się pobrać zestawienia',
@@ -87,6 +91,8 @@ const downloadReportForEveryone = async () => {
 };
 const downloadAttendanceListForEveryone = async () => {
   try {
+    isLoading.value = true;
+
     const year = currentDate.value.getFullYear();
     const month = String(currentDate.value.getMonth() + 1).padStart(2, '0');
     console.log(currentDate.value.getMonth());
@@ -122,6 +128,8 @@ const downloadAttendanceListForEveryone = async () => {
     link.click();
     link.remove();
     window.URL.revokeObjectURL(url);
+
+    isLoading.value = false;
   } catch (e: any) {
     toast.add({
       title: 'Nie udało się pobrać zestawienia',
@@ -164,6 +172,7 @@ const downloadAttendanceListForEveryone = async () => {
       class="flex justify-center"
       variant="solid"
       color="primary"
+      :loading="isLoading"
       >Raport PDF</UButton
     >
     <UButton
@@ -171,6 +180,7 @@ const downloadAttendanceListForEveryone = async () => {
       class="flex justify-center"
       variant="solid"
       color="info"
+      :loading="isLoading"
       >Lista obecności</UButton
     >
   </div>
