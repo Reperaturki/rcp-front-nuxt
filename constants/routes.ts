@@ -5,5 +5,5 @@ export const ROUTES = {
   LOGIN_PAGE: '/login',
   DASHBOARD_PAGE: '/dashboard',
   LEAVES_REQUEST_PAGE: '/leaves/request',
-  LEAVES_MANAGMENT_PAGE: '/leaves/managment/',
+  LEAVES_MANAGMENT_PAGE: '/leaves/managment',
 };
