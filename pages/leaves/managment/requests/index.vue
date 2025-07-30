@@ -35,79 +35,24 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
-const getHeader = (column: Column<Leaves>, label: string) => {
-  const isSorted = column.getIsSorted();
-
-  return h(
-    UDropdownMenu,
-    {
-      content: {
-        align: 'start',
-      },
-      'aria-label': 'Actions dropdown',
-      items: [
-        {
-          label: 'Rosnąco',
-          type: 'checkbox',
-          icon: 'i-lucide-arrow-up-narrow-wide',
-          checked: isSorted === 'asc',
-          onSelect: () => {
-            if (isSorted === 'asc') {
-              column.clearSorting();
-            } else {
-              column.toggleSorting(false);
-            }
-          },
-        },
-        {
-          label: 'Malejąco',
-          icon: 'i-lucide-arrow-down-wide-narrow',
-          type: 'checkbox',
-          checked: isSorted === 'desc',
-          onSelect: () => {
-            if (isSorted === 'desc') {
-              column.clearSorting();
-            } else {
-              column.toggleSorting(true);
-            }
-          },
-        },
-      ],
-    },
-    () =>
-      h(UButton, {
-        color: 'neutral',
-        variant: 'ghost',
-        label,
-        icon: isSorted
-          ? isSorted === 'asc'
-            ? 'i-lucide-arrow-up-narrow-wide'
-            : 'i-lucide-arrow-down-wide-narrow'
-          : 'i-lucide-arrow-up-down',
-        class: '-mx-2.5 data-[state=open]:bg-(--ui-bg-elevated)',
-        'aria-label': `Sortuj ${isSorted === 'asc' ? 'malejąco' : 'rosnąco'}`,
-      })
-  );
-};
-
 const columns: TableColumn<Leaves>[] = [
   {
     accessorKey: 'startDate',
-    header: ({ column }) => getHeader(column, 'Początek urlopu'),
+    header: 'Początek urlopu',
     cell: ({ row }) => {
       return h('span', formatDate(row.getValue('startDate')));
     },
   },
   {
     accessorKey: 'endDate',
-    header: ({ column }) => getHeader(column, 'Koniec urlopu'),
+    header: 'Koniec urlopu',
     cell: ({ row }) => {
       return h('span', formatDate(row.getValue('endDate')));
     },
   },
   {
     accessorKey: 'employee',
-    header: ({ column }) => getHeader(column, 'Pracownik'),
+    header: 'Pracownik',
     cell: ({ row }) => {
       const employee = row.getValue('employee') as {
         id: string;
@@ -126,7 +71,7 @@ const columns: TableColumn<Leaves>[] = [
   },
   {
     accessorKey: 'createdAt',
-    header: ({ column }) => getHeader(column, 'Data złożenia wniosku'),
+    header: 'Data złożenia wniosku',
     cell: ({ row }) => {
       return h(
         resolveComponent('NuxtLink'),
@@ -147,7 +92,7 @@ const columns: TableColumn<Leaves>[] = [
   },
   {
     accessorKey: 'isApproved',
-    header: ({ column }) => getHeader(column, 'Status'),
+    header: 'Status',
     cell: ({ row }) => {
       const isApproved = row.getValue('isApproved') as boolean;
       const rejectedAt = row.getValue('rejectedAt') as Date;
@@ -204,6 +149,24 @@ const columns: TableColumn<Leaves>[] = [
                 onClick: () => changeLeaveStatus('disapprove', leaveId),
               },
               () => 'Odrzuć'
+            ),
+          ]
+        );
+      } else if (row.getValue('isApproved')) {
+        return h(
+          'div',
+          { class: 'flex flex-col items-center justify-center gap-2' },
+          [
+            h(
+              resolveComponent('UButton'),
+              {
+                color: 'info',
+                icon: 'i-lucide-newspaper',
+                variant: 'subtle',
+                class: 'cursor-pointer flex justify-center',
+                onClick: () => downloadLeaveRequestDOC(row.getValue('id')),
+              },
+              () => 'Generuj wniosek'
             ),
           ]
         );
@@ -298,6 +261,46 @@ const changeLeaveStatus = async (newType: string, leaveId: string) => {
     });
   } finally {
     isLoading.value = false;
+  }
+};
+
+const downloadLeaveRequestDOC = async (leaveId: string) => {
+  try {
+    const response = await fetch(
+      `${useRuntimeConfig().public.apiBase}leave/request/pdf/${leaveId}`,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+
+    if (!response.ok) {
+      toast.add({
+        title: 'Nie udało się pobrać zestawienia',
+        color: 'error',
+        description: response.statusText,
+      });
+      return;
+    }
+
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    const filename = `Wniosek_Urlopowy_${leaveId}.docx`;
+
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (e: any) {
+    toast.add({
+      title: 'Nie udało się pobrać zestawienia',
+      color: 'error',
+      description: e,
+    });
   }
 };
 
