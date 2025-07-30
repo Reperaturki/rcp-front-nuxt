@@ -7,6 +7,7 @@ import {
   CalendarDate,
   DateFormatter,
   getLocalTimeZone,
+  today,
 } from '@internationalized/date';
 
 //******META*********
@@ -31,6 +32,7 @@ const toast = useToast();
 const isLoading = ref<boolean>(false);
 const cardReads = ref<any[]>([]);
 const selectedDate = shallowRef<CalendarDate | null>(null);
+const currentDate = today('Europe/Warsaw');
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -46,64 +48,11 @@ const dateFormatter = new DateFormatter('pl-PL', {
 });
 
 //******DATA TABLE*********
-const getHeader = (column: Column<Attendance>, label: string) => {
-  const isSorted = column.getIsSorted();
 
-  return h(
-    UDropdownMenu,
-    {
-      content: {
-        align: 'start',
-      },
-      'aria-label': 'Actions dropdown',
-      items: [
-        {
-          label: 'Rosnąco',
-          type: 'checkbox',
-          icon: 'i-lucide-arrow-up-narrow-wide',
-          checked: isSorted === 'asc',
-          onSelect: () => {
-            if (isSorted === 'asc') {
-              column.clearSorting();
-            } else {
-              column.toggleSorting(false);
-            }
-          },
-        },
-        {
-          label: 'Malejąco',
-          icon: 'i-lucide-arrow-down-wide-narrow',
-          type: 'checkbox',
-          checked: isSorted === 'desc',
-          onSelect: () => {
-            if (isSorted === 'desc') {
-              column.clearSorting();
-            } else {
-              column.toggleSorting(true);
-            }
-          },
-        },
-      ],
-    },
-    () =>
-      h(UButton, {
-        color: 'neutral',
-        variant: 'ghost',
-        label,
-        icon: isSorted
-          ? isSorted === 'asc'
-            ? 'i-lucide-arrow-up-narrow-wide'
-            : 'i-lucide-arrow-down-wide-narrow'
-          : 'i-lucide-arrow-up-down',
-        class: '-mx-2.5 data-[state=open]:bg-(--ui-bg-elevated)',
-        'aria-label': `Sortuj ${isSorted === 'asc' ? 'malejąco' : 'rosnąco'}`,
-      })
-  );
-};
 const columns: TableColumn<Attendance>[] = [
   {
     accessorKey: 'id',
-    header: ({ column }) => getHeader(column, 'ID'),
+    header: 'ID',
     cell: ({ row }) => {
       return h(
         'span',
@@ -114,7 +63,7 @@ const columns: TableColumn<Attendance>[] = [
   },
   {
     accessorKey: 'date',
-    header: ({ column }) => getHeader(column, 'Data'),
+    header: 'Data',
     cell: ({ row }) => {
       return new Date(row.getValue('date')).toLocaleString('pl-PL', {
         day: 'numeric',
@@ -127,7 +76,7 @@ const columns: TableColumn<Attendance>[] = [
   },
   {
     accessorKey: 'employee',
-    header: ({ column }) => getHeader(column, 'Pracownik'),
+    header: 'Pracownik',
     cell: ({ row }) => {
       const employee = row.getValue('employee') as {
         id: string;
@@ -146,7 +95,7 @@ const columns: TableColumn<Attendance>[] = [
   },
   {
     accessorKey: 'reader',
-    header: ({ column }) => getHeader(column, 'Czytnik'),
+    header: 'Czytnik',
     cell: ({ row }) => {
       return h(
         (() => {
@@ -166,7 +115,7 @@ const columns: TableColumn<Attendance>[] = [
   },
   {
     accessorKey: 'action',
-    header: ({ column }) => getHeader(column, 'Akcja'),
+    header: 'Akcja',
     cell: ({ row }) => `${row.getValue('action')}`,
   },
 ];
@@ -260,7 +209,7 @@ onMounted(async () => {
         </UButton>
 
         <template #content>
-          <UCalendar v-model="selectedDate" class="p-2" />
+          <UCalendar v-model="selectedDate" :max-value="currentDate" class="p-2" />
         </template>
       </UPopover>
     </div>
