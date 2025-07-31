@@ -2,7 +2,7 @@
 import {
   UpdateLeaveAdminSchema,
   type UpdateLeaveAdminRequest,
-  type UpdateLeaveRequest,
+  type ApproveLeaveRequest,
 } from '~/types/schemas/leave';
 import type { FormSubmitEvent, BreadcrumbItem } from '#ui/types';
 import { FetchError } from 'ofetch';

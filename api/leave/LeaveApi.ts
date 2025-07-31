@@ -9,10 +9,9 @@ import type {
 } from '../../types/models/leave';
 import type {
   RequestForLeaveRequest,
-  RemoveLeaveRequest,
-  UpdateLeaveRequest,
+  DisapproveLeaveRequest,
+  ApproveLeaveRequest,
   GetLeaveByIdRequest,
-  GetAllLeavesRequest,
   AddLeaveRequest,
   UpdateLeaveAdminRequest,
 } from '../../types/schemas/leave';
@@ -34,11 +33,10 @@ export default class LeaveApi extends BaseApi {
     });
   }
 
-  getAll(data: GetAllLeavesRequest) {
+  getAll() {
     return this._restClient.clientSideFetch<GetAllLeavesResponse>('/', {
       method: 'GET',
       credentials: 'include',
-      query: { ...data },
     });
   }
 
@@ -52,18 +50,17 @@ export default class LeaveApi extends BaseApi {
     );
   }
 
-  delete(data: RemoveLeaveRequest) {
+  disapprove(data: DisapproveLeaveRequest) {
     return this._restClient.clientSideFetch<RemoveLeaveResponse>(`${data.leaveId}`, {
       method: 'DELETE',
       credentials: 'include',
     });
   }
 
-  update(data: UpdateLeaveRequest) {
+  approve(data: ApproveLeaveRequest) {
     return this._restClient.clientSideFetch<UpdateLeaveResponse>(`${data.leaveId}`, {
       method: 'PATCH',
       credentials: 'include',
-      body: { isApproved: data.isApproved },
     });
   }
 

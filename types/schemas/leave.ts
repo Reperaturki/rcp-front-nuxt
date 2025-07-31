@@ -57,30 +57,21 @@ export const GetLeaveByIdSchema = z.object({
 
 export type GetLeaveByIdRequest = z.infer<typeof GetLeaveByIdSchema>;
 
-export const GetAllLeavesSchema = z.object({
-  onlyApproved: z
-    .boolean({ message: 'Approved must be from value: TRUE or FALSE.' })
-    .optional(),
-});
-
-export type GetAllLeavesRequest = z.infer<typeof GetAllLeavesSchema>;
-
-export const RemoveLeaveSchema = z.object({
+export const DisapproveLeaveSchema = z.object({
   leaveId: z
     .string({ message: 'Leave id must be string' })
     .uuid('Leave id must be UUID'),
 });
 
-export type RemoveLeaveRequest = z.infer<typeof RemoveLeaveSchema>;
+export type DisapproveLeaveRequest = z.infer<typeof DisapproveLeaveSchema>;
 
-export const UpdateLeaveSchema = z.object({
+export const ApproveLeaveSchema = z.object({
   leaveId: z
     .string({ message: 'Leave id must be string' })
     .uuid('Leave id must be UUID'),
-  isApproved: z.boolean({ message: 'Approved statust must be TRUE or FALSE' }),
 });
 
-export type UpdateLeaveRequest = z.infer<typeof UpdateLeaveSchema>;
+export type ApproveLeaveRequest = z.infer<typeof ApproveLeaveSchema>;
 
 export const UpdateLeaveAdminSchema = z.object({
   leaveId: z
@@ -107,12 +98,18 @@ export const UpdateLeaveAdminSchema = z.object({
 
 export type UpdateLeaveAdminRequest = z.infer<typeof UpdateLeaveAdminSchema>;
 
-export const GetRemainingLeaveForEmployeeSchema = z.object({
-  employeeId: z
-    .string({ message: 'Employee id must be string' })
-    .uuid('Employee id must be UUID'),
+export const GenerateMonthlyReportOptimaSchema = z.object({
+  year: z
+    .string()
+    .regex(new RegExp(/^(?:\d{4})/), 'Invalid year format, must have four digits'),
+  month: z
+    .string()
+    .regex(
+      new RegExp(/^(?:0[1-9]|1[0-2])/),
+      'Invalid month format, must have two digits'
+    ),
 });
 
-export type GetRemainingLeaveForEmployeeRequest = z.infer<
-  typeof GetRemainingLeaveForEmployeeSchema
+export type GenerateMonthlyReportOptimaRequest = z.infer<
+  typeof GenerateMonthlyReportOptimaSchema
 >;

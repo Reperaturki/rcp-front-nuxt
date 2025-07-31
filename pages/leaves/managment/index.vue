@@ -41,7 +41,7 @@ const renderCalendar = async () => {
     locale: 'pl-PL',
   });
 
-  const data = await api.leave.getAll({ onlyApproved: true });
+  const data = await api.leave.getAll();
   data.leaves.forEach((leave) => {
     const event: CalendarEventExternal = {
       id: leave.id,

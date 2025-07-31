@@ -87,6 +87,8 @@ const downloadReportForEveryone = async () => {
       color: 'error',
       description: e,
     });
+  } finally {
+    isLoading.value = false;
   }
 };
 const downloadAttendanceListForEveryone = async () => {
@@ -136,6 +138,8 @@ const downloadAttendanceListForEveryone = async () => {
       color: 'error',
       description: e,
     });
+  } finally {
+    isLoading.value = false;
   }
 };
 </script>

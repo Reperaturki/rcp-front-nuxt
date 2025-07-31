@@ -1,7 +1,6 @@
-import type { $Fetch, NitroFetchRequest } from "nitropack";
-import type { UseFetchOptions } from "#app";
-import type Configuration from "./Configuration";
-import { setResponseHeaders } from "h3";
+import type { $Fetch, NitroFetchRequest } from 'nitropack';
+import type { UseFetchOptions } from '#app';
+import type Configuration from './Configuration';
 
 export default class RestClient {
   private readonly _baseUrl: string;
@@ -12,31 +11,28 @@ export default class RestClient {
 
   constructor(configuration: Configuration) {
     this._baseUrl = configuration.baseUrl;
-    this._prefix = configuration.prefix ?? "";
+    this._prefix = configuration.prefix ?? '';
     this._requestTimeout = configuration.requestTimeout;
     this._clientUrl = `${this._baseUrl}${this._prefix}/`;
 
     this.clientSideFetch = $fetch.create({
       baseURL: this._clientUrl,
       timeout: this._requestTimeout,
-      credentials: "include",
+      credentials: 'include',
       async onResponse(ctx) {
-        if (import.meta.server && ctx.response.headers.get("set-cookie")) {
+        if (import.meta.server && ctx.response.headers.get('set-cookie')) {
           // Forward response cookies to the client
-          const cookieHeader = ctx.response.headers.get("set-cookie")!;
-          appendResponseHeader((ctx as any).event, "set-cookie", cookieHeader);
+          const cookieHeader = ctx.response.headers.get('set-cookie')!;
+          appendResponseHeader((ctx as any).event, 'set-cookie', cookieHeader);
         }
       },
     });
   }
 
-  serverSideFetch<T = void>(
-    req: NitroFetchRequest,
-    options?: UseFetchOptions<T>
-  ) {
+  serverSideFetch<T = void>(req: NitroFetchRequest, options?: UseFetchOptions<T>) {
     return useFetch(req, {
       ...options,
-      credentials: "include",
+      credentials: 'include',
       baseURL: this._clientUrl,
       timeout: this._requestTimeout,
       $fetch: useRequestFetch() as typeof global.$fetch,

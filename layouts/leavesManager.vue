@@ -42,6 +42,12 @@ const logout = async () => {
               @click="isSidebarOpen = false"
               >📄 Wnioski o urlop</ULink
             >
+            <ULink
+              to="/leaves/managment/serial-operations"
+              active-class="text-primary font-semibold"
+              @click="isSidebarOpen = false"
+              >👾 Operacje seryjne</ULink
+            >
           </nav>
         </div>
         <div class="flex space-x-2">

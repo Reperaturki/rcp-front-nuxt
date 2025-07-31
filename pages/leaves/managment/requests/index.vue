@@ -192,7 +192,7 @@ const loadLeaves = async () => {
   dataForTable.value = [];
 
   try {
-    const data = await api.leave.getAll({ onlyApproved: false });
+    const data = await api.leave.getAll();
 
     data.leaves.forEach((leave) => {
       dataForTable.value.push(leave);
@@ -222,7 +222,7 @@ const loadLeaves = async () => {
 const changeLeaveStatus = async (newType: string, leaveId: string) => {
   try {
     if (newType === 'approve') {
-      await api.leave.update({ isApproved: true, leaveId });
+      await api.leave.approve({ leaveId });
 
       toast.add({
         title: 'Sukces',
@@ -231,7 +231,7 @@ const changeLeaveStatus = async (newType: string, leaveId: string) => {
         duration: 5000,
       });
     } else if (newType === 'disapprove') {
-      await api.leave.delete({ leaveId });
+      await api.leave.disapprove({ leaveId });
 
       toast.add({
         title: 'Sukces',
