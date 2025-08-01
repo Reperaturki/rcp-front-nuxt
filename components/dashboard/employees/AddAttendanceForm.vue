@@ -84,13 +84,7 @@ const fetchReaders = async () => {
       );
     }
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      toast.add({
-        title: 'Wystąpił błąd podczas pobierania czytników',
-        description: e.message,
-        color: 'error',
-      });
-    }
+    useFetchErrorHandler('Czytnik', e);
   }
 };
 
@@ -110,34 +104,16 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
       dateTimeRead: state.dateTimeRead,
     });
 
-    router.back();
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd dodawania obecności',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
     toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
+      title: `Sukces`,
+      description: 'Obecność została dodana prawidłowo',
       color: 'error',
       duration: 3000,
     });
+
+    router.back();
+  } catch (e: any) {
+    useFetchErrorHandler('Obecność pracownika');
   } finally {
     isLoading.value = false;
   }

@@ -36,34 +36,16 @@ const onSubmit = async (event: FormSubmitEvent<CreateDepartmentRequest>) => {
       userId: state.userId as string,
     });
 
-    router.push('/dashboard/departments');
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd dodawania oddziału',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
     toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
+      title: `Sukces`,
+      description: 'Oddział firmy został dodany poprawnie',
       color: 'error',
       duration: 3000,
     });
+
+    router.push('/dashboard/departments');
+  } catch (e: any) {
+    useFetchErrorHandler('Oddział firmy');
   } finally {
     isLoading.value = false;
   }
@@ -82,33 +64,18 @@ const fetchLeavesRequester = async () => {
         leaveRequesters.value.push(requester);
       }
     });
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd pobierania danych użytkowników zbiorowych',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
 
-        return;
-      }
-
+    if (!leaveRequesters.value.length) {
       toast.add({
-        title: 'Błąd pobierania danych użytkowników zbiorowych',
-        description: e.message,
+        title: `Brak dostępnych kont grupowych`,
+        description:
+          'W systemie nie ma dostępnego żadnego nieprzypisanego konta grupowego. Dodaj nowe konto grupowe, aby móc je przypisać do działu podczas tworzenia.',
         color: 'error',
+        duration: 6000,
       });
-      return;
     }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+  } catch (e: any) {
+    useFetchErrorHandler('Konto grupowe', e);
   }
 };
 onMounted(async () => {

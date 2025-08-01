@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import type { BreadcrumbItem, TableColumn } from '#ui/types';
-import type { Column } from '@tanstack/vue-table';
 import { FetchError } from 'ofetch';
+import { LeaveTypes, LeaveTypesLabels } from '~/constants/leaveTypes';
 
-const UButton = resolveComponent('UButton');
-const UDropdownMenu = resolveComponent('UDropdownMenu');
 const UBadge = resolveComponent('UBadge');
 
 definePageMeta({
@@ -18,7 +16,7 @@ type Leaves = {
   employee: { id: string; firstName: string; lastName: string };
   isApproved: boolean;
   createdAt: Date;
-  rejectedAt: Date;
+  rejectedAt: Date | null;
 };
 const dataForTable = ref<Leaves[]>([]);
 const api = useApi();
@@ -110,6 +108,18 @@ const columns: TableColumn<Leaves>[] = [
         },
         () => badgeContent
       );
+    },
+  },
+  {
+    accessorKey: 'type',
+    header: 'Typ urlopu',
+    cell: ({ row }) => {
+      const type = row.getValue('type') as LeaveTypes;
+      if (Object.values(LeaveTypes).includes(type)) {
+        return h('span', LeaveTypesLabels[type]);
+      } else {
+        return h('span', 'Nieznany typ');
+      }
     },
   },
   {

@@ -8,10 +8,12 @@ import {
   createCalendar,
   createViewMonthAgenda,
   createViewMonthGrid,
+  createViewDay,
   type CalendarEventExternal,
 } from '@schedule-x/calendar';
 import '@schedule-x/theme-default/dist/index.css';
 import { calendarColors } from '~/constants/calendarColors';
+import { LeaveTypes, LeaveTypesLabels } from '~/constants/leaveTypes';
 
 definePageMeta({
   layout: 'leaves-manager',
@@ -35,7 +37,7 @@ const renderCalendar = async () => {
   const eventsService = createEventsServicePlugin();
 
   calendarApp = createCalendar({
-    views: [createViewMonthGrid(), createViewMonthAgenda()],
+    views: [createViewMonthGrid(), createViewMonthAgenda(), createViewDay()],
     plugins: [eventModal, eventsService],
     calendars: calendarColors,
     locale: 'pl-PL',
@@ -46,19 +48,12 @@ const renderCalendar = async () => {
     const event: CalendarEventExternal = {
       id: leave.id,
       title: `Urlop ${leave.employee.firstName} ${leave.employee.lastName}`,
-      description: `Wniosek utworzony: ${new Date(leave.createdAt)
-        .toISOString()
-        .slice(0, 10)} 
-        ${'\u00A0\u00A0\u00A0'}
-        Wniosek zaakceptowany: ${new Date(leave.updatedAt)
-          .toISOString()
-          .slice(0, 10)}`,
+      description: `Typ urlopu: ${
+        LeaveTypesLabels[leave.type as LeaveTypes] ?? 'Nieznany typ'
+      }`,
       start: new Date(leave.startDate).toISOString().slice(0, 10),
       end: new Date(leave.endDate).toISOString().slice(0, 10),
-      calendarId:
-        Object.keys(calendarColors)[
-          Math.floor(Math.random() * Object.keys(calendarColors).length)
-        ],
+      calendarId: leave.type ?? LeaveTypes.VACATION,
     };
 
     if (!leave.rejectedAt && leave.isApproved) {
@@ -88,7 +83,7 @@ onMounted(async () => {
       <ClientOnly>
         <ScheduleXCalendar
           v-if="calendarApp"
-          style="height: 800px"
+          style="height: 1000px"
           :calendar-app="calendarApp"
         />
       </ClientOnly>

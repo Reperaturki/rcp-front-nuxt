@@ -33,34 +33,16 @@ const onSubmit = async (event: FormSubmitEvent<AssignCardRequest>) => {
       employeeId: event.data.employeeId,
     });
 
-    router.push(`/dashboard/employees/${employeeId}`);
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd przypisywania karty dla pracownika',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
     toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
+      title: `Sukces`,
+      description: 'Karta została przypisana poprawnie',
       color: 'error',
       duration: 3000,
     });
+
+    router.push(`/dashboard/employees/${employeeId}`);
+  } catch (e: any) {
+    useFetchErrorHandler('Karta pracownicza', e);
   } finally {
     isLoading.value = false;
   }

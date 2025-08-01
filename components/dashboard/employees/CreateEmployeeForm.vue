@@ -67,32 +67,7 @@ const onSubmit = async (event: FormSubmitEvent<CreateEmployeeRequest>) => {
 
     router.push('/dashboard/employees');
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd dodawania pracownika',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Pracownik');
   } finally {
     isLoading.value = false;
   }

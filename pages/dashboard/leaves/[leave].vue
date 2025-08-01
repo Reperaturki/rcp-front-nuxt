@@ -2,12 +2,12 @@
 import {
   UpdateLeaveAdminSchema,
   type UpdateLeaveAdminRequest,
-  type ApproveLeaveRequest,
 } from '~/types/schemas/leave';
 import type { FormSubmitEvent, BreadcrumbItem } from '#ui/types';
 import { FetchError } from 'ofetch';
 import type { GetLeaveByIdResponse } from '~/types/models/leave';
-import { LeaveStatus } from '~/types/enums/leaveTypes';
+import { LeaveStatus, LeaveStatusesValues } from '~/constants/leaveStatus';
+import { LeaveTypes, LeaveTypesValues } from '~/constants/leaveTypes';
 
 //******META*********
 definePageMeta({
@@ -21,20 +21,6 @@ const api = useApi();
 const toast = useToast();
 const isLoading = ref(true);
 const editable = ref(false);
-const statuses = ref([
-  {
-    label: 'Zatwierdzony',
-    value: LeaveStatus.APPROVED,
-  },
-  {
-    label: 'Niezatwierdzony',
-    value: LeaveStatus.PENDING,
-  },
-  {
-    label: 'Odrzucony',
-    value: LeaveStatus.DISAPPROVED,
-  },
-]);
 const leaveId = route.params.leave as string;
 const leave = ref<GetLeaveByIdResponse>();
 const leaveStatus = ref<LeaveStatus>(LeaveStatus.APPROVED);
@@ -57,6 +43,7 @@ const state = reactive<UpdateLeaveAdminRequest>({
   startDate: startDate.value,
   endDate: endDate.value,
   newStatus: LeaveStatus.APPROVED as LeaveStatus,
+  newType: LeaveTypes.VACATION,
 });
 const breadcrumbItems: BreadcrumbItem[] = [
   {
@@ -101,6 +88,7 @@ const fetchLeaveDetails = async () => {
   state.startDate = new Date(leave.value.startDate).toISOString().slice(0, 10);
   state.endDate = new Date(leave.value.endDate).toISOString().slice(0, 10);
   state.newStatus = leaveStatus.value;
+  state.newType = leave.value.type as LeaveTypes;
 };
 const cancelEdit = () => {
   state.newStatus = leaveStatus.value;
@@ -118,6 +106,7 @@ const onSubmit = async (event: FormSubmitEvent<UpdateLeaveAdminRequest>) => {
       endDate: event.data.endDate,
       newStatus: event.data.newStatus,
       leaveId: event.data.leaveId,
+      newType: event.data.newType,
     });
     editable.value = false;
 
@@ -246,7 +235,17 @@ onMounted(async () => {
           <USelect
             v-model="state.newStatus"
             value-key="value"
-            :items="statuses"
+            :items="LeaveStatusesValues"
+            :disabled="!editable"
+            :ui="{ base: 'bg-zinc-50 dark:bg-zinc-950' }"
+            :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"
+          />
+        </UFormField>
+        <UFormField label="Typ" name="newType">
+          <USelect
+            v-model="state.newType"
+            value-key="value"
+            :items="LeaveTypesValues"
             :disabled="!editable"
             :ui="{ base: 'bg-zinc-50 dark:bg-zinc-950' }"
             :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"

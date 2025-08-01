@@ -1,5 +1,7 @@
+import { LeaveTypes } from './leaveTypes';
+
 export const calendarColors = {
-  yellow: {
+  [LeaveTypes.BEREAVEMENT]: {
     colorName: 'yellow',
     lightColors: {
       main: '#facc15',
@@ -25,7 +27,7 @@ export const calendarColors = {
       onContainer: '#fecaca',
     },
   },
-  blue: {
+  [LeaveTypes.PARENTAL]: {
     colorName: 'blue',
     lightColors: {
       main: '#3b82f6',
@@ -38,7 +40,7 @@ export const calendarColors = {
       onContainer: '#bfdbfe',
     },
   },
-  green: {
+  [LeaveTypes.VACATION]: {
     colorName: 'green',
     lightColors: {
       main: '#10b981',

@@ -1,8 +1,8 @@
 import BaseApi from '../common/BaseApi';
 import type {
   RequestForLeaveResponse,
-  UpdateLeaveResponse,
-  RemoveLeaveResponse,
+  ApproveLeaveResponse,
+  DisapproveLeaveResponse,
   GetLeaveByIdResponse,
   GetAllLeavesResponse,
   AddLeaveResponse,
@@ -51,17 +51,23 @@ export default class LeaveApi extends BaseApi {
   }
 
   disapprove(data: DisapproveLeaveRequest) {
-    return this._restClient.clientSideFetch<RemoveLeaveResponse>(`${data.leaveId}`, {
-      method: 'DELETE',
-      credentials: 'include',
-    });
+    return this._restClient.clientSideFetch<DisapproveLeaveResponse>(
+      `${data.leaveId}`,
+      {
+        method: 'DELETE',
+        credentials: 'include',
+      }
+    );
   }
 
   approve(data: ApproveLeaveRequest) {
-    return this._restClient.clientSideFetch<UpdateLeaveResponse>(`${data.leaveId}`, {
-      method: 'PATCH',
-      credentials: 'include',
-    });
+    return this._restClient.clientSideFetch<ApproveLeaveResponse>(
+      `${data.leaveId}`,
+      {
+        method: 'PATCH',
+        credentials: 'include',
+      }
+    );
   }
 
   updateAdmin(data: UpdateLeaveAdminRequest) {
@@ -74,6 +80,7 @@ export default class LeaveApi extends BaseApi {
           startDate: data.startDate,
           endDate: data.endDate,
           newStatus: data.newStatus,
+          newType: data.newType,
         },
       }
     );

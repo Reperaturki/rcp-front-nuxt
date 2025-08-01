@@ -5,6 +5,7 @@ import {
   RequestForLeaveSchema,
   type RequestForLeaveRequest,
 } from '~/types/schemas/leave';
+import { LeaveTypesValues } from '~/constants/leaveTypes';
 
 //******HOOKS*********
 const route = useRoute();
@@ -62,6 +63,7 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
       startDate: event.data.startDate,
       endDate: event.data.endDate,
       employeeId: event.data.employeeId,
+      newType: event.data.newType,
     });
 
     router.push(`/dashboard/employees/${employeeId}`);
@@ -157,6 +159,14 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
             v-model="endDate"
             @input="endDateInput.onDateInput"
             @keydown="endDateInput.onKeyDown"
+          />
+        </UFormField>
+        <UFormField label="Typ" name="newType">
+          <USelect
+            v-model="state.newType"
+            value-key="value"
+            :items="LeaveTypesValues"
+            class="w-full"
           />
         </UFormField>
 

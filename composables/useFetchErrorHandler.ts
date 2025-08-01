@@ -1,40 +1,37 @@
 import { FetchError } from 'ofetch';
 
-export const useFetchError = () => {
+export function useFetchErrorHandler(entityName: string, error?: any) {
   const toast = useToast();
 
-  const handleFetchError = (e: any, entityName: string) => {
+  const handle = (e: any) => {
     if (e instanceof FetchError) {
       if (e.statusCode === 422) {
         toast.add({
-          title: `${entityName.toLocaleUpperCase(
-            'pl-PL'
-          )}: Błąd podczas komunikacji z serwerem.`,
-          description: 'Dane które podałeś zawierają błąd!',
+          title: `[${entityName}]: Błąd walidacji`,
+          description: 'Podane dane są błędne',
           color: 'error',
           duration: 3000,
         });
-
-        return;
-      } else {
-        toast.add({
-          title: `${entityName.toLocaleUpperCase(
-            'pl-PL'
-          )}: Błąd podczas komunikacji z serwerem.`,
-          description: e.message,
-          color: 'error',
-        });
         return;
       }
+
+      toast.add({
+        title: `[${entityName}]: Wystąpił błąd`,
+        description: e.message || 'Brak opisu błędu dostarczonego z serwera.',
+        color: 'error',
+        duration: 3000,
+      });
+      return;
     }
 
     toast.add({
-      title: `${entityName}: ${e?.statusMessage || 'Błąd połączenia z serwerem'}`,
+      title: e?.statusMessage || 'Błąd połączenia',
       description: e?.data?.message || 'Coś poszło nie tak',
       color: 'error',
       duration: 3000,
     });
   };
 
-  return { handleFetchError };
-};
+  if (error) handle(error);
+  return handle;
+}

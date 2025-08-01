@@ -8,6 +8,7 @@ import {
   type RequestForLeaveRequest,
 } from '~/types/schemas/leave';
 import { today } from '@internationalized/date';
+import { LeaveTypes, LeaveTypesValues } from '~/constants/leaveTypes';
 
 //******HOOKS*********
 const api = useApi();
@@ -16,11 +17,13 @@ const toast = useToast();
 
 //******VARIABLES/STATES*********
 const employees = ref<{ id: string; label: string }[]>([]);
-const currentDateFormatted = today('Europe/Warsaw').add({ days: 1 });
+const currentDateFormatted = today('Europe/Warsaw').subtract({ days: 7 });
 const state = reactive<RequestForLeaveRequest>({
   employeeId: '',
   startDate: '',
   endDate: '',
+  newType: LeaveTypes.VACATION,
+  reason: '',
 });
 const selectedDates = shallowRef({
   start: undefined,
@@ -82,7 +85,6 @@ const fetchDepartmentEmployees = async () => {
     }
   }
 };
-
 const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
   event?.preventDefault();
 
@@ -104,7 +106,7 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
     if (!parsed.success) {
       toast.add({
         title: 'Podano nieprawidłowe dane',
-        description: 'Upewnij się że poprawnie wybrałeś datę i użytkownika z listy',
+        description: 'Upewnij się że uzupełniłeś wszystkie pola prawidłowo',
         color: 'error',
         duration: 5000,
       });
@@ -115,6 +117,8 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
       employeeId: event.data.employeeId,
       startDate: state.startDate,
       endDate: state.endDate,
+      newType: state.newType,
+      reason: state.reason,
     });
 
     state.employeeId = '';
@@ -182,7 +186,6 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
     });
   }
 };
-
 onMounted(async () => {
   await fetchDepartmentEmployees();
 });
@@ -207,6 +210,25 @@ onMounted(async () => {
         :items="employees"
         value-key="id"
         class="w-full"
+      />
+    </UFormField>
+    <UFormField label="Typ" name="newType">
+      <USelect
+        v-model="state.newType"
+        value-key="value"
+        :items="LeaveTypesValues"
+        class="w-full"
+      />
+    </UFormField>
+    <UFormField
+      v-if="state.newType === LeaveTypes.BEREAVEMENT"
+      label="Powód"
+      name="reason"
+    >
+      <UTextarea
+        class="w-full"
+        placeholder="Podaj powód urlopu"
+        v-model="state.reason"
       />
     </UFormField>
 

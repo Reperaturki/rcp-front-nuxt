@@ -1,4 +1,5 @@
 import type { JsonValue } from '@prisma/client/runtime/library';
+import { PassThrough } from 'stream';
 
 export interface RequestForLeaveResponse {
   id: string;
@@ -6,6 +7,8 @@ export interface RequestForLeaveResponse {
   endDate: Date;
   isApproved: boolean;
   metadata?: JsonValue;
+  type: string | null;
+  reason: string | null;
   employee: {
     id: string;
     firstName: string;
@@ -21,6 +24,7 @@ export interface AddLeaveResponse {
   endDate: Date;
   isApproved: boolean;
   metadata?: JsonValue;
+  type: string | null;
   employee: {
     id: string;
     firstName: string;
@@ -36,6 +40,7 @@ export interface GetLeaveByIdResponse {
   endDate: Date;
   isApproved: boolean;
   metadata?: JsonValue;
+  type: string | null;
   employee: {
     id: string;
     firstName: string;
@@ -53,6 +58,7 @@ export interface GetAllLeavesResponse {
     endDate: Date;
     isApproved: boolean;
     metadata?: JsonValue;
+    type: string | null;
     employee: {
       id: string;
       firstName: string;
@@ -60,19 +66,21 @@ export interface GetAllLeavesResponse {
     };
     createdAt: Date;
     updatedAt: Date;
-    rejectedAt: Date;
+    rejectedAt: Date | null;
   }[];
 }
 
-export interface RemoveLeaveResponse {
+export interface DisapproveLeaveResponse {
   message: string;
 }
 
-export interface UpdateLeaveResponse {
+export interface ApproveLeaveResponse {
   id: string;
-  date: Date;
-  hours: number;
+  startDate: Date;
+  endDate: Date;
+  isApproved: boolean;
   metadata?: JsonValue;
+  type: string | null;
   employee: {
     id: string;
     firstName: string;
@@ -88,6 +96,7 @@ export interface UpdateLeaveAdminResponse {
   endDate: Date;
   isApproved: boolean;
   metadata?: JsonValue;
+  type: string | null;
   employee: {
     id: string;
     firstName: string;
@@ -95,9 +104,4 @@ export interface UpdateLeaveAdminResponse {
   };
   createdAt: Date;
   updatedAt: Date;
-}
-
-export interface GetRemainingLeaveForEmployeeResponse {
-  usedHours: number;
-  remainingHours: number;
 }
