@@ -33,21 +33,7 @@ const fetchDepartments = async () => {
       label: dept.name,
     }));
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      toast.add({
-        title: 'Wystąpił błąd podczas pobierania oddziałów',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Oddział firmy', e);
   }
 };
 const onSubmit = async (event: FormSubmitEvent<CreateEmployeeRequest>) => {
@@ -65,9 +51,16 @@ const onSubmit = async (event: FormSubmitEvent<CreateEmployeeRequest>) => {
       departmentId: event.data.departmentId,
     });
 
+    toast.add({
+      title: `Sukces`,
+      description: 'Pracownik został dodany poprawnie',
+      color: 'success',
+      duration: 3000,
+    });
+
     router.push('/dashboard/employees');
   } catch (e: any) {
-    useFetchErrorHandler('Pracownik');
+    useFetchErrorHandler('Pracownik', e);
   } finally {
     isLoading.value = false;
   }

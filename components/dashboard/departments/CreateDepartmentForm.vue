@@ -39,13 +39,13 @@ const onSubmit = async (event: FormSubmitEvent<CreateDepartmentRequest>) => {
     toast.add({
       title: `Sukces`,
       description: 'Oddział firmy został dodany poprawnie',
-      color: 'error',
+      color: 'success',
       duration: 3000,
     });
 
     router.push('/dashboard/departments');
   } catch (e: any) {
-    useFetchErrorHandler('Oddział firmy');
+    useFetchErrorHandler('Oddział firmy', e);
   } finally {
     isLoading.value = false;
   }

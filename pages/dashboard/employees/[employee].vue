@@ -31,7 +31,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
     to: '/dashboard/employees',
   },
 ];
-const updateEmployeeState = reactive<Partial<UpdateEmployeeRequest>>({
+const updateEmployeeState = reactive<UpdateEmployeeRequest>({
   employeeId: employeeId,
   firstName: '',
   middleName: null,
@@ -41,8 +41,19 @@ const updateEmployeeState = reactive<Partial<UpdateEmployeeRequest>>({
 
 //******FUNCTIONS*********
 const deleteEmployee = async (): Promise<void> => {
-  await api.employee.delete({ id: employeeId });
-  router.push('/dashboard/employees');
+  try {
+    await api.employee.delete({ id: employeeId });
+    router.push('/dashboard/employees');
+
+    toast.add({
+      title: 'Sukces',
+      description: 'Pracownik został usunięty poprawnie',
+      color: 'success',
+      duration: 3000,
+    });
+  } catch (e: any) {
+    useFetchErrorHandler('Pracownik', e);
+  }
 };
 const updateEmployee = async (event: FormSubmitEvent<UpdateEmployeeRequest>) => {
   event.preventDefault();
@@ -61,61 +72,46 @@ const updateEmployee = async (event: FormSubmitEvent<UpdateEmployeeRequest>) => 
 
     toast.add({
       title: 'Sukces',
-      description: 'Dane pracownika zostały zmodyfikowane',
+      description: 'Dane pracownika zostały zmodyfikowane poprawnie',
       color: 'success',
       duration: 3000,
     });
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd edycji danych pracownika',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Pracownik', e);
   }
 };
 const fetchEmployee = async () => {
   isLoading.value = true;
-  employee.value = await api.employee.getOne({ id: employeeId });
-  updateEmployeeState.firstName = employee.value.firstName;
-  updateEmployeeState.lastName = employee.value.lastName;
-  updateEmployeeState.middleName = employee.value.middleName;
-  updateEmployeeState.departmentId = employee.value.department?.id ?? '';
-  if (breadcrumbItems.length < 3) {
-    breadcrumbItems.push({
-      label: `${employee.value.firstName} ${employee.value.lastName}`,
-      to: `/dashboard/employees/${employee.value.id}`,
-    });
+
+  try {
+    employee.value = await api.employee.getOne({ id: employeeId });
+    updateEmployeeState.firstName = employee.value.firstName;
+    updateEmployeeState.lastName = employee.value.lastName;
+    updateEmployeeState.middleName = employee.value.middleName;
+    updateEmployeeState.departmentId = employee.value.department?.id ?? '';
+    if (breadcrumbItems.length < 3) {
+      breadcrumbItems.push({
+        label: `${employee.value.firstName} ${employee.value.lastName}`,
+        to: `/dashboard/employees/${employee.value.id}`,
+      });
+    }
+  } catch (e: any) {
+    useFetchErrorHandler('Pracownik', e);
   }
+
   isLoading.value = false;
 };
 const fetchDepartments = async () => {
-  const result = await api.department.getAllDepartments();
+  try {
+    const result = await api.department.getAllDepartments();
 
-  departments.value = result.departments.map((dept) => ({
-    id: dept.id,
-    label: dept.name,
-  }));
+    departments.value = result.departments.map((dept) => ({
+      id: dept.id,
+      label: dept.name,
+    }));
+  } catch (e: any) {
+    useFetchErrorHandler('Oddział firmy', e);
+  }
 };
 const unassignEmployment = async (employmentId: string): Promise<void> => {
   try {
@@ -133,32 +129,7 @@ const unassignEmployment = async (employmentId: string): Promise<void> => {
       duration: 3000,
     });
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd usuwania etatu',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Etat', e);
   }
 };
 const cancelEdit = () => {

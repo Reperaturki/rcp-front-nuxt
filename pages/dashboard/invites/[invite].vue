@@ -46,32 +46,23 @@ const deleteInvite = async () => {
       id: invite.value.id,
     });
     router.push(`/dashboard/invites`);
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      console.log(e.statusCode, e.response?._data);
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: `${e.statusCode}: ${e.response?._data.message}`,
-        color: 'error',
-        duration: 3000,
-      });
-
-      return;
-    }
 
     toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
+      title: 'Sukces',
+      description: 'Zaproszenie zostało usunięte poprawnie',
+      color: 'success',
       duration: 3000,
     });
+  } catch (e: any) {
+    useFetchErrorHandler('Zaproszenie', e);
   }
 };
 const resendInvite = async () => {
   if (invite.value.accepted) {
     toast.add({
       title: 'Nie można usunąć zaproszenia',
-      description: 'To zaproszenie zostało już zaakceptowane i nie można go usunąć',
+      description:
+        'To zaproszenie zostało już zaakceptowane i nie można go wysłać ponownie',
       color: 'error',
       duration: 3000,
     });
@@ -100,24 +91,7 @@ const resendInvite = async () => {
 
     await fetchInvite();
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      console.log(e.statusCode, e.response?._data);
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: `${e.statusCode}: ${e.response?._data.message}`,
-        color: 'error',
-        duration: 3000,
-      });
-
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Zaproszenie', e);
   }
 };
 const fetchInvite = async () => {
@@ -125,24 +99,7 @@ const fetchInvite = async () => {
   try {
     invite.value = await api.auth.getInviteById({ id: inviteId });
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      console.log(e.statusCode, e.response?._data);
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: `${e.statusCode}: ${e.response?._data.message}`,
-        color: 'error',
-        duration: 3000,
-      });
-
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Zaproszenie', e);
   } finally {
     isLoading.value = false;
   }

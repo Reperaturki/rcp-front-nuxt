@@ -182,11 +182,7 @@ const downloadCsvReport = async () => {
     link.remove();
     window.URL.revokeObjectURL(url);
   } catch (e: any) {
-    toast.add({
-      title: 'Nie udało się pobrać zestawienia',
-      color: 'error',
-      description: e,
-    });
+    useFetchErrorHandler('Raport CSV', e);
   }
 };
 const downloadPdfReport = async () => {
@@ -227,11 +223,7 @@ const downloadPdfReport = async () => {
     link.remove();
     window.URL.revokeObjectURL(url);
   } catch (e: any) {
-    toast.add({
-      title: 'Nie udało się pobrać zestawienia',
-      color: 'error',
-      description: e,
-    });
+    useFetchErrorHandler('Raport PDF', e);
   }
 };
 const downloadAttendanceList = async () => {
@@ -272,21 +264,24 @@ const downloadAttendanceList = async () => {
     link.remove();
     window.URL.revokeObjectURL(url);
   } catch (e: any) {
-    toast.add({
-      title: 'Nie udało się listy obecności',
-      color: 'error',
-      description: e,
+    useFetchErrorHandler('Lista obecności', e);
+  }
+};
+const fetchMonthlyReport = async () => {
+  try {
+    const result = await api.attendance.generateMonthlyReportForEmployee({
+      employeeId: employeeId.value,
+      month: parseInt(month.value) < 10 ? '0' + month.value : month.value,
+      year: year.value,
     });
+
+    report.value = result;
+  } catch (e: any) {
+    useFetchErrorHandler('Raport miesięczny', e);
   }
 };
 onMounted(async () => {
-  const result = await api.attendance.generateMonthlyReportForEmployee({
-    employeeId: employeeId.value,
-    month: parseInt(month.value) < 10 ? '0' + month.value : month.value,
-    year: year.value,
-  });
-
-  report.value = result;
+  await fetchMonthlyReport();
 });
 </script>
 

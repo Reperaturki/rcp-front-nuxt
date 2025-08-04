@@ -89,11 +89,19 @@ const columns: TableColumn<Department>[] = [
 ];
 
 //******FUNCTIONS*********
-onMounted(async () => {
+const fetchDepartments = async () => {
   isLoading.value = true;
-  const response = await api.department.getAllDepartments();
-  departments.value = response.departments;
+  try {
+    const response = await api.department.getAllDepartments();
+    departments.value = response.departments;
+  } catch (e: any) {
+    useFetchErrorHandler('Oddział firmy', e);
+  }
+
   isLoading.value = false;
+};
+onMounted(async () => {
+  await fetchDepartments();
 });
 </script>
 
@@ -107,6 +115,7 @@ onMounted(async () => {
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">Oddziały</h1>
       <UButton
+        icon="i-lucide-building"
         label="Dodaj oddział"
         @click="router.push('/dashboard/departments/create')"
       />

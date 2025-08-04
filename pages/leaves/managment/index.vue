@@ -43,23 +43,28 @@ const renderCalendar = async () => {
     locale: 'pl-PL',
   });
 
-  const data = await api.leave.getAll();
-  data.leaves.forEach((leave) => {
-    const event: CalendarEventExternal = {
-      id: leave.id,
-      title: `Urlop ${leave.employee.firstName} ${leave.employee.lastName}`,
-      description: `Typ urlopu: ${
-        LeaveTypesLabels[leave.type as LeaveTypes] ?? 'Nieznany typ'
-      }`,
-      start: new Date(leave.startDate).toISOString().slice(0, 10),
-      end: new Date(leave.endDate).toISOString().slice(0, 10),
-      calendarId: leave.type ?? LeaveTypes.VACATION,
-    };
+  try {
+    const data = await api.leave.getAll();
 
-    if (!leave.rejectedAt && leave.isApproved) {
-      eventsService.add(event);
-    }
-  });
+    data.leaves.forEach((leave) => {
+      const event: CalendarEventExternal = {
+        id: leave.id,
+        title: `Urlop ${leave.employee.firstName} ${leave.employee.lastName}`,
+        description: `Typ urlopu: ${
+          LeaveTypesLabels[leave.type as LeaveTypes] ?? 'Nieznany typ'
+        }`,
+        start: new Date(leave.startDate).toISOString().slice(0, 10),
+        end: new Date(leave.endDate).toISOString().slice(0, 10),
+        calendarId: leave.type ?? LeaveTypes.VACATION,
+      };
+
+      if (!leave.rejectedAt && leave.isApproved) {
+        eventsService.add(event);
+      }
+    });
+  } catch (e) {
+    useFetchErrorHandler('Urlopy (kalendarz)', e);
+  }
 };
 
 onMounted(async () => {

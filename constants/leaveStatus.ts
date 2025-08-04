@@ -1,16 +1,16 @@
-export enum LeaveStatus {
+export enum LeaveStatuses {
   APPROVED = 'APPROVED',
   PENDING = 'PENDING',
   DISAPPROVED = 'DISAPPROVED',
 }
 
 export const LeaveStatusesLabels = {
-  [LeaveStatus.APPROVED]: 'Zaakceptowany',
-  [LeaveStatus.PENDING]: 'Oczekuje na akceptację',
-  [LeaveStatus.DISAPPROVED]: 'Odrzucony',
+  [LeaveStatuses.APPROVED]: 'Zaakceptowany',
+  [LeaveStatuses.PENDING]: 'Oczekuje na akceptację',
+  [LeaveStatuses.DISAPPROVED]: 'Odrzucony',
 };
 
-export const LeaveStatusesValues = Object.values(LeaveStatus).map((status) => ({
+export const LeaveStatusesValues = Object.values(LeaveStatuses).map((status) => ({
   label: LeaveStatusesLabels[status],
   value: status as string,
 }));

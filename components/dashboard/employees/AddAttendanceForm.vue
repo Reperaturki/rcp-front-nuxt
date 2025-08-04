@@ -60,6 +60,7 @@ watch(time, (newValue) => {
 
 const fetchReaders = async () => {
   try {
+    isLoading.value = true;
     const readers = await api.cardReader.list({
       limit: 100,
       offset: 0,
@@ -82,6 +83,7 @@ const fetchReaders = async () => {
         { id: entryReader.id, label: entryReader.type },
         { id: exitReader.id, label: exitReader.type }
       );
+      isLoading.value = false;
     }
   } catch (e: any) {
     useFetchErrorHandler('Czytnik', e);
@@ -107,13 +109,13 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
     toast.add({
       title: `Sukces`,
       description: 'Obecność została dodana prawidłowo',
-      color: 'error',
+      color: 'success',
       duration: 3000,
     });
 
     router.back();
   } catch (e: any) {
-    useFetchErrorHandler('Obecność pracownika');
+    useFetchErrorHandler('Obecność pracownika', e);
   } finally {
     isLoading.value = false;
   }

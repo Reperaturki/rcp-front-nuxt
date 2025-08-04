@@ -2,10 +2,12 @@
 import type { FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
 import {
+  AddLeaveSchema,
   RequestForLeaveSchema,
+  type AddLeaveRequest,
   type RequestForLeaveRequest,
 } from '~/types/schemas/leave';
-import { LeaveTypesValues } from '~/constants/leaveTypes';
+import { LeaveTypesValues, LeaveTypes } from '~/constants/leaveTypes';
 
 //******HOOKS*********
 const route = useRoute();
@@ -32,10 +34,12 @@ const endDate = ref(
       : new Date().getMonth() + 1
   }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
 );
-const state = reactive<Partial<RequestForLeaveRequest>>({
+const state = reactive<Partial<AddLeaveRequest>>({
   startDate: startDate.value,
   endDate: endDate.value,
   employeeId: employeeId,
+  type: LeaveTypes.VACATION,
+  reason: undefined,
 });
 
 //******DATE/TIME FORMATTING*********
@@ -51,7 +55,7 @@ watch(endDate, (newValue) => {
 });
 
 //******FUNCTIONS*********
-const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
+const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
   event.preventDefault();
   selfClosingToast.dismiss();
   errorHandler.clearError();
@@ -63,23 +67,20 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
       startDate: event.data.startDate,
       endDate: event.data.endDate,
       employeeId: event.data.employeeId,
-      newType: event.data.newType,
+      type: event.data.type,
+      reason: event.data.reason,
+    });
+
+    toast.add({
+      title: `Sukces`,
+      description: 'Urlop został dodany poprawnie',
+      color: 'success',
+      duration: 3000,
     });
 
     router.push(`/dashboard/employees/${employeeId}`);
   } catch (e: any) {
     if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd dodawania urlopu dla pracownika',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
       if (e.statusCode === 403) {
         toast.add({
           title: 'Błąd dodawania urlopu dla pracownika',
@@ -103,21 +104,8 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
 
         return;
       }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
     }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Urlop', e);
   } finally {
     isLoading.value = false;
   }
@@ -129,12 +117,7 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
     <UCard class="bg-zinc-150 dark:bg-zinc-750">
       <template #header>Dodawanie urlopu</template>
 
-      <UForm
-        :schema="RequestForLeaveSchema"
-        :state
-        @submit="onSubmit"
-        class="space-y-4"
-      >
+      <UForm :schema="AddLeaveSchema" :state @submit="onSubmit" class="space-y-4">
         <UFormField label="ID pracownika" name="employeeId">
           <UInput
             class="w-full cursor-not-allowed bg-zinc-150 dark:bg-zinc-800"
@@ -163,10 +146,21 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
         </UFormField>
         <UFormField label="Typ" name="newType">
           <USelect
-            v-model="state.newType"
+            v-model="state.type"
             value-key="value"
             :items="LeaveTypesValues"
             class="w-full"
+          />
+        </UFormField>
+        <UFormField
+          v-if="state.type === LeaveTypes.BEREAVEMENT"
+          label="Powód"
+          name="reason"
+        >
+          <UTextarea
+            v-model="state.reason"
+            placeholder="Podaj powód"
+            class="cursor-not-allowed w-full"
           />
         </UFormField>
 

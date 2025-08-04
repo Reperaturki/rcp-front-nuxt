@@ -201,17 +201,21 @@ const getHeader = (column: Column<Attendance>, label: string) => {
 
 //******FUNCTIONS*********
 const fetchEmployees = async () => {
-  const response = await api.employee.getAll({ limit: 200, offset: 0 });
-  employees.value = response.employees;
-  employeesSelectItems.value = [];
+  try {
+    const response = await api.employee.getAll({ limit: 200, offset: 0 });
+    employees.value = response.employees;
+    employeesSelectItems.value = [];
 
-  for (let i = 0; i < employees.value.length; i++) {
-    const item = {
-      label: employees.value[i].firstName + ' ' + employees.value[i].lastName,
-      value: employees.value[i].id,
-    };
+    for (let i = 0; i < employees.value.length; i++) {
+      const item = {
+        label: employees.value[i].firstName + ' ' + employees.value[i].lastName,
+        value: employees.value[i].id,
+      };
 
-    employeesSelectItems.value.push(item);
+      employeesSelectItems.value.push(item);
+    }
+  } catch (e: any) {
+    useFetchErrorHandler('Pracownicy', e);
   }
 };
 const deleteAttendance = async (attendanceId: string) => {
@@ -231,48 +235,48 @@ const deleteAttendance = async (attendanceId: string) => {
       description: 'Rekord obecności został usunięty.',
       color: 'primary',
     });
-  } catch (error) {
-    toast.add({
-      title: 'Błąd',
-      description: 'Nie udało się usunąć obecności.',
-      color: 'error',
-    });
+  } catch (e: any) {
+    useFetchErrorHandler('Obecność', e);
   }
 };
 const fetchAttendance = async () => {
   if (!selectedEmployeeId.value) return;
-
   isLoading.value = true;
 
-  const data = await api.attendance.getMonthlyAttendanceForEmployee({
-    employeeId: selectedEmployeeId.value,
-    year: currentDate.value.getFullYear().toString(),
-    month:
-      currentDate.value.getMonth() + 1 < 10
-        ? '0' + (currentDate.value.getMonth() + 1).toString()
-        : (currentDate.value.getMonth() + 1).toString(),
-    limit: limit.value,
-    offset: (page.value - 1) * limit.value,
-    orderBy: orderBy.value,
-    sort: orderBySorting.value,
-  });
+  try {
+    const data = await api.attendance.getMonthlyAttendanceForEmployee({
+      employeeId: selectedEmployeeId.value,
+      year: currentDate.value.getFullYear().toString(),
+      month:
+        currentDate.value.getMonth() + 1 < 10
+          ? '0' + (currentDate.value.getMonth() + 1).toString()
+          : (currentDate.value.getMonth() + 1).toString(),
+      limit: limit.value,
+      offset: (page.value - 1) * limit.value,
+      orderBy: orderBy.value,
+      sort: orderBySorting.value,
+    });
 
-  attendance.value = data.attendances || [];
-  // total.value = Math.ceil(data.count / limit.value);
-  total.value = data.count;
-  isLoading.value = false;
-  dataForTable.value = [];
+    attendance.value = data.attendances || [];
+    // total.value = Math.ceil(data.count / limit.value);
+    total.value = data.count;
+    isLoading.value = false;
+    dataForTable.value = [];
 
-  for (let i = 0; i < attendance.value.length; i++) {
-    const attendanceRecord: Attendance = {
-      id: attendance.value[i].id,
-      date: new Date(attendance.value[i].timestamp).toISOString(),
-      card: attendance.value[i].card.id,
-      reader: attendance.value[i].reader,
-      action: attendance.value[i].metadata.action === 'EXIT' ? 'Wyjście' : 'Wejście',
-    };
+    for (let i = 0; i < attendance.value.length; i++) {
+      const attendanceRecord: Attendance = {
+        id: attendance.value[i].id,
+        date: new Date(attendance.value[i].timestamp).toISOString(),
+        card: attendance.value[i].card.id,
+        reader: attendance.value[i].reader,
+        action:
+          attendance.value[i].metadata.action === 'EXIT' ? 'Wyjście' : 'Wejście',
+      };
 
-    dataForTable.value.push(attendanceRecord);
+      dataForTable.value.push(attendanceRecord);
+    }
+  } catch (e: any) {
+    useFetchErrorHandler('Obecności', e);
   }
 };
 const setNewDate = async (month: number) => {

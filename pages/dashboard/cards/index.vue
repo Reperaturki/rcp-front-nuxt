@@ -111,17 +111,24 @@ const columns: TableColumn<Card>[] = [
 ];
 
 //******FUNCTIONS*********
-onMounted(async () => {
+const fetchCards = async () => {
   isLoading.value = true;
-  const response = await api.card.getAllCards({
-    limit: limit.value,
-    offset: (page.value - 1) * limit.value,
-    orderBy: orderBy.value,
-    sort: orderBySorting.value,
-  });
-  cards.value = response.cards; // zakładam że masz taką metodę
-  total.value = response.count;
-  isLoading.value = false;
+  try {
+    const response = await api.card.getAllCards({
+      limit: limit.value,
+      offset: (page.value - 1) * limit.value,
+      orderBy: orderBy.value,
+      sort: orderBySorting.value,
+    });
+    cards.value = response.cards;
+    total.value = response.count;
+    isLoading.value = false;
+  } catch (e: any) {
+    useFetchErrorHandler('Karta pracownicza', e);
+  }
+};
+onMounted(async () => {
+  await fetchCards();
 });
 </script>
 

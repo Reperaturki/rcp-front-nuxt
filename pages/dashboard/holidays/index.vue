@@ -16,6 +16,7 @@ type Holiday = {
   updatedAt?: Date;
 };
 const api = useApi();
+const toast = useToast();
 const holidays = ref<any[]>([]);
 const isLoading = ref(true);
 const currentDate = ref<Date>(new Date());
@@ -110,22 +111,38 @@ const setNewDate = async (year: number) => {
 };
 const fetchHolidays = async () => {
   isLoading.value = true;
-  const response = await api.holiday.getForYear({
-    year: currentDate.value.getFullYear(),
-  });
-  holidays.value = [...response].sort((a, b) => {
-    const [aDay, aMonth, aYear] = a.date.split('.');
-    const aDate = new Date(Number(aYear), Number(aMonth) - 1, Number(aDay));
-    const [bDay, bMonth, bYear] = b.date.split('.');
-    const bDate = new Date(Number(bYear), Number(bMonth) - 1, Number(bDay));
+  try {
+    const response = await api.holiday.getForYear({
+      year: currentDate.value.getFullYear(),
+    });
+    holidays.value = [...response].sort((a, b) => {
+      const [aDay, aMonth, aYear] = a.date.split('.');
+      const aDate = new Date(Number(aYear), Number(aMonth) - 1, Number(aDay));
+      const [bDay, bMonth, bYear] = b.date.split('.');
+      const bDate = new Date(Number(bYear), Number(bMonth) - 1, Number(bDay));
 
-    return aDate.getTime() - bDate.getTime();
-  });
-  isLoading.value = false;
+      return aDate.getTime() - bDate.getTime();
+    });
+  } catch (e: any) {
+    useFetchErrorHandler('Święta', e);
+  } finally {
+    isLoading.value = false;
+  }
 };
 const deleteHoliday = async (id: string) => {
-  await api.holiday.delete({ id });
-  await fetchHolidays();
+  try {
+    await api.holiday.delete({ id });
+    await fetchHolidays();
+
+    toast.add({
+      title: 'Sukces',
+      description: 'Święto zostało usunięte poprawnie',
+      color: 'success',
+      duration: 3000,
+    });
+  } catch (e: any) {
+    useFetchErrorHandler('Święta', e);
+  }
 };
 onMounted(async () => {
   await fetchHolidays();

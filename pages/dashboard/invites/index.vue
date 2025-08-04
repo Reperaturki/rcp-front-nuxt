@@ -135,9 +135,13 @@ const columns: TableColumn<Invite>[] = [
 //******FUNCTIONS*********
 const fetchInvites = async () => {
   isLoading.value = true;
-  invites.value = await api.auth.listInvites();
-
-  isLoading.value = false;
+  try {
+    invites.value = await api.auth.listInvites();
+  } catch (e: any) {
+    useFetchErrorHandler('Zaproszenia', e);
+  } finally {
+    isLoading.value = false;
+  }
 };
 onMounted(async () => {
   await fetchInvites();
@@ -154,6 +158,7 @@ onMounted(async () => {
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">Zaproszenia</h1>
       <UButton
+        icon="i-lucide-mail-plus"
         label="Zaproś użytkownika"
         color="success"
         to="/dashboard/invites/create"

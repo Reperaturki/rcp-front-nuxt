@@ -82,11 +82,7 @@ const downloadReportForEveryone = async () => {
 
     isLoading.value = false;
   } catch (e: any) {
-    toast.add({
-      title: 'Nie udało się pobrać zestawienia',
-      color: 'error',
-      description: e,
-    });
+    useFetchErrorHandler('Raport miesięczny', e);
   } finally {
     isLoading.value = false;
   }
@@ -133,11 +129,7 @@ const downloadAttendanceListForEveryone = async () => {
 
     isLoading.value = false;
   } catch (e: any) {
-    toast.add({
-      title: 'Nie udało się pobrać zestawienia',
-      color: 'error',
-      description: e,
-    });
+    useFetchErrorHandler('Lista obecności - miesięczna', e);
   } finally {
     isLoading.value = false;
   }
@@ -174,6 +166,7 @@ const downloadAttendanceListForEveryone = async () => {
     <UButton
       @click="downloadReportForEveryone"
       class="flex justify-center"
+      icon="i-lucide-clipboard-plus"
       variant="solid"
       color="primary"
       :loading="isLoading"
@@ -182,6 +175,7 @@ const downloadAttendanceListForEveryone = async () => {
     <UButton
       @click="downloadAttendanceListForEveryone"
       class="flex justify-center"
+      icon="i-lucide-check"
       variant="solid"
       color="info"
       :loading="isLoading"

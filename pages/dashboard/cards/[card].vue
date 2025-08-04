@@ -94,32 +94,31 @@ const deleteCard = async () => {
   try {
     await api.card.deleteCard({ cardId });
 
+    toast.add({
+      title: 'Sukces',
+      description: 'Karta została usunięty.',
+      color: 'primary',
+    });
+
     router.push('/dashboard/cards');
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
+    useFetchErrorHandler('Karta pracownicza', e);
+  }
+};
+const fetchCardDetails = async () => {
+  try {
+    card.value = await api.card.getCardById({ cardId });
+    isLoading.value = false;
+    breadcrumbItems.push({
+      label: `${card.value.key}`,
+      to: `/dashboard/card/${card.value.id}`,
     });
+  } catch (e: any) {
+    useFetchErrorHandler('Karta pracownicza', e);
   }
 };
 onMounted(async () => {
-  card.value = await api.card.getCardById({ cardId });
-  isLoading.value = false;
-  breadcrumbItems.push({
-    label: `${card.value.key}`,
-    to: `/dashboard/card/${card.value.id}`,
-  });
+  await fetchCardDetails();
 });
 </script>
 

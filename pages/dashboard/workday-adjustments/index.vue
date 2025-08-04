@@ -101,15 +101,21 @@ const columns: TableColumn<Adjustment>[] = [
 //******FUNCTIONS*********
 const fetchWorkdayAdjustments = async () => {
   isLoading.value = true;
-  const response = await api.workdayAdjustment.getAll({
-    limit: limit.value,
-    offset: (page.value - 1) * limit.value,
-    orderBy: orderBy.value,
-    sort: orderBySorting.value,
-  });
+  try {
+    const response = await api.workdayAdjustment.getAll({
+      limit: limit.value,
+      offset: (page.value - 1) * limit.value,
+      orderBy: orderBy.value,
+      sort: orderBySorting.value,
+    });
 
-  workdayAdjustments.value = response.adjustments || [];
-  total.value = Math.ceil(response.count / limit.value);
+    workdayAdjustments.value = response.adjustments || [];
+    total.value = Math.ceil(response.count / limit.value);
+  } catch (e: any) {
+    useFetchErrorHandler('Dostosowanie godzin pracy', e);
+  } finally {
+    isLoading.value = false;
+  }
 };
 onMounted(async () => {
   await fetchWorkdayAdjustments();
@@ -126,6 +132,7 @@ onMounted(async () => {
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">Dostosowania dnia pracy</h1>
       <UButton
+        icon="i-lucide-hammer"
         label="Dodaj dostosowanie"
         to="/dashboard/workday-adjustments/create"
       />

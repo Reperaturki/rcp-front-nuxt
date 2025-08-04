@@ -10,6 +10,7 @@ const route = useRoute();
 const adjustmentId = route.params.adjustment as string;
 const api = useApi();
 const router = useRouter();
+const toast = useToast();
 const adjustment = ref<any>(null);
 const isLoading = ref(true);
 const editable = ref(false);
@@ -35,19 +36,41 @@ const adjustmentTypes = [
 ];
 
 //******FUNCTIONS*********
+const fetchAdjustments = async () => {
+  isLoading.value = true;
+  try {
+    adjustment.value = await api.workdayAdjustment.getById({ adjustmentId });
+    if (breadcrumbItems.length < 3) {
+      breadcrumbItems.push({
+        label: adjustment.value.reason
+          ? adjustment.value.reason
+          : adjustment.value.id,
+        to: `/dashboard/workday-adjustments/${adjustment.value.id}`,
+      });
+    }
+  } catch (e: any) {
+    useFetchErrorHandler('Dostosowanie godzin pracy', e);
+  } finally {
+    isLoading.value = false;
+  }
+};
 const deleteAdjustment = async () => {
-  await api.workdayAdjustment.delete({ id: adjustmentId });
-  router.push('/dashboard/workday-adjustments');
+  try {
+    await api.workdayAdjustment.delete({ id: adjustmentId });
+    router.push('/dashboard/workday-adjustments');
+
+    toast.add({
+      title: 'Sukces',
+      description: 'Dostosowanie zostało usunięte poprawnie',
+      color: 'success',
+      duration: 3000,
+    });
+  } catch (e: any) {
+    useFetchErrorHandler('Dostosowanie godzin pracy', e);
+  }
 };
 onMounted(async () => {
-  adjustment.value = await api.workdayAdjustment.getById({ adjustmentId });
-  if (breadcrumbItems.length < 3) {
-    breadcrumbItems.push({
-      label: adjustment.value.reason ? adjustment.value.reason : adjustment.value.id,
-      to: `/dashboard/workday-adjustments/${adjustment.value.id}`,
-    });
-  }
-  isLoading.value = false;
+  await fetchAdjustments();
 });
 </script>
 

@@ -36,35 +36,16 @@ const onSubmit = async (event: FormSubmitEvent<CreateEmploymentTypeRequest>) => 
       breakTimeMinutes: event.data.breakTimeMinutes,
     });
 
-    router.push('/dashboard/employment');
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd tworzenia Etatu',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-
-      return;
-    }
-
     toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
+      title: `Sukces`,
+      description: 'Etat został dodany poprawnie',
+      color: 'success',
       duration: 3000,
     });
+
+    router.push('/dashboard/employment');
+  } catch (e: any) {
+    useFetchErrorHandler('Etat pracownika', e);
   } finally {
     isLoading.value = false;
   }

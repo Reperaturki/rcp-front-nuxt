@@ -75,22 +75,7 @@ const loadReads = async () => {
   try {
     unregisteredReads.value = await api.attendance.getUnregisteredCardReads();
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: `${e.statusCode}: ${e.response?._data.message}`,
-        color: 'error',
-        duration: 3000,
-      });
-
-      return;
-    }
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Odczyty kart nieprzypisanych', e);
   } finally {
     isLoading.value = false;
   }

@@ -45,35 +45,16 @@ const onSubmit = async (event: FormSubmitEvent<AddHolidayRequest>) => {
       name: event.data.name,
     });
 
-    router.push('/dashboard/holidays');
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd dodawania dnia wolnego',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-
-      return;
-    }
-
     toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
+      title: `Sukces`,
+      description: 'Dzień wolny został dodany poprawnie',
+      color: 'success',
       duration: 3000,
     });
+
+    router.push('/dashboard/holidays');
+  } catch (e: any) {
+    useFetchErrorHandler('Dzień wolny', e);
   } finally {
     isLoading.value = false;
   }

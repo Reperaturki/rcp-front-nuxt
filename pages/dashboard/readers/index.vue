@@ -89,15 +89,22 @@ const columns: TableColumn<Reader>[] = [
 ];
 
 //******FUNCTIONS*********
+const fetchReaders = async () => {
+  try {
+    const result = await api.cardReader.list({
+      limit: limit.value,
+      offset: (page.value - 1) * limit.value,
+      orderBy: orderBy.value,
+      sort: orderBySorting.value,
+    });
+    readers.value = result.readers;
+    total.value = result.count;
+  } catch (e: any) {
+    useFetchErrorHandler('Czytnik', e);
+  }
+};
 onMounted(async () => {
-  const result = await api.cardReader.list({
-    limit: limit.value,
-    offset: (page.value - 1) * limit.value,
-    orderBy: orderBy.value,
-    sort: orderBySorting.value,
-  });
-  readers.value = result.readers; // zakładam że masz getAll
-  total.value = result.count;
+  await fetchReaders();
 });
 </script>
 
@@ -110,7 +117,11 @@ onMounted(async () => {
     </UBreadcrumb>
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">Czytniki</h1>
-      <UButton to="/dashboard/readers/create" label="Dodaj nowy czytnik" />
+      <UButton
+        icon="i-lucide-gamepad"
+        to="/dashboard/readers/create"
+        label="Dodaj nowy czytnik"
+      />
     </div>
     <div class="flex flex-col space-y-8 flex-1 w-full">
       <UCard class="bg-zinc-100 dark:bg-zinc-800">

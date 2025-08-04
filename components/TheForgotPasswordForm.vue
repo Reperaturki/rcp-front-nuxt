@@ -36,7 +36,6 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
       email: event.data.email,
     });
 
-    console.log(response);
     toast.add({
       title: 'Email wysłany',
       description:
@@ -46,17 +45,6 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
     });
   } catch (e: any) {
     if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd walidacji danych',
-          description: 'Podano nieprawidłowy email',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
       if (e.statusCode === 404) {
         toast.add({
           title: 'Sprawdź adres Email',
@@ -81,13 +69,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
         return;
       }
     }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Użytkownik (przypomnienie hasła)', e);
   } finally {
     isLoading.value = false;
   }

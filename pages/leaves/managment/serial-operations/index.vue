@@ -80,11 +80,7 @@ const downloadMonthlyReportOTPIMA = async () => {
 
     isLoading.value = false;
   } catch (e: any) {
-    toast.add({
-      title: 'Nie udało się pobrać zestawienia',
-      color: 'error',
-      description: e,
-    });
+    useFetchErrorHandler('Raport OPTIMA', e);
   } finally {
     isLoading.value = false;
   }

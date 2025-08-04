@@ -65,35 +65,16 @@ const onSubmit = async (event: FormSubmitEvent<CreateAdjustmentRequest>) => {
       type: event.data.type,
     });
 
-    router.push('/dashboard/workday-adjustments');
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd dodawania dostosowania dnia pracy',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-
-      return;
-    }
-
     toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
+      title: `Sukces`,
+      description: 'Dostosowanie dnia pracy zostało dodane poprawnie',
+      color: 'success',
       duration: 3000,
     });
+
+    router.push('/dashboard/workday-adjustments');
+  } catch (e: any) {
+    useFetchErrorHandler('Dostosowanie dnia pracy', e);
   } finally {
     isLoading.value = false;
   }

@@ -24,14 +24,12 @@ type Attendance = {
   action: string;
 };
 const UButton = resolveComponent('UButton');
-const UDropdownMenu = resolveComponent('UDropdownMenu');
 const dataForTable = ref<Attendance[]>([]);
 const route = useRoute();
 const api = useApi();
-const toast = useToast();
 const isLoading = ref<boolean>(false);
 const cardReads = ref<any[]>([]);
-const selectedDate = shallowRef<CalendarDate | null>(null);
+const selectedDate = shallowRef<CalendarDate | null>(today('Europe/Warsaw'));
 const currentDate = today('Europe/Warsaw');
 const breadcrumbItems: BreadcrumbItem[] = [
   {
@@ -158,22 +156,7 @@ const loadReads = async (date: CalendarDate | null) => {
       dataForTable.value.push(attendanceRecord);
     }
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: `${e.statusCode}: ${e.response?._data.message}`,
-        color: 'error',
-        duration: 3000,
-      });
-
-      return;
-    }
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Obecności', e);
   } finally {
     isLoading.value = false;
   }

@@ -36,43 +36,20 @@ const breadcrumbItems: BreadcrumbItem[] = [
     to: '/dashboard/departments',
   },
 ];
-const updateDepartmentState = reactive<{
-  departmentId: string;
-  name: string;
-  userId: string | undefined;
-}>({
+const updateDepartmentState = reactive<UpdateDepartmentRequest>({
   departmentId: departmentId,
   name: '',
   userId: '',
 });
 
 //******FUNCTIONS*********
-const onSubmit = async (
-  event: FormSubmitEvent<UpdateDepartmentRequest | { userdId: undefined }>
-) => {
+const onSubmit = async (event: FormSubmitEvent<UpdateDepartmentRequest>) => {
   event.preventDefault();
   try {
-    const payload = {
-      ...updateDepartmentState,
-      userId: updateDepartmentState.userId ?? null,
-    };
-
-    const parsed = UpdateDepartmentSchema.safeParse(payload);
-    if (!parsed.success) {
-      toast.add({
-        title: 'Podano nieprawidłowe dane',
-        description:
-          'Upewnij się że ID departamentu, jego nazwa oraz użytkownik przypisany do niego są poprawne.',
-        color: 'error',
-        duration: 5000,
-      });
-      return;
-    }
-
     await api.department.update({
       departmentId: updateDepartmentState.departmentId,
       name: updateDepartmentState.name,
-      userId: updateDepartmentState.userId ?? null,
+      userId: updateDepartmentState.userId ?? undefined,
     });
 
     editable.value = false;
@@ -85,32 +62,7 @@ const onSubmit = async (
       duration: 3000,
     });
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd edycji danych oddziału',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Oddział firmy', e);
   }
 };
 const fetchLeavesRequester = async () => {
@@ -131,32 +83,7 @@ const fetchLeavesRequester = async () => {
       }
     });
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd pobierania danych użytkowników zbiorowych',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Błąd pobierania danych użytkowników zbiorowych',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Konto zbiorowe', e);
   }
 };
 const fetchDepartment = async (): Promise<void> => {
@@ -173,37 +100,23 @@ const fetchDepartment = async (): Promise<void> => {
 
     isLoading.value = false;
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd pobierania danych działu firmy',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Błąd pobierania danych danych działu',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Oddział firmy', e);
   }
 };
 const deleteDepartment = async (): Promise<void> => {
-  await api.department.delete({ departmentId });
-  router.push('/dashboard/departments');
+  try {
+    await api.department.delete({ departmentId });
+    router.push('/dashboard/departments');
+
+    toast.add({
+      title: 'Sukces',
+      description: 'Oddział został usunięty poprawnie',
+      color: 'success',
+      duration: 3000,
+    });
+  } catch (e: any) {
+    useFetchErrorHandler('Oddział firmy', e);
+  }
 };
 const cancelEdit = () => {
   updateDepartmentState.name = department.value?.name ?? '';

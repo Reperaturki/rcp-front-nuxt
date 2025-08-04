@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LeaveTypes } from '../../constants/leaveTypes';
+import { LeaveStatuses } from '../../constants/leaveStatus';
 
 export const RequestForLeaveSchema = z
   .object({
@@ -16,20 +17,32 @@ export const RequestForLeaveSchema = z
       ),
     endDate: z
       .string({ message: 'Date must be string' })
-      .min(10, 'Start date it too short')
-      .max(10, 'Start Date is too long')
+      .min(10, 'End date it too short')
+      .max(10, 'End date is too long')
       .regex(
         new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
-        'Invalid start date format, expected: YYYY-MM-DD'
+        'Invalid end date format, expected: YYYY-MM-DD'
       ),
-    newType: z.string({ message: 'New type must be string' }),
-    reason: z.string().optional(),
+    type: z.nativeEnum(LeaveTypes),
+    reason: z.string({ message: 'Reason must be string' }).optional(),
   })
+  .refine(
+    (data) => {
+      const start = new Date(data.startDate);
+      const end = new Date(data.endDate);
+      return start <= end;
+    },
+    {
+      message: 'Start date must be before end date',
+      path: ['startDate'],
+    }
+  )
   .superRefine((data, ctx) => {
-    if (data.newType === LeaveTypes.BEREAVEMENT && !data.reason) {
+    if (data.type === LeaveTypes.BEREAVEMENT && !data.reason) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Powód jest wymagany, gdy typ urlopu to Urlop okolicznościowy',
+        message:
+          'Musisz podać powód jeśli wybranem typem urlopu jest okolicznościowy.',
         path: ['reason'],
       });
     }
@@ -37,28 +50,50 @@ export const RequestForLeaveSchema = z
 
 export type RequestForLeaveRequest = z.infer<typeof RequestForLeaveSchema>;
 
-export const AddLeaveSchema = z.object({
-  employeeId: z
-    .string({ message: 'Employee id must be string' })
-    .uuid('Employee id must be uuid'),
-  startDate: z
-    .string({ message: 'Date must be string' })
-    .min(10, 'Start date it too short')
-    .max(10, 'Start Date is too long')
-    .regex(
-      new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
-      'Invalid start date format, expected: YYYY-MM-DD'
-    ),
-  endDate: z
-    .string({ message: 'Date must be string' })
-    .min(10, 'End date it too short')
-    .max(10, 'End date is too long')
-    .regex(
-      new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
-      'Invalid end date format, expected: YYYY-MM-DD'
-    ),
-  newType: z.string({ message: 'New type must be string' }),
-});
+export const AddLeaveSchema = z
+  .object({
+    employeeId: z
+      .string({ message: 'Employee id must be string' })
+      .uuid('Employee id must be uuid'),
+    startDate: z
+      .string({ message: 'Date must be string' })
+      .min(10, 'Start date it too short')
+      .max(10, 'Start Date is too long')
+      .regex(
+        new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
+        'Invalid start date format, expected: YYYY-MM-DD'
+      ),
+    endDate: z
+      .string({ message: 'Date must be string' })
+      .min(10, 'End date it too short')
+      .max(10, 'End date is too long')
+      .regex(
+        new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
+        'Invalid end date format, expected: YYYY-MM-DD'
+      ),
+    type: z.nativeEnum(LeaveTypes),
+    reason: z.string({ message: 'Reason must be string' }).optional(),
+  })
+  .refine(
+    (data) => {
+      const start = new Date(data.startDate);
+      const end = new Date(data.endDate);
+      return start <= end;
+    },
+    {
+      message: 'Start date must be before end date',
+      path: ['startDate'],
+    }
+  )
+  .superRefine((data, ctx) => {
+    if (data.type === LeaveTypes.BEREAVEMENT && !data.reason) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Reason is required when type is Urlop okolicznościowy',
+        path: ['reason'],
+      });
+    }
+  });
 
 export type AddLeaveRequest = z.infer<typeof AddLeaveSchema>;
 
@@ -86,31 +121,61 @@ export const ApproveLeaveSchema = z.object({
 
 export type ApproveLeaveRequest = z.infer<typeof ApproveLeaveSchema>;
 
-export const UpdateLeaveAdminSchema = z.object({
+export const UpdateLeaveAdminSchema = z
+  .object({
+    leaveId: z
+      .string({ message: 'Leave id must be string' })
+      .uuid('Leave id must be UUID'),
+    startDate: z
+      .string({ message: 'Date must be string' })
+      .min(10, 'Start date it too short')
+      .max(10, 'Start Date is too long')
+      .regex(
+        new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
+        'Invalid start date format, expected: YYYY-MM-DD'
+      ),
+    endDate: z
+      .string({ message: 'Date must be string' })
+      .min(10, 'End date it too short')
+      .max(10, 'End date is too long')
+      .regex(
+        new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
+        'Invalid end date format, expected: YYYY-MM-DD'
+      ),
+    newType: z.nativeEnum(LeaveTypes),
+    newReason: z.string({ message: 'Reason must be string' }).optional(),
+    newStatus: z.nativeEnum(LeaveStatuses),
+  })
+  .refine(
+    (data) => {
+      const start = new Date(data.startDate);
+      const end = new Date(data.endDate);
+      return start <= end;
+    },
+    {
+      message: 'Start date must be before end date',
+      path: ['startDate'],
+    }
+  )
+  .superRefine((data, ctx) => {
+    if (data.newType === LeaveTypes.BEREAVEMENT && !data.newReason) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'New reason is required when type is Urlop okolicznościowy',
+        path: ['newReason'],
+      });
+    }
+  });
+
+export type UpdateLeaveAdminRequest = z.infer<typeof UpdateLeaveAdminSchema>;
+
+export const GenerateLeaveRequestSchema = z.object({
   leaveId: z
     .string({ message: 'Leave id must be string' })
     .uuid('Leave id must be UUID'),
-  newStatus: z.string({ message: 'New status must be string' }),
-  startDate: z
-    .string({ message: 'Date must be string' })
-    .min(10, 'Start date it too short')
-    .max(10, 'Start Date is too long')
-    .regex(
-      new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
-      'Invalid start date format, expected: YYYY-MM-DD'
-    ),
-  endDate: z
-    .string({ message: 'Date must be string' })
-    .min(10, 'End date it too short')
-    .max(10, 'End date is too long')
-    .regex(
-      new RegExp(/^(?:\d{4})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/),
-      'Invalid end date format, expected: YYYY-MM-DD'
-    ),
-  newType: z.string({ message: 'New type must be string' }),
 });
 
-export type UpdateLeaveAdminRequest = z.infer<typeof UpdateLeaveAdminSchema>;
+export type GenerateLeaveRequestRequest = z.infer<typeof GenerateLeaveRequestSchema>;
 
 export const GenerateMonthlyReportOptimaSchema = z.object({
   year: z

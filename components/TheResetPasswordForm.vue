@@ -72,13 +72,7 @@ const onSubmit = async (event: FormSubmitEvent<ResetPasswordRequest>) => {
         return;
       }
     }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Użytkownik (reset hasła)', e);
   } finally {
     isLoading.value = false;
   }

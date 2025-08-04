@@ -109,10 +109,19 @@ const columns: TableColumn<Employment>[] = [
 ];
 
 //******FUNCTIONS*********
-onMounted(async () => {
-  const response = await api.employment.getAllType();
-  employmentTypes.value = response.employmentTypes;
+const fetchEmploymentTypes = async () => {
+  isLoading.value = true;
+  try {
+    const response = await api.employment.getAllType();
+    employmentTypes.value = response.employmentTypes;
+  } catch (e: any) {
+    useFetchErrorHandler('Etaty', e);
+  }
+
   isLoading.value = false;
+};
+onMounted(async () => {
+  await fetchEmploymentTypes();
 });
 </script>
 
@@ -128,7 +137,7 @@ onMounted(async () => {
       <UButton
         label="Dodaj nowy etat"
         color="success"
-        icon="i-heroicons-calendar"
+        icon="i-lucide-scroll-text"
         to="/dashboard/employment/create"
       />
     </div>

@@ -60,34 +60,16 @@ const onSubmit = async (event: FormSubmitEvent<SetPreferredWorkingHoursRequest>)
       endDate: event.data.endDate,
     });
 
-    router.push(`/dashboard/employees/${employeeId}`);
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd przypisywania godziny rozpoczęcia pracy dla pracownika',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
     toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
+      title: `Sukces`,
+      description: 'Preferowane godziny pracy zostały przypisane poprawnie',
+      color: 'success',
       duration: 3000,
     });
+
+    router.push(`/dashboard/employees/${employeeId}`);
+  } catch (e: any) {
+    useFetchErrorHandler('Preferowane godziny pracy', e);
   } finally {
     isLoading.value = false;
   }

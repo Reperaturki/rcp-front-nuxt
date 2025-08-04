@@ -76,12 +76,7 @@ export default class LeaveApi extends BaseApi {
       {
         method: 'PATCH',
         credentials: 'include',
-        body: {
-          startDate: data.startDate,
-          endDate: data.endDate,
-          newStatus: data.newStatus,
-          newType: data.newType,
-        },
+        body: data,
       }
     );
   }

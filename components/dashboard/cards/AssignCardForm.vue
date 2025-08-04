@@ -36,7 +36,7 @@ const onSubmit = async (event: FormSubmitEvent<AssignCardRequest>) => {
     toast.add({
       title: `Sukces`,
       description: 'Karta została przypisana poprawnie',
-      color: 'error',
+      color: 'success',
       duration: 3000,
     });
 

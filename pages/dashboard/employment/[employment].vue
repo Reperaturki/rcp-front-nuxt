@@ -29,46 +29,33 @@ const breadcrumbItems: BreadcrumbItem[] = [
 //******FUNCTIONS*********
 const fetchEmploymentType = async () => {
   isLoading.value = true;
-  employment.value = await api.employment.getTypeById({ employmentTypeId });
-  if (breadcrumbItems.length < 3) {
-    breadcrumbItems.push({
-      label: `${employment.value.name}`,
-      to: `/dashboard/employment/${employment.value.id}`,
-    });
+  try {
+    employment.value = await api.employment.getTypeById({ employmentTypeId });
+    if (breadcrumbItems.length < 3) {
+      breadcrumbItems.push({
+        label: `${employment.value.name}`,
+        to: `/dashboard/employment/${employment.value.id}`,
+      });
+    }
+  } catch (e: any) {
+    useFetchErrorHandler('Etat', e);
   }
+
   isLoading.value = false;
 };
 const deleteEmploymentType = async (): Promise<void> => {
   try {
     await api.employment.delete({ employmentId: employmentTypeId });
     router.push('/dashboard/employment');
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd edycji danych pracownika',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
 
     toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
+      title: 'Sukces',
+      description: 'Pracownik został usunięty poprawnie',
+      color: 'success',
       duration: 3000,
     });
+  } catch (e: any) {
+    useFetchErrorHandler('Etat', e);
   }
 };
 onMounted(async () => {

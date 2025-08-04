@@ -48,35 +48,16 @@ const onSubmit = async (event: FormSubmitEvent<CreateCardReaderRequest>) => {
       type: event.data.type,
     });
 
-    router.push('/dashboard/readers');
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd tworzenia czytnika',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-
-      return;
-    }
-
     toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
+      title: `Sukces`,
+      description: 'Czytnik został dodany poprawnie',
+      color: 'success',
       duration: 3000,
     });
+
+    router.push('/dashboard/readers');
+  } catch (e: any) {
+    useFetchErrorHandler('Czytnik', e);
   } finally {
     isLoading.value = false;
   }

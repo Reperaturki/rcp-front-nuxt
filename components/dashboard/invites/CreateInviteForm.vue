@@ -28,21 +28,7 @@ const fetchRoles = async () => {
       label: dept.name,
     }));
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      toast.add({
-        title: 'Wystąpił błąd podczas pobierania roli',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Rola', e);
   }
 };
 
@@ -68,33 +54,7 @@ const onSubmit = async (event: FormSubmitEvent<CreateInviteRequest>) => {
 
     router.push('/dashboard/invites');
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 409) {
-        toast.add({
-          title: 'Nie można wysłać zaproszenia',
-          description: `Zaproszenie dla ${event.data.email} już istnieje.`,
-          color: 'error',
-          duration: 3000,
-        });
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: `${e.statusCode}: ${e.response?._data.message}`,
-        color: 'error',
-        duration: 3000,
-      });
-
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Zaproszenie', e);
   } finally {
     isLoading.value = false;
   }

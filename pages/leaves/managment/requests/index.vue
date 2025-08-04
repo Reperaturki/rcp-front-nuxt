@@ -208,22 +208,7 @@ const loadLeaves = async () => {
       dataForTable.value.push(leave);
     });
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: `${e.statusCode}: ${e.response?._data.message}`,
-        color: 'error',
-        duration: 3000,
-      });
-
-      return;
-    }
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Urlopy', e);
   } finally {
     isLoading.value = false;
   }
@@ -253,22 +238,7 @@ const changeLeaveStatus = async (newType: string, leaveId: string) => {
 
     await loadLeaves();
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: `${e.statusCode}: ${e.response?._data.message}`,
-        color: 'error',
-        duration: 3000,
-      });
-
-      return;
-    }
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Urlop (zmiana statusu)', e);
   } finally {
     isLoading.value = false;
   }
@@ -306,11 +276,7 @@ const downloadLeaveRequestDOC = async (leaveId: string) => {
     link.remove();
     window.URL.revokeObjectURL(url);
   } catch (e: any) {
-    toast.add({
-      title: 'Nie udało się pobrać zestawienia',
-      color: 'error',
-      description: e,
-    });
+    useFetchErrorHandler('Wniosek urlopowy', e);
   }
 };
 

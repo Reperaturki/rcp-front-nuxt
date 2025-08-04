@@ -2,7 +2,16 @@ export interface LoginUser {
   id: string;
   username: string;
   email: string;
-  role: string;
+  role: {
+    id: string;
+    name: string;
+    createdAt: Date;
+    updatedAt: Date;
+  };
+  department: {
+    id: string;
+    name: string;
+  } | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

@@ -50,19 +50,34 @@ const updateReaderState = reactive<UpdateCardReaderRequest>({
 
 //******FUNCTIONS*********
 const fetchReader = async () => {
-  reader.value = await api.cardReader.getById({ readerId }); // zakładam że masz getOne
-  breadcrumbItems.push({
-    label: `${reader.value.name}`,
-    to: `/dashboard/readers/${reader.value.id}`,
-  });
-  isLoading.value = false;
+  try {
+    reader.value = await api.cardReader.getById({ readerId });
+    breadcrumbItems.push({
+      label: `${reader.value.name}`,
+      to: `/dashboard/readers/${reader.value.id}`,
+    });
+    isLoading.value = false;
 
-  updateReaderState.name = reader.value.name;
-  updateReaderState.type = reader.value.type;
+    updateReaderState.name = reader.value.name;
+    updateReaderState.type = reader.value.type;
+  } catch (e: any) {
+    useFetchErrorHandler('Czytnik', e);
+  }
 };
-const deleteReader = async (): Promise<void> => {
-  await api.cardReader.delete({ readerId });
-  router.push('/dashboard/readers');
+const deleteReader = async () => {
+  try {
+    await api.cardReader.delete({ readerId });
+    router.push('/dashboard/readers');
+
+    toast.add({
+      title: 'Sukces',
+      description: 'Czytnik został usunięty poprawnie',
+      color: 'success',
+      duration: 3000,
+    });
+  } catch (e: any) {
+    useFetchErrorHandler('Czytnik', e);
+  }
 };
 const cancelEdit = () => {
   updateReaderState.name = reader.value.name;
@@ -90,36 +105,11 @@ const onSubmit = async (event: FormSubmitEvent<UpdateCardReaderRequest>) => {
       duration: 3000,
     });
   } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd edycji danych pracownika',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Czytnik', e);
   }
 };
 onMounted(async () => {
-  fetchReader();
+  await fetchReader();
 });
 </script>
 

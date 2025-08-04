@@ -10,12 +10,12 @@ definePageMeta({
 type Employee = {
   id: string;
   firstName: string;
-  middleName: string;
+  middleName: string | null;
   lastName: string;
   department: {
     id: string;
     name: string;
-  };
+  } | null;
   metadata?: Record<string, any>;
   createdAt: Date;
   updatedAt: Date;
@@ -28,7 +28,9 @@ const total = ref<number>(0);
 const limit = ref<number>(100);
 const orderBy = ref<string | undefined>();
 const orderBySorting = ref<string | undefined>();
-const employees = ref<any[]>([]);
+const searchQuery = ref<string>('');
+const employees = ref<Employee[]>([]);
+const filteredEmployees = ref<any[]>([]);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -140,6 +142,29 @@ const columns: TableColumn<Employee>[] = [
 ];
 
 //******FUNCTIONS*********
+watch(searchQuery, () => {
+  filterEmployees();
+});
+const filterEmployees = () => {
+  const query = searchQuery.value.trim().toLowerCase();
+
+  if (!query) {
+    filteredEmployees.value = employees.value;
+    return;
+  }
+
+  const lastNameMatches = employees.value.filter((employee) =>
+    employee.lastName?.toLowerCase().startsWith(query)
+  );
+
+  const firstNameMatches = employees.value.filter(
+    (employee) =>
+      employee.firstName?.toLowerCase().startsWith(query) &&
+      !lastNameMatches.includes(employee)
+  );
+
+  filteredEmployees.value = [...lastNameMatches, ...firstNameMatches];
+};
 const getEmployees = async () => {
   try {
     const result = await api.employee.getAll({
@@ -150,13 +175,10 @@ const getEmployees = async () => {
     });
 
     employees.value = result.employees || [];
+    filteredEmployees.value = employees.value;
     total.value = Math.ceil(result.count / limit.value);
   } catch (e: any) {
-    toast.add({
-      title: 'Błąd pobierania pracowników',
-      color: 'error',
-      description: e,
-    });
+    useFetchErrorHandler('Pracownicy', e);
   }
 };
 onMounted(async () => {
@@ -173,10 +195,20 @@ onMounted(async () => {
     </UBreadcrumb>
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">Pracownicy</h1>
-      <UButton
-        label="Dodaj pracownika"
-        @click="router.push('/dashboard/employees/create')"
-      />
+      <div class="flex justify-center items-center gap-4">
+        <UInput
+          icon="i-lucide-search"
+          size="md"
+          variant="outline"
+          placeholder="Wyszukaj pracownika"
+          v-model="searchQuery"
+        />
+        <UButton
+          icon="i-lucide-user"
+          label="Dodaj pracownika"
+          @click="router.push('/dashboard/employees/create')"
+        />
+      </div>
     </div>
 
     <div class="flex flex-col space-y-8 flex-1 w-full" v-if="employees.length">
@@ -184,7 +216,7 @@ onMounted(async () => {
         ><UTable
           :ui="{ thead: 'bg-zinc-50 dark:bg-zinc-950' }"
           :columns
-          :data="employees"
+          :data="filteredEmployees"
       /></UCard>
       <div class="pt-5 w-full flex items-center justify-center">
         <UPagination v-model:page="page" :total="total" :items-per-page="limit" />

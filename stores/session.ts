@@ -1,4 +1,3 @@
-import { Roles } from '~/constants/roles';
 import type { GetMeResponse } from '../types/models/user';
 
 export const useSessionStore = defineStore('session', () => {

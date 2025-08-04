@@ -54,50 +54,34 @@ const onSubmit = async (event: FormSubmitEvent<AssignEmploymentRequest>) => {
       endDate: event.data.endDate,
     });
 
-    router.push(`/dashboard/employees/${employeeId.value}`);
-  } catch (e: any) {
-    if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd przypisywania etatu dla pracownika',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
-    }
-
     toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
+      title: `Sukces`,
+      description: 'Etat został przypisany poprawnie',
+      color: 'success',
       duration: 3000,
     });
+
+    router.push(`/dashboard/employees/${employeeId.value}`);
+  } catch (e: any) {
+    useFetchErrorHandler('Etat pracownika', e);
   } finally {
     isLoading.value = false;
   }
 };
 const fetchEmloymentTypes = async () => {
-  const data = await api.employment.getAllType();
-  data.employmentTypes.forEach((element) => {
-    const employment = {
-      id: element.id,
-      label: element.name,
-    };
+  try {
+    const data = await api.employment.getAllType();
+    data.employmentTypes.forEach((element) => {
+      const employment = {
+        id: element.id,
+        label: element.name,
+      };
 
-    employmentTypes.value.push(employment);
-  });
-
-  console.log(employmentTypes);
+      employmentTypes.value.push(employment);
+    });
+  } catch (e: any) {
+    useFetchErrorHandler('Etat pracownika', e);
+  }
 };
 onMounted(async () => {
   await fetchEmloymentTypes();

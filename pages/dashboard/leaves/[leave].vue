@@ -6,7 +6,7 @@ import {
 import type { FormSubmitEvent, BreadcrumbItem } from '#ui/types';
 import { FetchError } from 'ofetch';
 import type { GetLeaveByIdResponse } from '~/types/models/leave';
-import { LeaveStatus, LeaveStatusesValues } from '~/constants/leaveStatus';
+import { LeaveStatuses, LeaveStatusesValues } from '~/constants/leaveStatus';
 import { LeaveTypes, LeaveTypesValues } from '~/constants/leaveTypes';
 
 //******META*********
@@ -23,7 +23,7 @@ const isLoading = ref(true);
 const editable = ref(false);
 const leaveId = route.params.leave as string;
 const leave = ref<GetLeaveByIdResponse>();
-const leaveStatus = ref<LeaveStatus>(LeaveStatus.APPROVED);
+const leaveStatus = ref<LeaveStatuses>(LeaveStatuses.APPROVED);
 const startDate = ref(
   `${new Date().getFullYear()}-${
     new Date().getMonth() < 9
@@ -42,8 +42,9 @@ const state = reactive<UpdateLeaveAdminRequest>({
   leaveId,
   startDate: startDate.value,
   endDate: endDate.value,
-  newStatus: LeaveStatus.APPROVED as LeaveStatus,
+  newStatus: LeaveStatuses.APPROVED,
   newType: LeaveTypes.VACATION,
+  newReason: undefined,
 });
 const breadcrumbItems: BreadcrumbItem[] = [
   {
@@ -63,37 +64,45 @@ const breadcrumbItems: BreadcrumbItem[] = [
 //******DATE/TIME FORMATTING*********
 const startDateInput = useDateTimeInput(startDate);
 const endDateInput = useDateTimeInput(endDate);
-
 watch(startDate, (newValue) => {
   state.startDate = newValue;
 });
-
 watch(endDate, (newValue) => {
   state.endDate = newValue;
 });
 
 //******FUNCTIONS*********
 const fetchLeaveDetails = async () => {
-  leave.value = await api.leave.getById({ leaveId });
-  leaveStatus.value = leave.value.rejectedAt
-    ? LeaveStatus.DISAPPROVED
-    : leave.value.isApproved
-    ? LeaveStatus.APPROVED
-    : LeaveStatus.PENDING;
-  breadcrumbItems.splice(2, 0, {
-    label: leave.value.employee.firstName + ' ' + leave.value.employee.lastName,
-    to: `/dashboard/employees/${leave.value.employee.id}`,
-  });
+  isLoading.value = true;
+  try {
+    leave.value = await api.leave.getById({ leaveId });
+    leaveStatus.value = leave.value.rejectedAt
+      ? LeaveStatuses.DISAPPROVED
+      : leave.value.isApproved
+      ? LeaveStatuses.APPROVED
+      : LeaveStatuses.PENDING;
+    breadcrumbItems.splice(2, 0, {
+      label: leave.value.employee.firstName + ' ' + leave.value.employee.lastName,
+      to: `/dashboard/employees/${leave.value.employee.id}`,
+    });
 
-  state.startDate = new Date(leave.value.startDate).toISOString().slice(0, 10);
-  state.endDate = new Date(leave.value.endDate).toISOString().slice(0, 10);
-  state.newStatus = leaveStatus.value;
-  state.newType = leave.value.type as LeaveTypes;
+    state.startDate = new Date(leave.value.startDate).toISOString().slice(0, 10);
+    state.endDate = new Date(leave.value.endDate).toISOString().slice(0, 10);
+    state.newStatus = leaveStatus.value;
+    state.newType = leave.value.type as LeaveTypes;
+    state.newReason = leave.value.reason ?? undefined;
+  } catch (e: any) {
+    useFetchErrorHandler('Urlop', e);
+  } finally {
+    isLoading.value = false;
+  }
 };
 const cancelEdit = () => {
   state.newStatus = leaveStatus.value;
   state.startDate = new Date(leave.value!.startDate).toISOString().slice(0, 10);
   state.endDate = new Date(leave.value!.endDate).toISOString().slice(0, 10);
+  state.newType = leave.value?.type as LeaveTypes;
+  state.newReason = leave.value?.reason ?? undefined;
 
   editable.value = false;
 };
@@ -107,6 +116,7 @@ const onSubmit = async (event: FormSubmitEvent<UpdateLeaveAdminRequest>) => {
       newStatus: event.data.newStatus,
       leaveId: event.data.leaveId,
       newType: event.data.newType,
+      newReason: event.data.newReason,
     });
     editable.value = false;
 
@@ -120,17 +130,6 @@ const onSubmit = async (event: FormSubmitEvent<UpdateLeaveAdminRequest>) => {
     });
   } catch (e: any) {
     if (e instanceof FetchError) {
-      if (e.statusCode === 422) {
-        toast.add({
-          title: 'Błąd edycji danych urlopu',
-          description: 'Podane dane są błędne',
-          color: 'error',
-          duration: 3000,
-        });
-
-        return;
-      }
-
       if (e.statusCode === 409) {
         toast.add({
           title: 'Wystąpił konflikt.',
@@ -142,26 +141,12 @@ const onSubmit = async (event: FormSubmitEvent<UpdateLeaveAdminRequest>) => {
 
         return;
       }
-
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: e.message,
-        color: 'error',
-      });
-      return;
     }
-
-    toast.add({
-      title: e?.statusMessage || 'Błąd połączenia',
-      description: e?.data?.message || 'Coś poszło nie tak',
-      color: 'error',
-      duration: 3000,
-    });
+    useFetchErrorHandler('Zaproszenia', e);
   }
 };
 onMounted(async () => {
   await fetchLeaveDetails();
-  isLoading.value = false;
 });
 </script>
 
@@ -249,6 +234,19 @@ onMounted(async () => {
             :disabled="!editable"
             :ui="{ base: 'bg-zinc-50 dark:bg-zinc-950' }"
             :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"
+          />
+        </UFormField>
+        <UFormField
+          v-if="state.newType === LeaveTypes.BEREAVEMENT"
+          label="Powód"
+          name="reason"
+        >
+          <UTextarea
+            v-model="state.newReason"
+            :disabled="!editable"
+            :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
+            placeholder="Podaj powód"
+            class="cursor-not-allowed w-full"
           />
         </UFormField>
         <template v-if="editable">
