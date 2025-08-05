@@ -16,6 +16,7 @@ const session = useSessionStore();
 const toast = useToast();
 
 //******VARIABLES/STATES*********
+const isSent = ref<boolean>(false);
 const employees = ref<{ id: string; label: string }[]>([]);
 const currentDateFormatted = today('Europe/Warsaw').subtract({ days: 7 });
 const state = reactive<RequestForLeaveRequest>({
@@ -97,6 +98,7 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
       return;
     }
 
+    isSent.value = true;
     await api.leave.request({
       employeeId: event.data.employeeId,
       startDate: state.startDate,
@@ -123,6 +125,8 @@ const onSubmit = async (event: FormSubmitEvent<RequestForLeaveRequest>) => {
       window.location.reload();
     }, 3500);
   } catch (e: any) {
+    isSent.value = false;
+
     if (e instanceof FetchError) {
       if (e.statusCode === 403) {
         toast.add({
@@ -154,12 +158,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <UForm
-    @submit="onSubmit"
-    :schema="RequestForLeaveSchema"
-    :state="state"
-    class="space-y-8"
-  >
+  <UForm @submit="onSubmit" :state="state" class="space-y-8">
     <UFormField label="Data urlopu" name="email">
       <UApp :locale="pl">
         <UCalendar
@@ -200,7 +199,7 @@ onMounted(async () => {
     </UFormField>
 
     <div class="pt-2">
-      <UButton type="submit" block> Wyślij zgłoszenie </UButton>
+      <UButton :disabled="isSent" type="submit" block> Wyślij zgłoszenie </UButton>
     </div>
   </UForm>
 </template>
