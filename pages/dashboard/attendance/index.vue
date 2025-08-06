@@ -341,14 +341,18 @@ onMounted(async () => {
     <!-- Wybór pracownika -->
     <div class="space-y-2">
       <h2 class="text-lg font-bold">Wybierz pracownika</h2>
-      <USelect
+      <USelectMenu
         :items="employeesSelectItems"
-        :ui="{
-          base: 'bg-zinc-50 dark:bg-zinc-800',
-          content: 'bg-zinc-50 dark:bg-zinc-800',
-        }"
         v-model="selectedEmployeeId"
-        placeholder="Pracownik"
+        :loading="isLoading"
+        value-key="value"
+        loading-icon="i-lucide-loader"
+        selected-icon="i-lucide-check"
+        :search-input="{
+          placeholder: 'Znajdź pracownika',
+          icon: 'i-lucide-search',
+        }"
+        placeholder="Nie wybrano"
         class="w-full"
       />
     </div>
