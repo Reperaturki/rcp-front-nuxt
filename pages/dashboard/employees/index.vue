@@ -20,6 +20,7 @@ type Employee = {
   createdAt: Date;
   updatedAt: Date;
 };
+const { filterArrayOrdered } = useFilterArray<Employee>();
 const api = useApi();
 const toast = useToast();
 const router = useRouter();
@@ -30,7 +31,7 @@ const orderBy = ref<string | undefined>();
 const orderBySorting = ref<string | undefined>();
 const searchQuery = ref<string>('');
 const employees = ref<Employee[]>([]);
-const filteredEmployees = ref<any[]>([]);
+const filteredEmployees = ref<Employee[]>([]);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -143,28 +144,13 @@ const columns: TableColumn<Employee>[] = [
 
 //******FUNCTIONS*********
 watch(searchQuery, () => {
-  filterEmployees();
+  filterArrayOrdered(
+    employees,
+    filteredEmployees,
+    ['lastName', 'firstName'],
+    searchQuery
+  );
 });
-const filterEmployees = () => {
-  const query = searchQuery.value.trim().toLowerCase();
-
-  if (!query) {
-    filteredEmployees.value = employees.value;
-    return;
-  }
-
-  const lastNameMatches = employees.value.filter((employee) =>
-    employee.lastName?.toLowerCase().startsWith(query)
-  );
-
-  const firstNameMatches = employees.value.filter(
-    (employee) =>
-      employee.firstName?.toLowerCase().startsWith(query) &&
-      !lastNameMatches.includes(employee)
-  );
-
-  filteredEmployees.value = [...lastNameMatches, ...firstNameMatches];
-};
 const getEmployees = async () => {
   try {
     const result = await api.employee.getAll({

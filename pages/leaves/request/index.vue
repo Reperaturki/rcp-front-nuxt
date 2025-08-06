@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { CalendarDate } from '@internationalized/date';
-import { pl } from '@nuxt/ui/locale';
 import RequestLeaveForm from '~/components/leaves/request/RequestLeaveForm.vue';
 
 definePageMeta({

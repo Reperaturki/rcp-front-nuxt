@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import type { BreadcrumbItem, TableColumn } from '#ui/types';
-import { FetchError } from 'ofetch';
 import { LeaveTypes, LeaveTypesLabels } from '~/constants/leaveTypes';
 
-const UBadge = resolveComponent('UBadge');
-
+//******META*********
 definePageMeta({
   layout: 'leaves-manager',
 });
 
+//******VARIABLES/STATES*********
 type Leaves = {
   id: string;
   startDate: Date;
@@ -18,10 +17,14 @@ type Leaves = {
   createdAt: Date;
   rejectedAt: Date | null;
 };
-const dataForTable = ref<Leaves[]>([]);
+const { filterArrayOrdered } = useFilterArray<Leaves>();
+const UBadge = resolveComponent('UBadge');
+const leaves = ref<Leaves[]>([]);
+const filteredLeaves = ref<Leaves[]>([]);
 const api = useApi();
 const toast = useToast();
 const isLoading = ref<boolean>(false);
+const searchQuery = ref<string>('');
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -33,6 +36,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
+//******DATA TABLE*********
 const columns: TableColumn<Leaves>[] = [
   {
     accessorKey: 'startDate',
@@ -197,23 +201,32 @@ const columns: TableColumn<Leaves>[] = [
   },
 ];
 
+//******FUNCTIONS*********
+watch(searchQuery, () => {
+  filterArrayOrdered(
+    leaves,
+    filteredLeaves,
+    ['employee.lastName', 'employee.firstName'],
+    searchQuery
+  );
+});
 const loadLeaves = async () => {
   isLoading.value = true;
-  dataForTable.value = [];
+  leaves.value = [];
 
   try {
     const data = await api.leave.getAll();
 
     data.leaves.forEach((leave) => {
-      dataForTable.value.push(leave);
+      leaves.value.push(leave);
     });
+    filteredLeaves.value = leaves.value;
   } catch (e: any) {
     useFetchErrorHandler('Urlopy', e);
   } finally {
     isLoading.value = false;
   }
 };
-
 const changeLeaveStatus = async (newType: string, leaveId: string) => {
   try {
     if (newType === 'approve') {
@@ -243,7 +256,6 @@ const changeLeaveStatus = async (newType: string, leaveId: string) => {
     isLoading.value = false;
   }
 };
-
 const downloadLeaveRequestDOC = async (leaveId: string) => {
   try {
     const response = await fetch(
@@ -279,7 +291,6 @@ const downloadLeaveRequestDOC = async (leaveId: string) => {
     useFetchErrorHandler('Wniosek urlopowy', e);
   }
 };
-
 onMounted(async () => {
   await loadLeaves();
 });
@@ -295,6 +306,15 @@ onMounted(async () => {
 
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">Wnioski urlopowe</h1>
+      <div class="flex justify-center items-center gap-4">
+        <UInput
+          icon="i-lucide-search"
+          size="md"
+          variant="outline"
+          placeholder="Wyszukaj pracownika"
+          v-model="searchQuery"
+        />
+      </div>
     </div>
 
     <div class="flex flex-col gap-8 flex-1 w-full">
@@ -303,7 +323,7 @@ onMounted(async () => {
           <div>
             <UTable
               :ui="{ thead: 'bg-zinc-50 dark:bg-zinc-950' }"
-              :data="dataForTable"
+              :data="filteredLeaves"
               :columns="columns"
             />
           </div>

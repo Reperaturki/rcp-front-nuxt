@@ -64,6 +64,10 @@ export interface GetAllLeavesResponse {
       id: string;
       firstName: string;
       lastName: string;
+      department: {
+        id: string;
+        name: string;
+      } | null;
     };
     createdAt: Date;
     updatedAt: Date;

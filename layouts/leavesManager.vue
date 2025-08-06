@@ -50,11 +50,28 @@ const logout = async () => {
             >
           </nav>
         </div>
-        <div class="flex space-x-2">
-          <ColorToggle />
-          <UButton color="error" variant="soft" block @click="logout"
-            >Wyloguj się</UButton
-          >
+        <div class="flex-col space-x-2">
+          <div class="flex flex-col lg:hidden gap-2 mb-6 items-center">
+            <UButton
+              class="text-center"
+              to="/dashboard"
+              color="success"
+              variant="soft"
+              block
+              >Panel</UButton
+            >
+          </div>
+          <div class="flex">
+            <ColorToggle />
+            <UButton
+              class="text-center"
+              color="error"
+              variant="soft"
+              block
+              @click="logout"
+              >Wyloguj się</UButton
+            >
+          </div>
         </div>
       </div>
     </aside>
@@ -81,6 +98,16 @@ const logout = async () => {
           />
         </div>
         <h1 class="text-lg font-medium">Panel administratora</h1>
+        <div class="hidden lg:flex gap-2 items-center justify-between">
+          <UButton
+            class="text-center text-nowrap"
+            to="/dashboard"
+            color="success"
+            variant="soft"
+            block
+            >Panel</UButton
+          >
+        </div>
       </header>
 
       <!-- Page content -->

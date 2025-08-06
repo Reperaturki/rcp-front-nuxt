@@ -43,28 +43,28 @@ const fetchDepartmentEmployees = async () => {
       duration: 15000,
     });
   } else {
-    const data = await api.employee.getByDepartment({
-      departmentId: session.session.department.id,
-    });
-
-    if (data.employees) {
-      data.employees.map((element) => {
-        const employee = {
-          id: element.id,
-          label: `${element.firstName} ${element.lastName}`,
-        };
-
-        employees.value.push(employee);
-      });
-    } else {
-      toast.add({
-        title: 'Wystąpił błąd',
-        description: `Brak pracowników przypisanych do działu obecnie zalogowanego użytkownika`,
-        color: 'error',
-        duration: 5000,
-      });
-    }
     try {
+      const data = await api.employee.getByDepartment({
+        departmentId: session.session.department.id,
+      });
+
+      if (data.employees) {
+        data.employees.map((element) => {
+          const employee = {
+            id: element.id,
+            label: `${element.firstName} ${element.lastName}`,
+          };
+
+          employees.value.push(employee);
+        });
+      } else {
+        toast.add({
+          title: 'Wystąpił błąd',
+          description: `Brak pracowników przypisanych do działu obecnie zalogowanego użytkownika`,
+          color: 'error',
+          duration: 5000,
+        });
+      }
     } catch (e: any) {
       useFetchErrorHandler('Pracownicy', e);
     }
@@ -159,7 +159,7 @@ onMounted(async () => {
 
 <template>
   <UForm @submit="onSubmit" :state="state" class="space-y-8">
-    <UFormField label="Data urlopu" name="email">
+    <UFormField label="Data urlopu">
       <UApp :locale="pl">
         <UCalendar
           v-model="selectedDates"
@@ -170,7 +170,7 @@ onMounted(async () => {
         />
       </UApp>
     </UFormField>
-    <UFormField label="Pracownik" name="departmentId">
+    <UFormField label="Pracownik" name="employeeId">
       <USelect
         v-model="state.employeeId"
         :items="employees"
@@ -178,7 +178,7 @@ onMounted(async () => {
         class="w-full"
       />
     </UFormField>
-    <UFormField label="Typ" name="newType">
+    <UFormField label="Typ" name="type">
       <USelect
         v-model="state.type"
         value-key="value"
