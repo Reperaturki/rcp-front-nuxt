@@ -50,6 +50,8 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
       router.replace(ROUTES.LEAVES_REQUEST_PAGE);
     } else if (sessionStore.isInRole(Roles.LEAVES_MANAGER)) {
       router.replace(ROUTES.LEAVES_MANAGMENT_PAGE);
+    } else if (sessionStore.isInRole(Roles.LEAVES_VIEWER)) {
+      router.replace(ROUTES.LEAVES_VIEW_PAGE);
     } else {
       router.replace(ROUTES.ROOT_PAGE);
     }

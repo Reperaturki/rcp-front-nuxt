@@ -6,4 +6,5 @@ export const ROUTES = {
   DASHBOARD_PAGE: '/dashboard',
   LEAVES_REQUEST_PAGE: '/leaves/request',
   LEAVES_MANAGMENT_PAGE: '/leaves/managment',
+  LEAVES_VIEW_PAGE: '/leaves/view',
 };

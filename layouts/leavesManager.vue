@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Roles } from '~/constants/roles';
+
 //******VARIABLES/STATES*********
 const toast = useToast();
 const api = useApi();
@@ -51,7 +53,10 @@ const logout = async () => {
           </nav>
         </div>
         <div class="flex-col space-x-2">
-          <div class="flex flex-col lg:hidden gap-2 mb-6 items-center">
+          <div
+            v-if="sessionStorage.isInRole(Roles.ADMIN)"
+            class="flex flex-col lg:hidden gap-2 mb-6 items-center"
+          >
             <UButton
               class="text-center"
               to="/dashboard"
@@ -98,7 +103,10 @@ const logout = async () => {
           />
         </div>
         <h1 class="text-lg font-medium">Panel administratora</h1>
-        <div class="hidden lg:flex gap-2 items-center justify-between">
+        <div
+          v-if="sessionStorage.isInRole(Roles.ADMIN)"
+          class="hidden lg:flex gap-2 items-center justify-between"
+        >
           <UButton
             class="text-center text-nowrap"
             to="/dashboard"

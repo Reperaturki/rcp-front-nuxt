@@ -28,6 +28,13 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   if (
+    to.path.includes(ROUTES.LEAVES_VIEW_PAGE) &&
+    !sessionStore.isInRole([Roles.ADMIN, Roles.LEAVES_VIEWER])
+  ) {
+    return navigateTo(ROUTES.ROOT_PAGE);
+  }
+
+  if (
     to.path.includes(ROUTES.LEAVES_REQUEST_PAGE) &&
     !sessionStore.isInRole([
       Roles.LEAVES_REQUESTER,

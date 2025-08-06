@@ -21,6 +21,9 @@ definePageMeta({
 
 const api = useApi();
 let calendarApp: any;
+const calendarKey = ref(0);
+const departments = ref<{ id: string; label: string }[]>([]);
+const selectedDepartmentId = ref<string | undefined>(undefined);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -32,7 +35,18 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
-const renderCalendar = async () => {
+const fetchDepartments = async () => {
+  const data = await api.department.getAllDepartments();
+
+  data.departments.forEach((department) => {
+    const selectItem = {
+      id: department.id,
+      label: department.name,
+    };
+    departments.value.push(selectItem);
+  });
+};
+const renderCalendarFiltered = async (departmentId?: string) => {
   const eventModal = createEventModalPlugin();
   const eventsService = createEventsServicePlugin();
 
@@ -58,17 +72,27 @@ const renderCalendar = async () => {
         calendarId: leave.type ?? LeaveTypes.VACATION,
       };
 
-      if (!leave.rejectedAt && leave.isApproved) {
+      if (
+        !leave.rejectedAt &&
+        leave.isApproved &&
+        (departmentId == null || leave.employee.department?.id === departmentId)
+      ) {
         eventsService.add(event);
+        console.log('dodaje event');
       }
+
+      calendarKey.value++;
     });
   } catch (e) {
     useFetchErrorHandler('Urlopy (kalendarz)', e);
   }
 };
-
+watch(selectedDepartmentId, () => {
+  renderCalendarFiltered(selectedDepartmentId.value);
+});
 onMounted(async () => {
-  renderCalendar();
+  fetchDepartments();
+  renderCalendarFiltered();
 });
 </script>
 
@@ -82,6 +106,13 @@ onMounted(async () => {
 
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">Kalendarz urlopów</h1>
+      <USelect
+        placeholder="Oddział firmy"
+        v-model="selectedDepartmentId"
+        value-key="id"
+        :items="departments"
+        class="w-48"
+      />
     </div>
 
     <div>
@@ -89,6 +120,7 @@ onMounted(async () => {
         <ScheduleXCalendar
           v-if="calendarApp"
           style="height: 1000px"
+          :key="calendarKey"
           :calendar-app="calendarApp"
         />
       </ClientOnly>

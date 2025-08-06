@@ -23,9 +23,9 @@ const fetchRoles = async () => {
   try {
     const result = await api.roles.getAll();
 
-    roles.value = result.roles.map((dept) => ({
-      id: dept.id,
-      label: dept.name,
+    roles.value = result.roles.map((role) => ({
+      id: role.id,
+      label: role.name,
     }));
   } catch (e: any) {
     useFetchErrorHandler('Rola', e);
