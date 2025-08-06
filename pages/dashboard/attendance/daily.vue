@@ -46,7 +46,6 @@ const dateFormatter = new DateFormatter('pl-PL', {
 });
 
 //******DATA TABLE*********
-
 const columns: TableColumn<Attendance>[] = [
   {
     accessorKey: 'id',

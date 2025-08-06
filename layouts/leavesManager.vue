@@ -50,6 +50,12 @@ const logout = async () => {
               @click="isSidebarOpen = false"
               >👾 Operacje seryjne</ULink
             >
+            <ULink
+              to="/leaves/managment/add"
+              active-class="text-primary font-semibold"
+              @click="isSidebarOpen = false"
+              >➕ Dodawanie ręczne</ULink
+            >
           </nav>
         </div>
         <div class="flex-col space-x-2">

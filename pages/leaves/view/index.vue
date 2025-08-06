@@ -15,10 +15,12 @@ import '@schedule-x/theme-default/dist/index.css';
 import { calendarColors } from '~/constants/calendarColors';
 import { LeaveTypes, LeaveTypesLabels } from '~/constants/leaveTypes';
 
+//******META*********
 definePageMeta({
   layout: 'leaves-viewer',
 });
 
+//******VARIABLES/STATES*********
 const api = useApi();
 let calendarApp: any;
 const calendarKey = ref(0);
@@ -35,16 +37,21 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
 ];
 
+//******FUNCTIONS*********
 const fetchDepartments = async () => {
-  const data = await api.department.getAllDepartments();
+  try {
+    const data = await api.department.getAllDepartments();
 
-  data.departments.forEach((department) => {
-    const selectItem = {
-      id: department.id,
-      label: department.name,
-    };
-    departments.value.push(selectItem);
-  });
+    data.departments.forEach((department) => {
+      const selectItem = {
+        id: department.id,
+        label: department.name,
+      };
+      departments.value.push(selectItem);
+    });
+  } catch (e: any) {
+    useFetchErrorHandler('Oddziały firmy', e);
+  }
 };
 const renderCalendarFiltered = async (departmentId?: string) => {
   const eventModal = createEventModalPlugin();
@@ -78,7 +85,6 @@ const renderCalendarFiltered = async (departmentId?: string) => {
         (departmentId == null || leave.employee.department?.id === departmentId)
       ) {
         eventsService.add(event);
-        console.log('dodaje event');
       }
 
       calendarKey.value++;
