@@ -1,5 +1,9 @@
+<script setup>
+import { pl } from '@nuxt/ui/locale';
+</script>
+
 <template>
-  <UApp>
+  <UApp :locale="pl">
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

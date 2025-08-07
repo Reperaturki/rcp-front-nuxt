@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { BreadcrumbItem, TableColumn } from '#ui/types';
-import { pl } from '@nuxt/ui/locale';
 import { FetchError } from 'ofetch';
 import {
   LeaveTypes,
@@ -160,14 +159,13 @@ onMounted(async () => {
         class="flex flex-col gap-6 min-w-1/2 overflow-hidden bg-zinc-50 dark:bg-zinc-800 p-10 rounded-xl shadow animate-fade-in-up"
       >
         <UFormField label="Data urlopu">
-          <UApp :locale="pl">
-            <UCalendar
-              v-model="selectedDates"
-              class="p-2"
-              :number-of-months="1"
-              range
-            />
-          </UApp>
+          <UCalendar
+            v-model="selectedDates"
+            class="p-2"
+            :week-starts-on="0"
+            :number-of-months="1"
+            range
+          />
         </UFormField>
 
         <UFormField label="Pracownik" name="employeeId">

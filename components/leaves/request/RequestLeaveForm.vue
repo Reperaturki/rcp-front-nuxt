@@ -158,17 +158,20 @@ onMounted(async () => {
 </script>
 
 <template>
-  <UForm @submit="onSubmit" :state="state" class="space-y-8">
+  <UForm
+    @submit="onSubmit"
+    :state="state"
+    class="flex flex-col w-full gap-4 md:w-1/2"
+  >
     <UFormField label="Data urlopu">
-      <UApp :locale="pl">
-        <UCalendar
-          v-model="selectedDates"
-          class="p-2"
-          :min-value="currentDateFormatted"
-          :number-of-months="2"
-          range
-        />
-      </UApp>
+      <UCalendar
+        v-model="selectedDates"
+        class="p-2"
+        :min-value="currentDateFormatted"
+        :week-starts-on="0"
+        :number-of-months="1"
+        range
+      />
     </UFormField>
     <UFormField label="Pracownik" name="employeeId">
       <USelect
