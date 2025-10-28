@@ -118,7 +118,13 @@ const columns: TableColumn<Attendance>[] = [
 ];
 
 //******FUNCTIONS*********
-watch(selectedDate, () => loadReads(selectedDate.value));
+watch(selectedDate, async (newValue, oldValue) => {
+  if (!newValue) {
+    selectedDate.value = oldValue;
+    return;
+  }
+  await loadReads(selectedDate.value);
+});
 const loadReads = async (date: CalendarDate | null) => {
   isLoading.value = true;
   dataForTable.value = [];
@@ -167,6 +173,8 @@ onMounted(async () => {
       Number(route.query.date?.slice(5, 7)),
       Number(route.query.date?.slice(8))
     );
+  } else {
+    selectedDate.value = today('Europe/Warsaw');
   }
 });
 </script>
