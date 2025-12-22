@@ -192,3 +192,14 @@ export const GenerateMonthlyReportOptimaSchema = z.object({
 export type GenerateMonthlyReportOptimaRequest = z.infer<
   typeof GenerateMonthlyReportOptimaSchema
 >;
+
+export const GetAllLeavesSchema = z.object({
+  limit: z
+    .number()
+    .min(50, 'Minimal limit is 50')
+    .max(200, 'Maximal limit is 200')
+    .optional(),
+  offset: z.number().min(0, 'Minimal offest is 0').optional(),
+});
+
+export type GetAllLeavesRequest = z.infer<typeof GetAllLeavesSchema>;

@@ -65,7 +65,7 @@ const renderCalendarFiltered = async (departmentId?: string) => {
   });
 
   try {
-    const data = await api.leave.getAll();
+    const data = await api.leave.getAll({});
 
     data.leaves.forEach((leave) => {
       const event: CalendarEventExternal = {

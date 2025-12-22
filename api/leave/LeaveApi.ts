@@ -14,6 +14,7 @@ import type {
   GetLeaveByIdRequest,
   AddLeaveRequest,
   UpdateLeaveAdminRequest,
+  GetAllLeavesRequest,
 } from '../../types/schemas/leave';
 
 export default class LeaveApi extends BaseApi {
@@ -33,10 +34,14 @@ export default class LeaveApi extends BaseApi {
     });
   }
 
-  getAll() {
+  getAll(data: GetAllLeavesRequest) {
     return this._restClient.clientSideFetch<GetAllLeavesResponse>('/', {
       method: 'GET',
       credentials: 'include',
+      query: {
+        limit: data.limit,
+        offset: data.offset,
+      },
     });
   }
 
