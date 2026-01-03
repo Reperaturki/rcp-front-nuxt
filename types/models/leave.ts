@@ -1,4 +1,4 @@
-import type { JsonValue } from '@prisma/client/runtime/library';
+import type { JsonValue } from "@prisma/client/runtime/library";
 
 export interface RequestForLeaveResponse {
   id: string;
@@ -110,4 +110,27 @@ export interface UpdateLeaveAdminResponse {
   };
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface GetAllLeavesForMonthResponse {
+  leaves: {
+    id: string;
+    startDate: Date;
+    endDate: Date;
+    isApproved: boolean;
+    metadata?: JsonValue;
+    type: string | null;
+    employee: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      department: {
+        id: string;
+        name: string;
+      } | null;
+    };
+    createdAt: Date;
+    updatedAt: Date;
+    rejectedAt: Date | null;
+  }[];
 }
