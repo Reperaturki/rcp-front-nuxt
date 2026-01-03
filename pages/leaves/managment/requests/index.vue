@@ -18,6 +18,9 @@ type Leaves = {
   rejectedAt: Date | null;
 };
 const { filterArrayOrdered } = useFilterArray<Leaves>();
+const page = ref<number>(1);
+const total = ref<number>(100);
+const limit = ref<number>(10);
 const UBadge = resolveComponent('UBadge');
 const leaves = ref<Leaves[]>([]);
 const filteredLeaves = ref<Leaves[]>([]);
@@ -210,12 +213,20 @@ watch(searchQuery, () => {
     searchQuery
   );
 });
+watch(page, async () => {
+  await loadLeaves();
+});
 const loadLeaves = async () => {
   isLoading.value = true;
   leaves.value = [];
 
   try {
-    const data = await api.leave.getAll();
+    const data = await api.leave.getAll({
+      limit: limit.value,
+      offset: (page.value - 1) * limit.value,
+    });
+
+    leaves.value = [];
 
     data.leaves.forEach((leave) => {
       leaves.value.push(leave);
@@ -328,6 +339,9 @@ onMounted(async () => {
             />
           </div>
         </UCard>
+        <div class="pt-5 w-full flex items-center justify-center">
+          <UPagination v-model:page="page" :total="total" :items-per-page="limit" />
+        </div>
       </div>
     </div>
   </div>
