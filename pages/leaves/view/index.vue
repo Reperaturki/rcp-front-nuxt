@@ -1,41 +1,44 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import type { BreadcrumbItem } from '#ui/types';
-import { createEventModalPlugin } from '@schedule-x/event-modal';
-import { createEventsServicePlugin } from '@schedule-x/events-service';
-import { ScheduleXCalendar } from '@schedule-x/vue';
+import { ref, onMounted } from "vue";
+import type { BreadcrumbItem } from "#ui/types";
+import { createEventModalPlugin } from "@schedule-x/event-modal";
+import { createEventsServicePlugin } from "@schedule-x/events-service";
+import { ScheduleXCalendar } from "@schedule-x/vue";
 import {
   createCalendar,
   createViewMonthAgenda,
   createViewMonthGrid,
   createViewDay,
   type CalendarEventExternal,
-} from '@schedule-x/calendar';
-import '@schedule-x/theme-default/dist/index.css';
-import { calendarColors } from '~/constants/calendarColors';
-import { LeaveTypes, LeaveTypesLabels } from '~/constants/leaveTypes';
+} from "@schedule-x/calendar";
+import "@schedule-x/theme-default/dist/index.css";
+import { calendarColors } from "~/constants/calendarColors";
+import { LeaveTypes, LeaveTypesLabels } from "~/constants/leaveTypes";
 
 //******META*********
 definePageMeta({
-  layout: 'leaves-viewer',
+  layout: "leaves-viewer",
 });
 
 //******VARIABLES/STATES*********
 const api = useApi();
 let calendarApp: any;
-const calendarKey = ref(0);
+let eventsService: ReturnType<typeof createEventsServicePlugin>;
 const departments = ref<{ id: string; label: string }[]>([]);
 const selectedDepartmentId = ref<string | undefined>(undefined);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
-    label: 'Panel administracyjny',
-    to: '/leaves/view',
+    label: "Panel administracyjny",
+    to: "/leaves/view",
   },
   {
-    label: 'Kalendarz urlopów',
-    to: '/leaves/view',
+    label: "Kalendarz urlopów",
+    to: "/leaves/view",
   },
 ];
+const currentDate = new Date();
+const activeYear = ref(currentDate.getFullYear());
+const activeMonth = ref(currentDate.getMonth() + 1);
 
 //******FUNCTIONS*********
 const fetchDepartments = async () => {
@@ -50,55 +53,69 @@ const fetchDepartments = async () => {
       departments.value.push(selectItem);
     });
   } catch (e: any) {
-    useFetchErrorHandler('Oddziały firmy', e);
+    useFetchErrorHandler("Oddziały firmy", e);
   }
 };
-const renderCalendarFiltered = async (departmentId?: string) => {
+const initCalendar = () => {
   const eventModal = createEventModalPlugin();
-  const eventsService = createEventsServicePlugin();
+  eventsService = createEventsServicePlugin();
 
   calendarApp = createCalendar({
     views: [createViewMonthGrid(), createViewMonthAgenda(), createViewDay()],
     plugins: [eventModal, eventsService],
     calendars: calendarColors,
-    locale: 'pl-PL',
+    locale: "pl-PL",
+    callbacks: {
+      onSelectedDateUpdate(date: string) {
+        const [y, m] = date.split("-").map(Number);
+        activeYear.value = y;
+        activeMonth.value = m;
+        loadEvents();
+      },
+    },
+  });
+};
+const loadEvents = async () => {
+  const eventList: CalendarEventExternal[] = eventsService.getAll();
+
+  eventList.forEach((event) => {
+    eventsService.remove(event.id);
   });
 
-  try {
-    const data = await api.leave.getAll();
+  const data = await api.leave.getAllForMonth({
+    year: activeYear.value,
+    month: activeMonth.value,
+  });
 
-    data.leaves.forEach((leave) => {
-      const event: CalendarEventExternal = {
-        id: leave.id,
-        title: `Urlop ${leave.employee.firstName} ${leave.employee.lastName}`,
-        description: `Typ urlopu: ${
-          LeaveTypesLabels[leave.type as LeaveTypes] ?? 'Nieznany typ'
-        }`,
-        start: new Date(leave.startDate).toISOString().slice(0, 10),
-        end: new Date(leave.endDate).toISOString().slice(0, 10),
-        calendarId: leave.type ?? LeaveTypes.VACATION,
-      };
+  data.leaves.forEach((leave) => {
+    if (
+      leave.rejectedAt ||
+      !leave.isApproved ||
+      (selectedDepartmentId.value &&
+        leave.employee.department?.id !== selectedDepartmentId.value)
+    ) {
+      return;
+    }
 
-      if (
-        !leave.rejectedAt &&
-        leave.isApproved &&
-        (departmentId == null || leave.employee.department?.id === departmentId)
-      ) {
-        eventsService.add(event);
-      }
-
-      calendarKey.value++;
+    eventsService.add({
+      id: leave.id,
+      title: `Urlop ${leave.employee.firstName} ${leave.employee.lastName}`,
+      description: `Typ urlopu: ${
+        LeaveTypesLabels[leave.type as LeaveTypes] ?? "Nieznany typ"
+      }`,
+      start: new Date(leave.startDate).toISOString().slice(0, 10),
+      end: new Date(leave.endDate).toISOString().slice(0, 10),
+      calendarId: leave.type ?? LeaveTypes.VACATION,
     });
-  } catch (e) {
-    useFetchErrorHandler('Urlopy (kalendarz)', e);
-  }
+  });
 };
 watch(selectedDepartmentId, () => {
-  renderCalendarFiltered(selectedDepartmentId.value);
+  loadEvents();
 });
 onMounted(async () => {
-  fetchDepartments();
-  renderCalendarFiltered();
+  initCalendar();
+  await fetchDepartments();
+  await loadEvents();
 });
 </script>
 
@@ -126,7 +143,6 @@ onMounted(async () => {
         <ScheduleXCalendar
           v-if="calendarApp"
           style="height: 1000px"
-          :key="calendarKey"
           :calendar-app="calendarApp"
         />
       </ClientOnly>

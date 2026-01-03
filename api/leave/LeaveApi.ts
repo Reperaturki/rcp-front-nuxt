@@ -54,16 +54,6 @@ export default class LeaveApi extends BaseApi {
     );
   }
 
-  getAllForMonth(data: GetAllLeavesForMonthRequest) {
-    return this._restClient.clientSideFetch<GetAllLeavesResponse>(
-      `/for-month/${data.year}/${data.month}`,
-      {
-        method: "GET",
-        credentials: "include",
-      }
-    );
-  }
-
   getById(data: GetLeaveByIdRequest) {
     return this._restClient.clientSideFetch<GetLeaveByIdResponse>(
       `${data.leaveId}`,
