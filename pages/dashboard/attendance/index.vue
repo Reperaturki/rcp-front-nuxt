@@ -26,6 +26,7 @@ const toast = useToast();
 const UButton = resolveComponent('UButton');
 const UDropdownMenu = resolveComponent('UDropdownMenu');
 const router = useRouter();
+const route = useRoute();
 const employees = ref<any[]>([]);
 const employeesSelectItems = ref<any[]>([]);
 const selectedEmployeeId = ref<string | null>(null);
@@ -305,6 +306,23 @@ const seeMonthlyReport = () => {
     },
   });
 };
+const addAttendance = () => {
+  router.push({
+    path: '/dashboard/attendance/add-attendance',
+    query: {
+      employeeId: selectedEmployeeId.value,
+      cardKey: employees.value.find(
+        (employee) => employee.id === selectedEmployeeId.value
+      )?.cards[0].key,
+      employeeFirstName: employees.value.find(
+        (employee) => employee.id === selectedEmployeeId.value
+      )?.firstName,
+      employeeLastName: employees.value.find(
+        (employee) => employee.id === selectedEmployeeId.value
+      )?.lastName,
+    },
+  });
+};
 watch(selectedEmployeeId, fetchAttendance);
 watch(limit, async (oldValue, newValue) => {
   if (oldValue === newValue) return;
@@ -318,6 +336,10 @@ watch(page, async (oldValue, newValue) => {
 });
 onMounted(async () => {
   await fetchEmployees();
+
+  if (route.query.employeeId && typeof route.query.employeeId === 'string') {
+    selectedEmployeeId.value = route.query.employeeId;
+  }
 });
 </script>
 
@@ -330,12 +352,10 @@ onMounted(async () => {
     </UBreadcrumb>
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">Obecności pracowników</h1>
-      <UButton
-        color="primary"
-        label="Zobacz raport"
-        v-if="selectedEmployeeId && total > 0"
-        @click="seeMonthlyReport"
-      />
+      <div class="flex items-center gap-2" v-if="selectedEmployeeId && total > 0">
+        <UButton color="primary" label="Zobacz raport" @click="seeMonthlyReport" />
+        <UButton label="Dodaj obecność" color="success" @click="addAttendance" />
+      </div>
     </div>
 
     <!-- Wybór pracownika -->
@@ -374,17 +394,6 @@ onMounted(async () => {
 
     <!-- Tabela obecności -->
     <div class="flex flex-col flex-1 w-full" v-if="attendance.length">
-      <!-- <div class="flex px-4 py-3.5 border-b border-(--ui-border-accented)">
-        <UInput
-          :model-value="table?.tableApi?.getColumn('date')?.getFilterValue() as string"
-          class="max-w-sm"
-          :ui="{ root: 'bg-zinc-50 dark:bg-zinc-800' }"
-          placeholder="Filtruj daty"
-          @update:model-value="
-            table?.tableApi?.getColumn('date')?.setFilterValue($event)
-          "
-        />
-      </div> -->
       <UCard class="bg-zinc-100 dark:bg-zinc-800">
         <UTable
           ref="table"

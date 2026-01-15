@@ -113,7 +113,15 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
       duration: 3000,
     });
 
-    router.back();
+    const employeeId =
+      typeof route.query.employeeId === 'string'
+        ? route.query.employeeId
+        : undefined;
+    if (employeeId) {
+      router.push(`/dashboard/attendance?employeeId=${employeeId}`);
+    } else {
+      router.back();
+    }
   } catch (e: any) {
     useFetchErrorHandler('Obecność pracownika', e);
   } finally {

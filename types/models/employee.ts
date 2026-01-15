@@ -8,6 +8,10 @@ export interface GetAllEmployeesResponse {
       id: string;
       name: string;
     } | null;
+    cards: {
+      id: string;
+      key: string;
+    }[];
     metadata?: Record<string, any>;
     createdAt: Date;
     updatedAt: Date;

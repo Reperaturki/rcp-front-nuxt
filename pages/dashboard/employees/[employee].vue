@@ -176,12 +176,6 @@ onMounted(async () => {
             />
           </template>
         </UModal>
-        <UButton
-          v-if="employee.cards.length > 0"
-          :to="`/dashboard/employees/add-attendance?cardKey=${employee.cards[0].key}&employeeFirstName=${employee.firstName}&employeeLastName=${employee.lastName}&employeeId=${employee.id}`"
-          label="Dodaj obecność"
-          color="success"
-        />
       </div>
     </div>
 
