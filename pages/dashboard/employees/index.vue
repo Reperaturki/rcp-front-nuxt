@@ -24,11 +24,7 @@ const { filterArrayOrdered } = useFilterArray<Employee>();
 const api = useApi();
 const toast = useToast();
 const router = useRouter();
-const page = ref<number>(1);
 const total = ref<number>(0);
-const limit = ref<number>(100);
-const orderBy = ref<string | undefined>();
-const orderBySorting = ref<string | undefined>();
 const searchQuery = ref<string>('');
 const employees = ref<Employee[]>([]);
 const filteredEmployees = ref<Employee[]>([]);
@@ -153,16 +149,11 @@ watch(searchQuery, () => {
 });
 const getEmployees = async () => {
   try {
-    const result = await api.employee.getAll({
-      limit: limit.value,
-      offset: (page.value - 1) * limit.value,
-      orderBy: orderBy.value,
-      sort: orderBySorting.value,
-    });
+    const result = await api.employee.getAll({});
 
     employees.value = result.employees || [];
     filteredEmployees.value = employees.value;
-    total.value = Math.ceil(result.count / limit.value);
+    total.value = result.count;
   } catch (e: any) {
     useFetchErrorHandler('Pracownicy', e);
   }
@@ -204,9 +195,6 @@ onMounted(async () => {
           :columns
           :data="filteredEmployees"
       /></UCard>
-      <div class="pt-5 w-full flex items-center justify-center">
-        <UPagination v-model:page="page" :total="total" :items-per-page="limit" />
-      </div>
     </div>
     <div v-else>Brak pracowników</div>
   </div>

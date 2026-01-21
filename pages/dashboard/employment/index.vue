@@ -19,9 +19,6 @@ type Employment = {
 const api = useApi();
 const employmentTypes = ref<any[]>([]);
 const isLoading = ref(true);
-const page = ref<number>(1);
-const total = ref<number>(0);
-const limit = ref<number>(100);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -150,15 +147,6 @@ onMounted(async () => {
           :data="employmentTypes"
         />
       </UCard>
-
-      <div class="pt-5 w-full flex items-center justify-center">
-        <UPagination v-model:page="page" :total="total" :items-per-page="limit" />
-      </div>
-
-      <div class="space-y-2">
-        <h2 class="text-lg font-bold">Rekordów na stronie</h2>
-        <USelect :items="[50, 100, 150, 200]" v-model="limit" />
-      </div>
     </div>
   </div>
 </template>

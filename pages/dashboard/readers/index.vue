@@ -14,11 +14,7 @@ type Reader = {
 };
 const api = useApi();
 const readers = ref<any[]>([]);
-const page = ref<number>(1);
 const total = ref<number>(0);
-const limit = ref<number>(100);
-const orderBy = ref<string | undefined>();
-const orderBySorting = ref<string | undefined>();
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -91,12 +87,7 @@ const columns: TableColumn<Reader>[] = [
 //******FUNCTIONS*********
 const fetchReaders = async () => {
   try {
-    const result = await api.cardReader.list({
-      limit: limit.value,
-      offset: (page.value - 1) * limit.value,
-      orderBy: orderBy.value,
-      sort: orderBySorting.value,
-    });
+    const result = await api.cardReader.list({ });
     readers.value = result.readers;
     total.value = result.count;
   } catch (e: any) {
@@ -131,15 +122,6 @@ onMounted(async () => {
           :data="readers"
         />
       </UCard>
-
-      <div class="pt-5 w-full flex items-center justify-center">
-        <UPagination v-model:page="page" :total="total" :items-per-page="limit" />
-      </div>
-
-      <div class="space-y-2">
-        <h2 class="text-lg font-bold">Rekordów na stronie</h2>
-        <USelect :items="[50, 100, 150, 200]" v-model="limit" />
-      </div>
     </div>
   </div>
 </template>
