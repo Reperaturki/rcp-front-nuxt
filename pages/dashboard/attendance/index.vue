@@ -334,8 +334,13 @@ onMounted(async () => {
     </UBreadcrumb>
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">Obecności pracowników</h1>
-      <div class="flex items-center gap-2" v-if="selectedEmployeeId && total > 0">
-        <UButton color="primary" label="Zobacz raport" @click="seeMonthlyReport" />
+      <div class="flex items-center gap-2" v-if="selectedEmployeeId">
+        <UButton
+          color="primary"
+          label="Zobacz raport"
+          v-if="total > 0"
+          @click="seeMonthlyReport"
+        />
         <UButton label="Dodaj obecność" color="success" @click="addAttendance" />
       </div>
     </div>
