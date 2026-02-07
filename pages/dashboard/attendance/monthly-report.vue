@@ -300,22 +300,29 @@ onMounted(async () => {
       <div class="flex flex-col space-y-4">
         <div class="flex space-x-4">
           <UButton
-            class="grow"
+            class="flex grow justify-center"
             label="Pobierz zestawienie [CSV]"
             @click="downloadCsvReport"
           />
           <UButton
-            class="grow"
+            class="flex grow justify-center"
             label="Pobierz zestawienie [PDF]"
             @click="downloadPdfReport"
           />
         </div>
 
-        <UButton
-          class="flex justify-center"
-          label="Pobierz listę obecności [PDF]"
-          @click="downloadAttendanceList"
-        ></UButton>
+        <div class="flex space-x-4">
+          <UButton
+            class="flex grow justify-center"
+            label="Pobierz listę obecności [PDF]"
+            @click="downloadAttendanceList"
+          ></UButton>
+          <UButton
+            class="flex grow justify-center"
+            label="Pobierz podsumowanie [JSON]"
+            @click="downloadAttendanceList"
+          ></UButton>
+        </div>
       </div>
     </div>
 
