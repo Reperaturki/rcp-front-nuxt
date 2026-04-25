@@ -9,6 +9,7 @@ type Reader = {
   id: string;
   name: string;
   type: string;
+  readerIp: string | null;
   metadata?: Record<string, any>;
   createdAt: Date;
 };
@@ -69,6 +70,11 @@ const columns: TableColumn<Reader>[] = [
         ? 'WYJŚCIOWY'
         : 'OBUSTRONNY';
     },
+  },
+  {
+    accessorKey: 'readerIp',
+    header: 'Adres IP',
+    cell: ({ row }) => row.getValue('readerIp') || '-',
   },
   {
     accessorKey: 'createdAt',

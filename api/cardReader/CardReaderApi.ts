@@ -4,6 +4,7 @@ import {
   type GetAllCardReadersResponse,
   type DeleteCardReaderResponse,
   type GetCardReaderByIdResponse,
+  type RestartCardReaderResponse,
   type UpdateCardReaderResponse,
 } from '../../types/models/cardReader';
 import type {
@@ -11,6 +12,7 @@ import type {
   DeleteCardReaderRequest,
   GetAllReadersRequest,
   GetCardReaderByIdRequest,
+  RestartCardReaderRequest,
   UpdateCardReaderRequest,
 } from '../../types/schemas/cardReader';
 
@@ -63,6 +65,17 @@ export default class CardReader extends BaseApi {
       {
         method: 'DELETE',
         credentials: 'include',
+      }
+    );
+  }
+
+  restart(data: RestartCardReaderRequest) {
+    return this._restClient.clientSideFetch<RestartCardReaderResponse>(
+      'restart',
+      {
+        method: 'POST',
+        credentials: 'include',
+        body: data,
       }
     );
   }

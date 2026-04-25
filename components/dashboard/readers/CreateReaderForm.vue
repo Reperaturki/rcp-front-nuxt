@@ -4,7 +4,6 @@ import {
   CreateCardReaderSchema,
   type CreateCardReaderRequest,
 } from '~/types/schemas/cardReader';
-import { FetchError } from 'ofetch';
 
 //******HOOKS*********
 const api = useApi();
@@ -32,6 +31,7 @@ const allowedTypes = ref([
 const state = reactive<Partial<CreateCardReaderRequest>>({
   name: '',
   type: '',
+  readerIp: '',
 });
 
 //******FUNCTIONS*********
@@ -46,6 +46,7 @@ const onSubmit = async (event: FormSubmitEvent<CreateCardReaderRequest>) => {
     await api.cardReader.create({
       name: event.data.name,
       type: event.data.type,
+      readerIp: event.data.readerIp,
     });
 
     toast.add({
@@ -83,6 +84,10 @@ const onSubmit = async (event: FormSubmitEvent<CreateCardReaderRequest>) => {
 
         <UFormField label="Typ" name="type">
           <USelect class="w-full" v-model="state.type" :items="allowedTypes" />
+        </UFormField>
+
+        <UFormField label="Adres IP" name="readerIp">
+          <UInput class="w-full" v-model="state.readerIp" type="text" />
         </UFormField>
 
         <div class="pt-2">

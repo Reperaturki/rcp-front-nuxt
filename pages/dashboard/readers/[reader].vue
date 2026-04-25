@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { BreadcrumbItem, FormSubmitEvent } from '#ui/types';
-import { FetchError } from 'ofetch';
 import {
+  RestartCardReaderSchema,
   UpdateCardReaderSchema,
   type UpdateCardReaderRequest,
 } from '~/types/schemas/cardReader';
@@ -15,6 +15,7 @@ const readerId = route.params.reader as string;
 const api = useApi();
 const reader = ref<any>(null);
 const isLoading = ref(true);
+const isRestarting = ref(false);
 const editable = ref(false);
 const router = useRouter();
 const toast = useToast();
@@ -46,13 +47,17 @@ const updateReaderState = reactive<UpdateCardReaderRequest>({
   readerId: readerId,
   name: '',
   type: 'ENTRY',
+  readerIp: '',
 });
+const canRestartReader = computed(
+  () => RestartCardReaderSchema.safeParse({ readerIp: updateReaderState.readerIp }).success
+);
 
 //******FUNCTIONS*********
 const fetchReader = async () => {
   try {
     reader.value = await api.cardReader.getById({ readerId });
-    breadcrumbItems.push({
+    breadcrumbItems.splice(2, breadcrumbItems.length - 2, {
       label: `${reader.value.name}`,
       to: `/dashboard/readers/${reader.value.id}`,
     });
@@ -60,6 +65,7 @@ const fetchReader = async () => {
 
     updateReaderState.name = reader.value.name;
     updateReaderState.type = reader.value.type;
+    updateReaderState.readerIp = reader.value.readerIp || '';
   } catch (e: any) {
     useFetchErrorHandler('Czytnik', e);
   }
@@ -82,8 +88,36 @@ const deleteReader = async () => {
 const cancelEdit = () => {
   updateReaderState.name = reader.value.name;
   updateReaderState.type = reader.value.type;
+  updateReaderState.readerIp = reader.value.readerIp || '';
 
   editable.value = false;
+};
+const restartReader = async () => {
+  if (!canRestartReader.value) {
+    toast.add({
+      title: 'Niepoprawny adres IP',
+      description: 'Uzupełnij poprawny adres IP czytnika przed restartem.',
+      color: 'error',
+      duration: 3000,
+    });
+    return;
+  }
+
+  try {
+    isRestarting.value = true;
+    await api.cardReader.restart({ readerIp: updateReaderState.readerIp });
+
+    toast.add({
+      title: 'Sukces',
+      description: 'Polecenie restartu czytnika zostało wysłane.',
+      color: 'success',
+      duration: 3000,
+    });
+  } catch (e: any) {
+    useFetchErrorHandler('Czytnik', e);
+  } finally {
+    isRestarting.value = false;
+  }
 };
 const onSubmit = async (event: FormSubmitEvent<UpdateCardReaderRequest>) => {
   event.preventDefault();
@@ -92,6 +126,7 @@ const onSubmit = async (event: FormSubmitEvent<UpdateCardReaderRequest>) => {
       readerId: updateReaderState.readerId,
       name: updateReaderState.name,
       type: updateReaderState.type,
+      readerIp: updateReaderState.readerIp,
     });
 
     editable.value = false;
@@ -122,22 +157,48 @@ onMounted(async () => {
     </UBreadcrumb>
     <div class="flex justify-between">
       <h1 class="text-2xl font-bold">Szczegóły czytnika</h1>
-      <UModal
-        title="Usuwanie czytnika"
-        description="Czy napewno chcesz usunąć czytnik?"
-        :dismissible="false"
-      >
-        <UButton label="Usuń czytnik" color="error" />
-
-        <template #footer>
+      <div class="flex gap-2">
+        <UModal
+          title="Restart czytnika"
+          description="Czy na pewno chcesz zrestartować czytnik?"
+          :dismissible="false"
+        >
           <UButton
-            label="Usuń czytnik"
-            icon="i-heroicons-x-mark"
-            color="error"
-            @click="deleteReader"
+            label="Zrestartuj czytnik"
+            icon="i-lucide-rotate-cw"
+            color="warning"
+            :loading="isRestarting"
+            :disabled="!canRestartReader"
           />
-        </template>
-      </UModal>
+
+          <template #footer>
+            <UButton
+              label="Zrestartuj czytnik"
+              icon="i-lucide-rotate-cw"
+              color="warning"
+              :loading="isRestarting"
+              :disabled="!canRestartReader"
+              @click="restartReader"
+            />
+          </template>
+        </UModal>
+        <UModal
+          title="Usuwanie czytnika"
+          description="Czy na pewno chcesz usunąć czytnik?"
+          :dismissible="false"
+        >
+          <UButton label="Usuń czytnik" color="error" />
+
+          <template #footer>
+            <UButton
+              label="Usuń czytnik"
+              icon="i-heroicons-x-mark"
+              color="error"
+              @click="deleteReader"
+            />
+          </template>
+        </UModal>
+      </div>
     </div>
 
     <UCard class="bg-zinc-100 dark:bg-zinc-800">
@@ -181,6 +242,14 @@ onMounted(async () => {
             :disabled="!editable"
             value-key="value"
             :items="allowedTypes"
+            :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
+            :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"
+          />
+        </UFormField>
+        <UFormField label="Adres IP" name="readerIp">
+          <UInput
+            v-model="updateReaderState.readerIp"
+            :disabled="!editable"
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
             :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"
           />
