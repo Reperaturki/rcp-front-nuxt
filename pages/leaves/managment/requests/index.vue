@@ -24,6 +24,8 @@ const { filterArrayOrdered } = useFilterArray<Leaves>();
 const UBadge = resolveComponent("UBadge");
 const leaves = ref<Leaves[]>([]);
 const filteredLeaves = ref<Leaves[]>([]);
+const printedLeavesStorageKey = "leaves:printed-request-ids";
+const printedLeaveIds = ref<string[]>([]);
 const api = useApi();
 const toast = useToast();
 const isLoading = ref<boolean>(false);
@@ -134,6 +136,10 @@ const columns: TableColumn<Leaves>[] = [
     },
   },
   {
+    id: "isPrinted",
+    header: "Czy wydrukowano?",
+  },
+  {
     id: "actions",
     header: "Działania",
     meta: {
@@ -209,6 +215,40 @@ const columns: TableColumn<Leaves>[] = [
 ];
 
 //******FUNCTIONS*********
+const loadPrintedLeaveIds = () => {
+  try {
+    const storedIds: unknown = JSON.parse(
+      localStorage.getItem(printedLeavesStorageKey) ?? "[]"
+    );
+    if (!Array.isArray(storedIds)) {
+      throw new Error("Invalid printed leave IDs");
+    }
+    printedLeaveIds.value = storedIds.filter(
+      (id): id is string => typeof id === "string"
+    );
+  } catch {
+    toast.add({
+      title: "Nie udało się odczytać oznaczeń wydruku",
+      color: "error",
+    });
+  }
+};
+const setLeavePrinted = (leaveId: string, isPrinted: boolean) => {
+  const updatedIds = printedLeaveIds.value.filter((id) => id !== leaveId);
+  if (isPrinted) {
+    updatedIds.push(leaveId);
+  }
+
+  try {
+    localStorage.setItem(printedLeavesStorageKey, JSON.stringify(updatedIds));
+    printedLeaveIds.value = updatedIds;
+  } catch {
+    toast.add({
+      title: "Nie udało się zapisać oznaczenia wydruku",
+      color: "error",
+    });
+  }
+};
 const setNewDate = async (month: number) => {
   const newDate = new Date(currentDate.value);
   newDate.setMonth(month);
@@ -316,6 +356,7 @@ const downloadLeaveRequestDOC = async (leaveId: string) => {
   }
 };
 onMounted(async () => {
+  loadPrintedLeaveIds();
   await loadLeaves(
     currentDate.value.getFullYear(),
     currentDate.value.getMonth() + 1
@@ -366,7 +407,15 @@ onMounted(async () => {
               :ui="{ thead: 'bg-zinc-50 dark:bg-zinc-950' }"
               :data="filteredLeaves"
               :columns="columns"
-            />
+            >
+              <template #isPrinted-cell="{ row }">
+                <UCheckbox
+                  :model-value="printedLeaveIds.includes(row.original.id)"
+                  :aria-label="`Czy wydrukowano wniosek: ${row.original.employee.firstName} ${row.original.employee.lastName}?`"
+                  @update:model-value="setLeavePrinted(row.original.id, $event === true)"
+                />
+              </template>
+            </UTable>
           </div>
         </UCard>
         <div class="pt-5 w-full flex items-center justify-center"></div>
