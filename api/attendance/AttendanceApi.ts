@@ -1,5 +1,6 @@
 import BaseApi from '../common/BaseApi';
 import type {
+  BulkAttendanceResponse,
   GetAttendanceForDateResponse,
   GetUnregisteredCardReadsResponse,
   RegisterAttendanceResponse,
@@ -11,6 +12,7 @@ import type {
   GenerateMonthlyReportResponse,
 } from '~/types/models/attendance';
 import type {
+  BulkAttendanceRequest,
   DeleteAttendanceRequest,
   GetAttendanceForDateRequest,
   RegisterAttendanceRequest,
@@ -22,6 +24,24 @@ import type {
 } from '~/types/schemas/attendance';
 
 export default class AttendanceApi extends BaseApi {
+  getEmptyDays(from: string, to: string, signal: AbortSignal) {
+    return this._restClient.clientSideFetch<Record<string, number>>('/empty-days', {
+      method: 'GET',
+      credentials: 'include',
+      query: { from, to },
+      signal,
+    });
+  }
+
+  bulkFill(data: BulkAttendanceRequest) {
+    return this._restClient.clientSideFetch<BulkAttendanceResponse>('/bulk-fill', {
+      method: 'POST',
+      credentials: 'include',
+      body: data,
+      timeout: 65000,
+    });
+  }
+
   registerEmployeeAttendance(attendanceData: RegisterAttendanceRequest) {
     return this._restClient.clientSideFetch<RegisterAttendanceResponse>(`/read`, {
       method: 'POST',

@@ -2,6 +2,7 @@
 import type { BreadcrumbItem } from '@nuxt/ui/.';
 import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
+import BulkAttendanceForm from '~/components/dashboard/employees/BulkAttendanceForm.vue';
 //******META*********
 definePageMeta({
     layout: 'admin',
@@ -190,8 +191,9 @@ const downloadSummaryForEveryone = async () => {
                 <span class="mx-2 text-(--ui-text-muted)">/</span>
             </template>
         </UBreadcrumb>
-        <div class="flex justify-between">
+        <div class="flex flex-wrap gap-4 justify-between">
             <h1 class="text-2xl font-bold">Operacje seryjne</h1>
+            <BulkAttendanceForm :month="currentDate" />
         </div>
     </div>
 

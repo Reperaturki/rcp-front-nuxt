@@ -133,3 +133,13 @@ export const GetAttendanceForDateSchema = z.object({
 });
 
 export type GetAttendanceForDateRequest = z.infer<typeof GetAttendanceForDateSchema>;
+
+export interface BulkAttendanceRequest {
+  employeeIds: string[];
+  from: string;
+  to: string;
+  minutes?: number;
+  skipEmptyDays: boolean;
+  extendExit: boolean;
+  previewId?: string;
+}

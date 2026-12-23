@@ -174,3 +174,11 @@ export interface GetAttendanceForDateResponse {
     metadata?: Record<string, any>;
   }[];
 }
+
+export interface BulkAttendanceResponse {
+  previewId: string;
+  added: number;
+  moved: number;
+  daysOff: number;
+  rows: { employee: string; date: string; description: string; skipped: boolean }[];
+}
