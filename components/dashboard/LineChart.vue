@@ -10,7 +10,7 @@ import {
   Filler,
   Tooltip,
 } from 'chart.js';
-import type { ChartEvent } from 'chart.js/dist/core/core.plugins';
+import type { ChartEvent } from 'chart.js';
 import { Line } from 'vue-chartjs';
 
 //******HOOKS*********

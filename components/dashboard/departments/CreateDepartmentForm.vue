@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '#ui/types';
-import { FetchError } from 'ofetch';
 import {
   CreateDepartmentSchema,
   type CreateDepartmentRequest,
@@ -90,7 +89,7 @@ onMounted(async () => {
         <h1 class="text-xl font-bold text-center">Dodawanie oddziału</h1>
       </template>
 
-      <UForm
+      <UForm method="post"
         :schema="CreateDepartmentSchema"
         :state="state"
         @submit="onSubmit"

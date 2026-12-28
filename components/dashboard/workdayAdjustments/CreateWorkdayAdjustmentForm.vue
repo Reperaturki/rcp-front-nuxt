@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '#ui/types';
-import { FetchError } from 'ofetch';
 import {
   type CreateAdjustmentRequest,
   CreateAdjustmentSchema,
@@ -37,7 +36,7 @@ const state = reactive<Partial<CreateAdjustmentRequest>>({
   date: date.value,
   reason: '',
   time: time.value,
-  type: typeOptions[0].value,
+  type: 'LATE_START',
 });
 
 //******DATE/TIME FORMATTING*********
@@ -90,7 +89,7 @@ const onSubmit = async (event: FormSubmitEvent<CreateAdjustmentRequest>) => {
         </h1>
       </template>
 
-      <UForm
+      <UForm method="post"
         :schema="CreateAdjustmentSchema"
         :state
         @submit="onSubmit"

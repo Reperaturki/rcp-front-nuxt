@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TableColumn, BreadcrumbItem } from '@nuxt/ui/.';
+import type { TableColumn, BreadcrumbItem } from '#ui/types';
 
 //******META*********
 definePageMeta({ layout: 'admin' });
@@ -114,7 +114,7 @@ onMounted(async () => {
       <UButton
         icon="i-lucide-building"
         label="Dodaj oddział"
-        @click="router.push('/dashboard/departments/create')"
+        @click="async () => { await router.push('/dashboard/departments/create') }"
       />
     </div>
 

@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from '@nuxt/ui/.';
+import type { FormSubmitEvent } from '#ui/types';
 import { format } from 'date-fns';
-import { pl } from '@nuxt/ui/locale';
 import { FetchError } from 'ofetch';
 import { RequestForLeaveSchema, type RequestForLeaveRequest } from '~/types/schemas/leave';
 import { today } from '@internationalized/date';
@@ -153,7 +152,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <UForm @submit="onSubmit" :state="state" class="flex flex-col w-full gap-4 md:w-1/2">
+    <UForm method="post" @submit="onSubmit" :state="state" class="flex flex-col w-full gap-4 md:w-1/2">
         <UFormField label="Data urlopu">
             <UCalendar
                 v-model="selectedDates"

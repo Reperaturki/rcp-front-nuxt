@@ -5,7 +5,6 @@ import { FetchError } from 'ofetch';
 
 //******HOOKS*********
 const api = useApi();
-const router = useRouter();
 const errorHandler = useErrorHandler();
 const selfClosingToast = useSelfClosingToast();
 const toast = useToast();
@@ -32,7 +31,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
   isLoading.value = true;
 
   try {
-    const response = await api.auth.requestPasswordReset({
+    await api.auth.requestPasswordReset({
       email: event.data.email,
     });
 
@@ -83,7 +82,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
         <h1 class="text-xl font-bold text-center">Prośba o reset hasła</h1>
       </template>
 
-      <UForm :schema :state @submit="onSubmit" class="space-y-4">
+      <UForm method="post" :schema :state @submit="onSubmit" class="space-y-4">
         <UFormField label="Email" name="email">
           <UInput class="w-full" v-model="state.email" type="email" />
         </UFormField>

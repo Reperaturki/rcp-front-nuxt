@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { FetchError } from 'ofetch';
 import type { BreadcrumbItem } from '#ui/types';
 
 //******META*********

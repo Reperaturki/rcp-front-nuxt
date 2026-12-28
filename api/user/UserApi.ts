@@ -5,7 +5,6 @@ import type {
   UpdateMeResponse,
 } from '../../types/models/user';
 import type {
-  GetMeRequest,
   GetUserByRoleRequest,
   UpdateMeRequest,
 } from '../../types/schemas/user';
@@ -13,7 +12,7 @@ import type {
 export default class UserApi extends BaseApi {
   me() {
     return this._restClient.serverSideFetch<GetMeResponse>('me', {
-      method: 'GET',
+      method: 'get',
       credentials: 'include',
     });
   }

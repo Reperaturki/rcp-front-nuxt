@@ -25,6 +25,7 @@ export const useSessionStore = defineStore('session', () => {
 
     if (fetchError) {
       if (fetchError.statusCode === 401) {
+        session.value = null;
         return;
       }
 
@@ -35,7 +36,7 @@ export const useSessionStore = defineStore('session', () => {
       return;
     }
 
-    session.value = sessionResponse.value;
+    session.value = sessionResponse.value ?? null;
   };
 
   return {

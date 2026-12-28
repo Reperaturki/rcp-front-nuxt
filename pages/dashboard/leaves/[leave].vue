@@ -16,7 +16,6 @@ definePageMeta({
 
 //******VARIABLES/STATES*********
 const route = useRoute();
-const router = useRouter();
 const api = useApi();
 const toast = useToast();
 const isLoading = ref(true);
@@ -167,14 +166,14 @@ onMounted(async () => {
           <span class="text-lg font-bold">Informacje podstawowe</span>
           <UButton
             icon="i-heroicons-pencil-square"
-            @click="editable = !editable"
+            @click="() => { editable = !editable }"
             color="primary"
           >
             Edytuj dane
           </UButton>
         </div>
       </template>
-      <UForm
+      <UForm method="post"
         :state
         @submit="onSubmit"
         :schema="UpdateLeaveAdminSchema"

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { FormSubmitEvent, BreadcrumbItem } from '#ui/types';
-import { FetchError } from 'ofetch';
 import {
   UpdateEmployeeSchema,
   type UpdateEmployeeRequest,
@@ -185,7 +184,7 @@ onMounted(async () => {
           <span class="text-lg font-bold">Informacje podstawowe</span>
           <UButton
             icon="i-heroicons-pencil-square"
-            @click="editable = !editable"
+            @click="() => { editable = !editable }"
             color="primary"
           >
             Edytuj dane
@@ -193,7 +192,7 @@ onMounted(async () => {
         </div>
       </template>
 
-      <UForm
+      <UForm method="post"
         :state="updateEmployeeState"
         :schema="UpdateEmployeeSchema"
         @submit="updateEmployee"
@@ -209,7 +208,7 @@ onMounted(async () => {
         </UFormField>
         <UFormField label="Drugie imię" name="middleName">
           <UInput
-            v-model="updateEmployeeState.middleName"
+            v-model.nullable="updateEmployeeState.middleName"
             :disabled="!editable"
             :ui="{ base: 'bg-zinc-50 dark:bg-zinc-950' }"
             :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"

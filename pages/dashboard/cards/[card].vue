@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { TableColumn, BreadcrumbItem } from '@nuxt/ui';
-import { FetchError } from 'ofetch';
 
 //******META*********
 definePageMeta({ layout: 'admin' });

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { BreadcrumbItem, TableColumn } from '#ui/types';
-import { FetchError } from 'ofetch';
 
 //******META*********
 definePageMeta({
@@ -15,7 +14,6 @@ type UnregisteredRead = {
   reason: string;
 };
 const api = useApi();
-const toast = useToast();
 const isLoading = ref<boolean>(true);
 const unregisteredReads = ref<any[]>([]);
 const breadcrumbItems: BreadcrumbItem[] = [

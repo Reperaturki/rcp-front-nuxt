@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '#ui/types';
-import { FetchError } from 'ofetch';
 import {
   CreateEmploymentTypeSchema,
   type CreateEmploymentTypeRequest,
@@ -59,7 +58,7 @@ const onSubmit = async (event: FormSubmitEvent<CreateEmploymentTypeRequest>) => 
         <h1 class="text-xl font-bold text-center">Dodawanie etatu</h1>
       </template>
 
-      <UForm
+      <UForm method="post"
         :schema="CreateEmploymentTypeSchema"
         :state
         @submit="onSubmit"

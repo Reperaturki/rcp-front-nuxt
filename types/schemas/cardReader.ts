@@ -28,7 +28,7 @@ export const CreateCardReaderSchema = z.object({
     message:
       "Typ czytnika musi być jedną z opcji: Wejściowy, Wyjściowy lub Obustronny",
   }),
-  readerIp: z.string().ip("Adres IP czytnika musi być poprawny"),
+  readerIp: z.union([z.ipv4(), z.ipv6()], { error: "Adres IP czytnika musi być poprawny" }),
 });
 
 export type CreateCardReaderRequest = z.infer<typeof CreateCardReaderSchema>;
@@ -48,7 +48,7 @@ export const UpdateCardReaderSchema = z.object({
     message:
       "Typ czytnika musi być jedną z opcji: Wejściowy, Wyjściowy lub Obustronny",
   }),
-  readerIp: z.string().ip("Adres IP czytnika musi być poprawny"),
+  readerIp: z.union([z.ipv4(), z.ipv6()], { error: "Adres IP czytnika musi być poprawny" }),
 });
 
 export type UpdateCardReaderRequest = z.infer<typeof UpdateCardReaderSchema>;
@@ -60,7 +60,7 @@ export const DeleteCardReaderSchema = z.object({
 export type DeleteCardReaderRequest = z.infer<typeof DeleteCardReaderSchema>;
 
 export const RestartCardReaderSchema = z.object({
-  readerIp: z.string().ip("Adres IP czytnika musi być poprawny"),
+  readerIp: z.union([z.ipv4(), z.ipv6()], { error: "Adres IP czytnika musi być poprawny" }),
 });
 
 export type RestartCardReaderRequest = z.infer<typeof RestartCardReaderSchema>;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { BreadcrumbItem } from '@nuxt/ui/.';
+import type { BreadcrumbItem } from '#ui/types';
 import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
 //******META*********

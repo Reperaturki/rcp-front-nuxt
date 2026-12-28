@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '#ui/types';
-import { FetchError } from 'ofetch';
 import {
   CreateEmployeeSchema,
   type CreateEmployeeRequest,
@@ -77,7 +76,7 @@ onMounted(async () => {
         <h1 class="text-xl font-bold text-center">Dodawanie pracownika</h1>
       </template>
 
-      <UForm
+      <UForm method="post"
         :schema="CreateEmployeeSchema"
         :state="state"
         @submit="onSubmit"
@@ -91,7 +90,7 @@ onMounted(async () => {
           />
         </UFormField>
         <UFormField label="Drugie imię" name="middleName">
-          <UInput class="w-full" v-model="state.middleName" type="text" />
+          <UInput class="w-full" v-model.nullable="state.middleName" type="text" />
         </UFormField>
         <UFormField label="Nazwisko" name="lastName">
           <UInput class="w-full" v-model="state.lastName" type="text" />

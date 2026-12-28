@@ -48,7 +48,6 @@ const columns: TableColumn<Holiday>[] = [
     accessorKey: 'name',
     header: 'Nazwa',
     cell: ({ row }) => {
-      const id = row.getValue('id');
       const name = row.getValue('name');
       return name;
     },

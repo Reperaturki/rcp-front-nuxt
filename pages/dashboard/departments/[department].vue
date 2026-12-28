@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import type { BreadcrumbItem, FormSubmitEvent } from '#ui/types';
-import { FetchError } from 'ofetch';
 import { Roles } from '~/constants/roles';
 import type { GetDepartmentDetailsResponse } from '~/types/models/department';
 import {
-  UpdateDepartmentSchema,
   type UpdateDepartmentRequest,
 } from '~/types/schemas/department';
 
@@ -163,14 +161,14 @@ onMounted(async () => {
           <span class="text-lg font-bold">Dane oddziału</span>
           <UButton
             icon="i-heroicons-pencil-square"
-            @click="editable = !editable"
+            @click="() => { editable = !editable }"
             color="primary"
           >
             Edytuj dane
           </UButton>
         </div>
       </template>
-      <UForm
+      <UForm method="post"
         :state="updateDepartmentState"
         @submit="onSubmit"
         class="flex flex-col gap-4"

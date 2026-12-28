@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import "temporal-polyfill/global";
+import { today } from "@internationalized/date";
+import { ref, shallowRef, onMounted } from "vue";
 import type { BreadcrumbItem } from "#ui/types";
 import { createEventModalPlugin } from "@schedule-x/event-modal";
 import { createEventsServicePlugin } from "@schedule-x/events-service";
@@ -22,7 +24,7 @@ definePageMeta({
 
 //******VARIABLES/STATES*********
 const api = useApi();
-let calendarApp: any;
+const calendarApp = shallowRef<ReturnType<typeof createCalendar>>();
 let eventsService: ReturnType<typeof createEventsServicePlugin>;
 const departments = ref<{ id: string; label: string }[]>([]);
 const selectedDepartmentId = ref<string | undefined>(undefined);
@@ -36,9 +38,9 @@ const breadcrumbItems: BreadcrumbItem[] = [
     to: "/leaves/managment",
   },
 ];
-const currentDate = new Date();
-const activeYear = ref(currentDate.getFullYear());
-const activeMonth = ref(currentDate.getMonth() + 1);
+const currentDate = today("Europe/Warsaw");
+const activeYear = ref(currentDate.year);
+const activeMonth = ref(currentDate.month);
 
 //******FUNCTIONS*********
 const fetchDepartments = async () => {
@@ -60,16 +62,16 @@ const initCalendar = () => {
   const eventModal = createEventModalPlugin();
   eventsService = createEventsServicePlugin();
 
-  calendarApp = createCalendar({
+  calendarApp.value = createCalendar({
+    timezone: "Europe/Warsaw",
     views: [createViewMonthGrid(), createViewMonthAgenda(), createViewDay()],
     plugins: [eventModal, eventsService],
     calendars: calendarColors,
     locale: "pl-PL",
     callbacks: {
-      onSelectedDateUpdate(date: string) {
-        const [y, m] = date.split("-").map(Number);
-        activeYear.value = y;
-        activeMonth.value = m;
+      onSelectedDateUpdate(date) {
+        activeYear.value = date.year;
+        activeMonth.value = date.month;
         loadEvents();
       },
     },
@@ -103,8 +105,8 @@ const loadEvents = async () => {
       description: `Typ urlopu: ${
         LeaveTypesLabels[leave.type as LeaveTypes] ?? "Nieznany typ"
       }`,
-      start: new Date(leave.startDate).toISOString().slice(0, 10),
-      end: new Date(leave.endDate).toISOString().slice(0, 10),
+      start: Temporal.PlainDate.from(new Date(leave.startDate).toISOString().slice(0, 10)),
+      end: Temporal.PlainDate.from(new Date(leave.endDate).toISOString().slice(0, 10)),
       calendarId: leave.type ?? LeaveTypes.VACATION,
     });
   });

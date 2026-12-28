@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import type { BreadcrumbItem, TableColumn } from '#ui/types';
-import type { Column } from '@tanstack/vue-table';
-import { FetchError } from 'ofetch';
 import { truncateText } from '#imports';
 import {
   CalendarDate,
@@ -19,11 +17,10 @@ definePageMeta({
 type Attendance = {
   id: string;
   date: string;
-  employee: { id: string; firstName: string; lastName: string };
+  employee: { id: string; firstName: string; lastName: string } | null;
   reader: { id: string; name: string };
   action: string;
 };
-const UButton = resolveComponent('UButton');
 const dataForTable = ref<Attendance[]>([]);
 const route = useRoute();
 const api = useApi();
@@ -41,6 +38,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
     to: '/dashboard/attendance/unregistered',
   },
 ];
+const dayKey = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' });
 const dateFormatter = new DateFormatter('pl-PL', {
   dateStyle: 'medium',
 });
@@ -63,6 +61,7 @@ const columns: TableColumn<Attendance>[] = [
     header: 'Data',
     cell: ({ row }) => {
       return new Date(row.getValue('date')).toLocaleString('pl-PL', {
+        timeZone: 'Europe/Warsaw',
         day: 'numeric',
         month: 'short',
         hour: '2-digit',
@@ -75,11 +74,8 @@ const columns: TableColumn<Attendance>[] = [
     accessorKey: 'employee',
     header: 'Pracownik',
     cell: ({ row }) => {
-      const employee = row.getValue('employee') as {
-        id: string;
-        firstName: string;
-        lastName: string;
-      };
+      const employee = row.original.employee;
+      if (!employee) return '-';
       return h(
         resolveComponent('NuxtLink'),
         {
@@ -137,25 +133,15 @@ const loadReads = async (date: CalendarDate | null) => {
 
     cardReads.value = response.attendances || [];
     for (let i = 0; i < cardReads.value.length; i++) {
-      const responseDate = new Date(cardReads.value[i].timestamp);
-      const formattedDate =
-        responseDate.getFullYear() +
-        '-' +
-        String(responseDate.getMonth() + 1).padStart(2, '0') +
-        '-' +
-        String(responseDate.getDate()).padStart(2, '0');
-
-      if (selectedDateString != formattedDate) {
-        continue;
-      }
-
+      const timestamp = new Date(cardReads.value[i].timestamp);
+      if (dayKey.format(timestamp) !== selectedDateString) continue;
       const attendanceRecord: Attendance = {
         id: cardReads.value[i].id,
-        date: new Date(cardReads.value[i].timestamp).toISOString(),
+        date: timestamp.toISOString(),
         employee: cardReads.value[i].employee,
         reader: cardReads.value[i].reader,
         action:
-          cardReads.value[i].metadata.action === 'EXIT' ? 'Wyjście' : 'Wejście',
+          cardReads.value[i].metadata?.action === 'EXIT' ? 'Wyjście' : 'Wejście',
       };
 
       dataForTable.value.push(attendanceRecord);

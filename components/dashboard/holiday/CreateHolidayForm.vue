@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '#ui/types';
-import { FetchError } from 'ofetch';
 import { type AddHolidayRequest, AddHolidaySchema } from '~/types/schemas/holiday';
 
 //******HOOKS*********
@@ -68,7 +67,7 @@ const onSubmit = async (event: FormSubmitEvent<AddHolidayRequest>) => {
         <h1 class="text-xl font-bold text-center">Dodawanie dnia wolnego</h1>
       </template>
 
-      <UForm :schema="AddHolidaySchema" :state @submit="onSubmit" class="space-y-4">
+      <UForm method="post" :schema="AddHolidaySchema" :state @submit="onSubmit" class="space-y-4">
         <UFormField label="Nazwa dnia wolnego" name="name">
           <UInput
             class="w-full bg-zinc-150 dark:bg-zinc-800"

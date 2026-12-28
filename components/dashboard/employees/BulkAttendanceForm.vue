@@ -211,7 +211,7 @@ async function submit() {
     </template>
     <template #footer>
       <UButton color="neutral" variant="outline" :disabled="busy"
-        @click="preview ? preview = undefined : open = false">{{ preview ? 'Wróć' : 'Anuluj' }}</UButton>
+        @click="() => { preview ? preview = undefined : open = false }">{{ preview ? 'Wróć' : 'Anuluj' }}</UButton>
       <UButton class="ml-auto" :loading="busy"
         :disabled="invalid || (!!preview && !preview.added && !preview.moved)" @click="submit">
         {{ preview ? 'Zapisz zmiany' : 'Pokaż podgląd' }}

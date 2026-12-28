@@ -1,8 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  // ssr: true,
+  srcDir: './',
   compatibilityDate: '2024-11-01',
-  devtools: { enabled: true },
+  devtools: { enabled: false },
 
   runtimeConfig: {
     public: {
@@ -17,8 +17,6 @@ export default defineNuxtConfig({
     transpile: ['vue-toastification'],
   },
 
-  dev: true,
-
   devServer: {
     host: '0.0.0.0',
   },
@@ -27,8 +25,6 @@ export default defineNuxtConfig({
     '@nuxt/ui',
     '@nuxt/fonts',
     '@nuxt/icon',
-    '@nuxt/image',
-    '@nuxt/scripts',
     '@pinia/nuxt',
   ],
 
@@ -38,11 +34,5 @@ export default defineNuxtConfig({
     classSuffix: '',
     preference: 'system',
     fallback: 'light',
-  },
-
-  routeRules: {
-    '/api/**': {
-      cors: true,
-    },
   },
 });

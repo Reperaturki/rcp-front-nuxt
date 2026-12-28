@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '#ui/types';
-import { FetchError } from 'ofetch';
 import { CreateInviteSchema, type CreateInviteRequest } from '~/types/schemas/auth';
 
 //******HOOKS*********
@@ -72,7 +71,7 @@ onMounted(async () => {
         <h1 class="text-xl font-bold text-center">Zaproś użytkownika</h1>
       </template>
 
-      <UForm
+      <UForm method="post"
         :schema="CreateInviteSchema"
         :state
         class="space-y-4"

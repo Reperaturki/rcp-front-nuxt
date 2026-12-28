@@ -3,9 +3,7 @@ import type { FormSubmitEvent } from '#ui/types';
 import { FetchError } from 'ofetch';
 import {
   AddLeaveSchema,
-  RequestForLeaveSchema,
   type AddLeaveRequest,
-  type RequestForLeaveRequest,
 } from '~/types/schemas/leave';
 import { LeaveTypesValues, LeaveTypes } from '~/constants/leaveTypes';
 
@@ -117,7 +115,7 @@ const onSubmit = async (event: FormSubmitEvent<AddLeaveRequest>) => {
     <UCard class="bg-zinc-150 dark:bg-zinc-750">
       <template #header>Dodawanie urlopu</template>
 
-      <UForm :schema="AddLeaveSchema" :state @submit="onSubmit" class="space-y-4">
+      <UForm method="post" :schema="AddLeaveSchema" :state @submit="onSubmit" class="space-y-4">
         <UFormField label="ID pracownika" name="employeeId">
           <UInput
             class="w-full cursor-not-allowed bg-zinc-150 dark:bg-zinc-800"

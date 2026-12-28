@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { BreadcrumbItem } from '#ui/types';
-import { FetchError } from 'ofetch';
 
 //******META*********
 definePageMeta({

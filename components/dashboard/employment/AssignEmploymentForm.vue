@@ -4,7 +4,6 @@ import {
   AssignEmploymentSchema,
   type AssignEmploymentRequest,
 } from '~/types/schemas/employment';
-import { FetchError } from 'ofetch';
 
 //******HOOKS*********
 const route = useRoute();
@@ -93,7 +92,7 @@ onMounted(async () => {
     <UCard class="bg-zinc-150 dark:bg-zinc-750">
       <template #header>Przypisywanie etatu dla pracownika</template>
 
-      <UForm
+      <UForm method="post"
         :schema="AssignEmploymentSchema"
         :state
         @submit="onSubmit"

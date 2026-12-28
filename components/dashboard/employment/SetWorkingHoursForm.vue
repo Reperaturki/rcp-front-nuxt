@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '#ui/types';
-import { FetchError } from 'ofetch';
 import {
   SetPreferredWorkingHoursSchema,
   type SetPreferredWorkingHoursRequest,
@@ -82,7 +81,7 @@ const onSubmit = async (event: FormSubmitEvent<SetPreferredWorkingHoursRequest>)
     <UCard class="bg-zinc-150 dark:bg-zinc-750">
       <template #header>Zmiana godzin rozpoczęcia pracy</template>
 
-      <UForm
+      <UForm method="post"
         :state
         :schema="SetPreferredWorkingHoursSchema"
         @submit="onSubmit"
@@ -121,7 +120,7 @@ const onSubmit = async (event: FormSubmitEvent<SetPreferredWorkingHoursRequest>)
           name="endDate"
           style="display: none"
         >
-          <UInput v-model="state.endDate" />
+          <UInput v-model.nullable="state.endDate" />
         </UFormField>
 
         <div class="pt-2">

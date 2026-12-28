@@ -1,5 +1,4 @@
 import type { FetchError } from "ofetch";
-import type ErrorReporter from "./common/ErrorReporter";
 import type ToastManager from "./common/ToastManager";
 import type Configuration from "./configuration";
 

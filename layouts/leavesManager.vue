@@ -134,7 +134,7 @@ const logout = async () => {
                         icon="i-heroicons-bars-3"
                         size="sm"
                         variant="ghost"
-                        @click="isSidebarOpen = !isSidebarOpen"
+                        @click="() => { isSidebarOpen = !isSidebarOpen }"
                     />
                 </div>
                 <h1 class="text-lg font-medium">Panel administratora</h1>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '#ui/types';
 import { AcceptInviteSchema, type AcceptInviteRequest } from '~/types/schemas/auth';
-import { FetchError } from 'ofetch';
 
 //******HOOKS*********
 const api = useApi();
@@ -57,7 +56,7 @@ const onSubmit = async (event: FormSubmitEvent<AcceptInviteRequest>) => {
         <h1 class="text-xl font-bold text-center">Zakładanie konta</h1>
       </template>
 
-      <UForm
+      <UForm method="post"
         :schema="AcceptInviteSchema"
         :state="formState"
         @submit="onSubmit"
@@ -85,7 +84,7 @@ const onSubmit = async (event: FormSubmitEvent<AcceptInviteRequest>) => {
                 :trailing-icon="
                   showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'
                 "
-                @click="showPassword = !showPassword"
+                @click="() => { showPassword = !showPassword }"
               />
             </template>
           </UInput>
@@ -104,7 +103,7 @@ const onSubmit = async (event: FormSubmitEvent<AcceptInviteRequest>) => {
                 :trailing-icon="
                   showRePassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'
                 "
-                @click="showRePassword = !showRePassword"
+                @click="() => { showRePassword = !showRePassword }"
               /> </template
           ></UInput>
         </UFormField>

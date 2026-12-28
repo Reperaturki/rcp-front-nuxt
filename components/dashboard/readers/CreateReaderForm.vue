@@ -72,7 +72,7 @@ const onSubmit = async (event: FormSubmitEvent<CreateCardReaderRequest>) => {
         <h1 class="text-xl font-bold text-center">Dodawanie czytnika</h1>
       </template>
 
-      <UForm
+      <UForm method="post"
         :schema="CreateCardReaderSchema"
         :state
         @submit="onSubmit"

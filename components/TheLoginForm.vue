@@ -88,7 +88,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
         <h1 class="text-xl font-bold text-center">Logowanie</h1>
       </template>
 
-      <UForm :schema="schema" :state="state" @submit="onSubmit" class="space-y-4">
+      <UForm method="post" :schema="schema" :state="state" @submit="onSubmit" class="space-y-4">
         <UFormField label="Email" name="email">
           <UInput class="w-full" v-model="state.email" type="email" />
         </UFormField>
@@ -106,7 +106,7 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
                 :trailing-icon="
                   showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'
                 "
-                @click="showPassword = !showPassword"
+                @click="() => { showPassword = !showPassword }"
               />
             </template>
           </UInput>

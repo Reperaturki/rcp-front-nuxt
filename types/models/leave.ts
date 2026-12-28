@@ -1,4 +1,4 @@
-import type { JsonValue } from "@prisma/client/runtime/library";
+import type { JsonValue } from "./json";
 
 export interface RequestForLeaveResponse {
   id: string;

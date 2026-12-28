@@ -207,14 +207,14 @@ onMounted(async () => {
           <span class="text-lg font-bold">Dane czytnika</span>
           <UButton
             icon="i-heroicons-pencil-square"
-            @click="editable = !editable"
+            @click="() => { editable = !editable }"
             color="primary"
           >
             Edytuj dane
           </UButton>
         </div>
       </template>
-      <UForm
+      <UForm method="post"
         :schema="UpdateCardReaderSchema"
         :state="updateReaderState"
         @submit="onSubmit"

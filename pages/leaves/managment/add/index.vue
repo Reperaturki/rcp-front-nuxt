@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import type { BreadcrumbItem, TableColumn } from '#ui/types';
 import { FetchError } from 'ofetch';
 import {
   LeaveTypes,
-  LeaveTypesLabels,
   LeaveTypesValues,
 } from '~/constants/leaveTypes';
 import { AddLeaveSchema, type AddLeaveRequest } from '~/types/schemas/leave';
-import type { FormSubmitEvent } from '#ui/types';
+import type { BreadcrumbItem, FormSubmitEvent } from '#ui/types';
 import { format } from 'date-fns';
 
 //******META*********
@@ -153,7 +151,7 @@ onMounted(async () => {
       <h1 class="text-2xl font-bold">Dodaj wniosek</h1>
     </div>
     <div class="flex justify-center items-center w-full">
-      <UForm
+      <UForm method="post"
         :state="state"
         @submit="onSubmit"
         class="flex flex-col gap-6 min-w-1/2 overflow-hidden bg-zinc-50 dark:bg-zinc-800 p-10 rounded-xl shadow animate-fade-in-up"

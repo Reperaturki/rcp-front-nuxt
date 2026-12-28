@@ -22,7 +22,6 @@ type Employee = {
 };
 const { filterArrayOrdered } = useFilterArray<Employee>();
 const api = useApi();
-const toast = useToast();
 const router = useRouter();
 const total = ref<number>(0);
 const searchQuery = ref<string>('');
@@ -183,7 +182,7 @@ onMounted(async () => {
         <UButton
           icon="i-lucide-user"
           label="Dodaj pracownika"
-          @click="router.push('/dashboard/employees/create')"
+          @click="async () => { await router.push('/dashboard/employees/create') }"
         />
       </div>
     </div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { today } from '@internationalized/date';
 import type { FormSubmitEvent } from '#ui/types';
-import { FetchError } from 'ofetch';
 import type { RegisterAttendanceRequest } from '~/types/schemas/attendance';
 
 //******HOOKS*********
@@ -29,13 +29,7 @@ const readerOptions = ref<
     label: string;
   }[]
 >([]);
-const date = ref(
-  `${new Date().getFullYear()}-${
-    new Date().getMonth() < 9
-      ? '0' + (new Date().getMonth() + 1)
-      : new Date().getMonth() + 1
-  }-${new Date().getDate() < 10 ? '0' + new Date().getDate() : new Date().getDate()}`
-);
+const date = ref(today('Europe/Warsaw').toString());
 const time = ref('');
 const state = reactive<
   Partial<RegisterAttendanceRequest> & { date: string; time: string }
@@ -98,7 +92,15 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
   isLoading.value = true;
 
   try {
-    state.dateTimeRead = new Date(`${state.date}T${state.time}`).getTime();
+    const timestamp = attendanceTimestamp(state.date, state.time);
+    if (timestamp === null) {
+      toast.add({
+        title: 'Podaj poprawną i jednoznaczną datę oraz godzinę w strefie Europe/Warsaw',
+        color: 'error',
+      });
+      return;
+    }
+    state.dateTimeRead = timestamp;
 
     await api.attendance.registerEmployeeAttendance({
       readerId: state.readerId as string,
@@ -142,7 +144,7 @@ onMounted(async () => {
         <h2 class="text-lg font-bold text-center">{{ fullName }}</h2>
       </template>
 
-      <UForm :state="state" @submit="onSubmit" class="space-y-4">
+      <UForm method="post" :state="state" @submit="onSubmit" class="space-y-4">
         <UFormField label="Typ obecności" name="attendanceType">
           <USelect
             class="w-full bg-zinc-150 dark:bg-zinc-800"

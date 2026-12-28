@@ -71,6 +71,7 @@ const columns: TableColumn<Attendance>[] = [
         header: ({ column }) => getHeader(column, 'Data'),
         cell: ({ row }) => {
             return new Date(row.getValue('date')).toLocaleString('pl-PL', {
+                timeZone: 'Europe/Warsaw',
                 day: 'numeric',
                 month: 'short',
                 hour: '2-digit',

@@ -86,7 +86,7 @@ const onSubmit = async (event: FormSubmitEvent<ResetPasswordRequest>) => {
         <h1 class="text-xl font-bold text-center">Resetowanie hasła</h1>
       </template>
 
-      <UForm
+      <UForm method="post"
         :schema="ResetPasswordSchema"
         :state
         @submit="onSubmit"
@@ -105,7 +105,7 @@ const onSubmit = async (event: FormSubmitEvent<ResetPasswordRequest>) => {
                 :trailing-icon="
                   showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'
                 "
-                @click="showPassword = !showPassword"
+                @click="() => { showPassword = !showPassword }"
               />
             </template>
           </UInput>
@@ -123,7 +123,7 @@ const onSubmit = async (event: FormSubmitEvent<ResetPasswordRequest>) => {
                 :trailing-icon="
                   showRePassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'
                 "
-                @click="showRePassword = !showRePassword"
+                @click="() => { showRePassword = !showRePassword }"
               />
             </template>
           </UInput>

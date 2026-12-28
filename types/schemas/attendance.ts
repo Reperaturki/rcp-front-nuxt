@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const RegisterAttendanceSchema = z.object({
   cardKey: z.string().min(1, 'Card key is required'),
   readerId: z.string().uuid('Reader ID must be UUID format'),
-  dateTimeRead: z.number(),
+  dateTimeRead: z.number().int().positive().max(8640000000000000),
 });
 
 export type RegisterAttendanceRequest = z.infer<typeof RegisterAttendanceSchema>;
