@@ -16,7 +16,7 @@ import Unknown from '../../pages/dashboard/attendance/unregistered.vue'
 
 const dep = { id: 'd', name: 'Kadry' }
 const person = { id: 'p', firstName: 'Ada', lastName: 'Nowak', department: dep, cards: [{ id: 'c', key: '07' }] }
-const reader = { id: 'r', name: 'Portiernia', readerIp: null, type: 'ENTRY' }
+const reader = { id: 'r', name: 'Portiernia', readerIp: null, type: 'ENTRY', departments: [dep] }
 const entry = { id: 'one', employee: person, reader, card: person.cards[0], timestamp: '2026-02-10T23:15:00Z', metadata: { action: 'ENTRY' } }
 const exit = { ...entry, id: 'two', timestamp: '2026-02-11T07:15:00Z', metadata: { action: 'EXIT' } }
 const load = value => vi.fn(async () => structuredClone(value))
@@ -72,6 +72,8 @@ test('I-UI: readers distinguish entry, exit and two-way devices, missing IP is e
     expect(s.total).toBe(1)
     expect(cell(s, 'name', s.readers[0]).props.to).toBe('/dashboard/readers/r')
     expect(cell(s, 'readerIp', reader)).toBe('-')
+    expect(cell(s, 'departments', reader)).toBe(dep.name)
+    expect(cell(s, 'departments', { departments: [] })).toBe('Brak przypisania')
     expect(['ENTRY','EXIT','BOTH'].map(type => cell(s, 'type', { type }))).toEqual(['WEJŚCIOWY','WYJŚCIOWY','OBUSTRONNY'])
 })
 test('I-UI: page three requests offset 200 for the card table', async () => {

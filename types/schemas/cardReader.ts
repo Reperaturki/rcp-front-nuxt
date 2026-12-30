@@ -24,6 +24,8 @@ export type GetAllReadersRequest = z.infer<typeof GetAllReadersSchema>;
 
 export const CreateCardReaderSchema = z.object({
   name: z.string().min(1, "Nazwa czytnika jest wymagana"),
+  departmentIds: z.array(z.uuid()).min(1, "Wybierz co najmniej jeden dział firmy")
+    .refine((ids) => new Set(ids).size === ids.length, "Działy nie mogą się powtarzać"),
   type: z.string().refine((type) => ["ENTRY", "EXIT", "BOTH"].includes(type), {
     message:
       "Typ czytnika musi być jedną z opcji: Wejściowy, Wyjściowy lub Obustronny",
@@ -39,16 +41,10 @@ export const GetCardReaderByIdSchema = z.object({
 
 export type GetCardReaderByIdRequest = z.infer<typeof GetCardReaderByIdSchema>;
 
-export const UpdateCardReaderSchema = z.object({
+export const UpdateCardReaderSchema = CreateCardReaderSchema.extend({
   readerId: z
     .string({ message: "Reader ID is required" })
     .uuid("Reader ID must be UUID"),
-  name: z.string().min(1, "Nazwa czytnika jest wymagana"),
-  type: z.string().refine((type) => ["ENTRY", "EXIT", "BOTH"].includes(type), {
-    message:
-      "Typ czytnika musi być jedną z opcji: Wejściowy, Wyjściowy lub Obustronny",
-  }),
-  readerIp: z.union([z.ipv4(), z.ipv6()], { error: "Adres IP czytnika musi być poprawny" }),
 });
 
 export type UpdateCardReaderRequest = z.infer<typeof UpdateCardReaderSchema>;

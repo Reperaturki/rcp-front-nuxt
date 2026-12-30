@@ -1,20 +1,13 @@
 <script setup lang="ts">
 import type { TableColumn, BreadcrumbItem } from '#ui/types';
+import type { GetCardReaderByIdResponse as Reader } from '~/types/models/cardReader';
 
 //******META*********
 definePageMeta({ layout: 'admin' });
 
 //******VARIABLES/STATES*********
-type Reader = {
-  id: string;
-  name: string;
-  type: string;
-  readerIp: string | null;
-  metadata?: Record<string, any>;
-  createdAt: Date;
-};
 const api = useApi();
-const readers = ref<any[]>([]);
+const readers = shallowRef<Reader[]>([]);
 const total = ref<number>(0);
 const breadcrumbItems: BreadcrumbItem[] = [
   {
@@ -70,6 +63,12 @@ const columns: TableColumn<Reader>[] = [
         ? 'WYJŚCIOWY'
         : 'OBUSTRONNY';
     },
+  },
+  {
+    accessorKey: 'departments',
+    header: 'Działy firmy',
+    cell: ({ row }) => row.original.departments.map(({ name }) => name).join(', ') || 'Brak przypisania',
+    meta: { class: { td: 'max-w-xs whitespace-normal' } },
   },
   {
     accessorKey: 'readerIp',

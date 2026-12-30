@@ -113,6 +113,14 @@ const deleteDepartment = async (): Promise<void> => {
       duration: 3000,
     });
   } catch (e: any) {
+    if (e.statusCode === 409 && e.data?.error?.message) {
+      toast.add({
+        title: 'Nie można usunąć działu',
+        description: e.data.error.message,
+        color: 'error',
+      });
+      return;
+    }
     useFetchErrorHandler('Oddział firmy', e);
   }
 };

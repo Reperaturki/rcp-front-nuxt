@@ -15,7 +15,7 @@ import { LeaveStatuses } from '../../constants/leaveStatus'
 const id = 'c0d8dfce-338f-4989-b5c5-c7c34260aba2'
 const dep = { id: '106d984c-ebd6-4473-8015-0d94b09c6c56', name: 'Kadry', user: { id: 'owner' } }
 const person = { id, firstName: 'Ada', middleName: null, lastName: 'Nowak', department: dep }
-const reader = { id, name: 'Wejście', type: 'ENTRY', readerIp: '127.0.0.1' }
+const reader = { id, name: 'Wejście', type: 'ENTRY', readerIp: '127.0.0.1', departments: [dep] }
 const invite = { id, email: 'lab@example.invalid', accepted: false, expiresAt: '2021-01-01' }
 const leave = { id, employee: person, startDate: '2026-02-11', endDate: '2026-02-12', type: LeaveTypes.VACATION, isApproved: false, rejectedAt: null }
 const event = data => ({ data, preventDefault: vi.fn() })
@@ -71,11 +71,13 @@ test('I-UI: department owner choices include the current and unassigned accounts
 test('I-UI: reader cancel restores IP, edit and restart are isolated behind mocked API', async () => {
     const s = await setup(Reader)
     s.updateReaderState.readerIp = 'invalid'
+    s.updateReaderState.departmentIds = []
     expect(s.canRestartReader).toBe(false)
     await s.restartReader()
     expect(api.cardReader.restart).not.toHaveBeenCalled()
     s.cancelEdit()
     expect(s.updateReaderState.readerIp).toBe(reader.readerIp)
+    expect(s.updateReaderState.departmentIds).toEqual([dep.id])
     api.cardReader.restart.mockRejectedValueOnce(Error('offline'))
     await s.restartReader()
     expect(report).toHaveBeenCalled()
@@ -83,8 +85,10 @@ test('I-UI: reader cancel restores IP, edit and restart are isolated behind mock
     await s.restartReader()
     expect(api.cardReader.restart).toHaveBeenLastCalledWith({ readerIp: reader.readerIp })
     s.updateReaderState.type = 'EXIT'
+    const departmentIds = [dep.id, '05d24678-501d-437c-ab92-c07f197ad53f']
+    s.updateReaderState.departmentIds = departmentIds
     await s.onSubmit(event())
-    expect(api.cardReader.update).toHaveBeenCalledWith({ readerId: id, name: reader.name, type: 'EXIT', readerIp: reader.readerIp })
+    expect(api.cardReader.update).toHaveBeenCalledWith({ readerId: id, name: reader.name, type: 'EXIT', readerIp: reader.readerIp, departmentIds })
 })
 test('I-UI: accepted invites cannot be resent or deleted, non-expired invite cannot be resent', async () => {
     api.auth.getInviteById.mockResolvedValueOnce({ ...invite, accepted: true })

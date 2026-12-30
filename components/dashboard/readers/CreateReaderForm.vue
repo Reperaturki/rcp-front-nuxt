@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '#ui/types';
+import ReaderDepartmentSelect from './ReaderDepartmentSelect.vue';
 import {
   CreateCardReaderSchema,
   type CreateCardReaderRequest,
@@ -28,9 +29,10 @@ const allowedTypes = ref([
     value: 'BOTH',
   },
 ]);
-const state = reactive<Partial<CreateCardReaderRequest>>({
+const state = reactive<CreateCardReaderRequest>({
   name: '',
   type: '',
+  departmentIds: [],
   readerIp: '',
 });
 
@@ -43,11 +45,7 @@ const onSubmit = async (event: FormSubmitEvent<CreateCardReaderRequest>) => {
   isLoading.value = true;
 
   try {
-    await api.cardReader.create({
-      name: event.data.name,
-      type: event.data.type,
-      readerIp: event.data.readerIp,
-    });
+    await api.cardReader.create(event.data);
 
     toast.add({
       title: `Sukces`,
@@ -85,6 +83,8 @@ const onSubmit = async (event: FormSubmitEvent<CreateCardReaderRequest>) => {
         <UFormField label="Typ" name="type">
           <USelect class="w-full" v-model="state.type" :items="allowedTypes" />
         </UFormField>
+
+        <ReaderDepartmentSelect v-model="state.departmentIds" />
 
         <UFormField label="Adres IP" name="readerIp">
           <UInput class="w-full" v-model="state.readerIp" type="text" />

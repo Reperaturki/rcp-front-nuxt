@@ -120,7 +120,7 @@ test('J: distinguish card, employee and reader identifiers; preserve leading zer
     await api.card.getEmployeeCards({ employeeId: 'e' })
     await api.card.getCardById({ cardId: 'c' })
     await api.card.deleteCard({ cardId: 'c' })
-    const reader = { name: 'In', type: 'ENTRY' }
+    const reader = { name: 'In', type: 'ENTRY', departmentIds: ['d'] }
     await api.cardReader.create(reader)
     await api.cardReader.list({ limit: 50, offset: 0 })
     await api.cardReader.getById({ readerId: 'r' })
@@ -131,6 +131,7 @@ test('J: distinguish card, employee and reader identifiers; preserve leading zer
     expect(calls[0].body).toEqual(card)
     expect(calls[1].query.offset).toBe('100')
     expect(calls[8].body.type).toBe('EXIT')
+    expect(calls[8].body.departmentIds).toEqual(reader.departmentIds)
 })
 test('J: attendance keeps epoch milliseconds, pagination, range and preview id', async () => {
     const dateTimeRead = Date.parse('2026-02-11T09:00:00Z')

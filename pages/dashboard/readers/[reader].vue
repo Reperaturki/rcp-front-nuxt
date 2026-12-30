@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { BreadcrumbItem, FormSubmitEvent } from '#ui/types';
+import ReaderDepartmentSelect from '~/components/dashboard/readers/ReaderDepartmentSelect.vue';
+import type { GetCardReaderByIdResponse } from '~/types/models/cardReader';
 import {
   RestartCardReaderSchema,
   UpdateCardReaderSchema,
@@ -13,8 +15,7 @@ definePageMeta({ layout: 'admin' });
 const route = useRoute();
 const readerId = route.params.reader as string;
 const api = useApi();
-const reader = ref<any>(null);
-const isLoading = ref(true);
+const reader = shallowRef<GetCardReaderByIdResponse | null>(null);
 const isRestarting = ref(false);
 const editable = ref(false);
 const router = useRouter();
@@ -47,6 +48,7 @@ const updateReaderState = reactive<UpdateCardReaderRequest>({
   readerId: readerId,
   name: '',
   type: 'ENTRY',
+  departmentIds: [],
   readerIp: '',
 });
 const canRestartReader = computed(
@@ -54,6 +56,13 @@ const canRestartReader = computed(
 );
 
 //******FUNCTIONS*********
+const resetReaderState = () => {
+  if (!reader.value) return;
+  updateReaderState.name = reader.value.name;
+  updateReaderState.type = reader.value.type;
+  updateReaderState.readerIp = reader.value.readerIp || '';
+  updateReaderState.departmentIds = reader.value.departments.map(({ id }) => id);
+};
 const fetchReader = async () => {
   try {
     reader.value = await api.cardReader.getById({ readerId });
@@ -61,11 +70,7 @@ const fetchReader = async () => {
       label: `${reader.value.name}`,
       to: `/dashboard/readers/${reader.value.id}`,
     });
-    isLoading.value = false;
-
-    updateReaderState.name = reader.value.name;
-    updateReaderState.type = reader.value.type;
-    updateReaderState.readerIp = reader.value.readerIp || '';
+    resetReaderState();
   } catch (e: any) {
     useFetchErrorHandler('Czytnik', e);
   }
@@ -86,10 +91,7 @@ const deleteReader = async () => {
   }
 };
 const cancelEdit = () => {
-  updateReaderState.name = reader.value.name;
-  updateReaderState.type = reader.value.type;
-  updateReaderState.readerIp = reader.value.readerIp || '';
-
+  resetReaderState();
   editable.value = false;
 };
 const restartReader = async () => {
@@ -122,12 +124,7 @@ const restartReader = async () => {
 const onSubmit = async (event: FormSubmitEvent<UpdateCardReaderRequest>) => {
   event.preventDefault();
   try {
-    await api.cardReader.update({
-      readerId: updateReaderState.readerId,
-      name: updateReaderState.name,
-      type: updateReaderState.type,
-      readerIp: updateReaderState.readerIp,
-    });
+    await api.cardReader.update({ ...updateReaderState });
 
     editable.value = false;
 
@@ -149,7 +146,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="space-y-6" v-if="!isLoading">
+  <div class="space-y-6" v-if="reader">
     <UBreadcrumb :items="breadcrumbItems">
       <template #separator>
         <span class="mx-2 text-(--ui-text-muted)">/</span>
@@ -207,7 +204,8 @@ onMounted(async () => {
           <span class="text-lg font-bold">Dane czytnika</span>
           <UButton
             icon="i-heroicons-pencil-square"
-            @click="() => { editable = !editable }"
+            v-if="!editable"
+            @click="editable = true"
             color="primary"
           >
             Edytuj dane
@@ -245,6 +243,17 @@ onMounted(async () => {
             :ui="{ base: 'bg-zinc-100 dark:bg-zinc-950' }"
             :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"
           />
+        </UFormField>
+        <ReaderDepartmentSelect v-if="editable" v-model="updateReaderState.departmentIds" />
+        <UFormField v-else label="Działy firmy">
+          <div class="flex flex-wrap gap-2">
+            <UBadge v-for="department in reader.departments" :key="department.id" variant="subtle">
+              {{ department.name }}
+            </UBadge>
+            <UBadge v-if="!reader.departments.length" color="warning" variant="subtle">
+              Brak przypisania
+            </UBadge>
+          </div>
         </UFormField>
         <UFormField label="Adres IP" name="readerIp">
           <UInput
