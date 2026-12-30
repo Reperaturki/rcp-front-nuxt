@@ -24,8 +24,7 @@ export type GetAllReadersRequest = z.infer<typeof GetAllReadersSchema>;
 
 export const CreateCardReaderSchema = z.object({
   name: z.string().min(1, "Nazwa czytnika jest wymagana"),
-  departmentIds: z.array(z.uuid()).min(1, "Wybierz co najmniej jeden dział firmy")
-    .refine((ids) => new Set(ids).size === ids.length, "Działy nie mogą się powtarzać"),
+  departmentId: z.uuid("Wybierz oddział firmy"),
   type: z.string().refine((type) => ["ENTRY", "EXIT", "BOTH"].includes(type), {
     message:
       "Typ czytnika musi być jedną z opcji: Wejściowy, Wyjściowy lub Obustronny",

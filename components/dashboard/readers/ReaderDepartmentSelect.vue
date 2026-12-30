@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { GetCardReaderByIdResponse } from '~/types/models/cardReader';
+import type { GetAllDepartmentsResponse } from '~/types/models/department';
 
-const departmentIds = defineModel<string[]>({ required: true });
+const departmentId = defineModel<string>({ required: true });
 const api = useApi();
-const departments = ref<GetCardReaderByIdResponse['departments']>([]);
+const departments = ref<GetAllDepartmentsResponse['departments']>([]);
 const isLoading = ref(true);
 
 onMounted(async () => {
@@ -11,7 +11,7 @@ onMounted(async () => {
     const result = await api.department.getAllDepartments();
     departments.value = result.departments;
   } catch (e: any) {
-    useFetchErrorHandler('Działy firmy', e);
+    useFetchErrorHandler('Oddziały firmy', e);
   } finally {
     isLoading.value = false;
   }
@@ -19,21 +19,20 @@ onMounted(async () => {
 </script>
 
 <template>
-  <UFormField label="Działy firmy" name="departmentIds" required>
+  <UFormField label="Oddział firmy" name="departmentId" required>
     <USelectMenu
-      v-model="departmentIds"
-      multiple
+      v-model="departmentId"
       value-key="id"
       label-key="name"
       :items="departments"
       :loading="isLoading"
       :disabled="isLoading"
-      :search-input="{ placeholder: 'Szukaj działu' }"
-      placeholder="Wybierz działy"
+      :search-input="{ placeholder: 'Szukaj oddziału' }"
+      placeholder="Wybierz oddział"
       class="w-full"
       :ui="{ value: 'whitespace-normal text-left' }"
     >
-      <template #empty>Brak pasujących działów</template>
+      <template #empty>Brak pasujących oddziałów</template>
     </USelectMenu>
   </UFormField>
 </template>

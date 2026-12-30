@@ -83,7 +83,7 @@ beforeEach(() => {
     api.department = { getAllDepartments: load({ departments: [dep] }), getDepartmentDetails: load({ ...dep, ...dates }), delete: vi.fn() }
     api.user = { getUserByRole: load({ users: [{ id: 'owner', email: 'lab@example.invalid', department: dep }] }) }
     api.employment = { getTypeById: load(job), unassignFromEmployee: vi.fn() }
-    api.cardReader = { getById: load({ id, name: 'Brama', readerIp: '127.0.0.1', type: 'ENTRY', departments: [dep], ...dates }), restart: vi.fn() }
+    api.cardReader = { getById: load({ id, name: 'Brama', readerIp: '127.0.0.1', type: 'ENTRY', department: dep, ...dates }), restart: vi.fn() }
     api.leave = { getById: load({ ...vacation, id }), getAllForMonth: load({ leaves }), approve: vi.fn(), disapprove: vi.fn() }
 })
 afterEach(() => { app?.unmount(); app = null })
@@ -117,7 +117,7 @@ test('I-UI: department delete confirmation names the department, not a different
     expect(buttons().filter(b => b.textContent.startsWith('Usuń')).map(b => b.textContent)).toEqual(['Usuń oddział', 'Usuń oddział'])
 })
 test('I-UI: missing reader IP disables both restart controls, independent of edit state', async () => {
-    api.cardReader.getById.mockResolvedValueOnce({ id, name: 'Brama', readerIp: null, type: 'EXIT', departments: [], ...dates })
+    api.cardReader.getById.mockResolvedValueOnce({ id, name: 'Brama', readerIp: null, type: 'EXIT', department: null, ...dates })
     const { field, buttons, state } = await mount(Reader)
     expect(field('name').value).toBe('Brama')
     state.editable = true

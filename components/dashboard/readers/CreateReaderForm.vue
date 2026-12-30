@@ -32,7 +32,7 @@ const allowedTypes = ref([
 const state = reactive<CreateCardReaderRequest>({
   name: '',
   type: '',
-  departmentIds: [],
+  departmentId: '',
   readerIp: '',
 });
 
@@ -84,7 +84,7 @@ const onSubmit = async (event: FormSubmitEvent<CreateCardReaderRequest>) => {
           <USelect class="w-full" v-model="state.type" :items="allowedTypes" />
         </UFormField>
 
-        <ReaderDepartmentSelect v-model="state.departmentIds" />
+        <ReaderDepartmentSelect v-model="state.departmentId" />
 
         <UFormField label="Adres IP" name="readerIp">
           <UInput class="w-full" v-model="state.readerIp" type="text" />

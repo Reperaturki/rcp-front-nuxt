@@ -75,7 +75,7 @@ test('I-UI: invitation role options, transient rejection and retry with same tar
 })
 const forms = [
     ['contract hours and paid break', Employment, 'employment', 'create', contract, 'employment'],
-    ['reader with IPv4 address', Reader, 'cardReader', 'create', { name: 'Lab', type: 'ENTRY', readerIp: '127.0.0.1', departmentIds: [dep.id] }, 'readers'],
+    ['reader with IPv4 address', Reader, 'cardReader', 'create', { name: 'Lab', type: 'ENTRY', readerIp: '127.0.0.1', departmentId: dep.id }, 'readers'],
     ['fixed annual holiday', Holiday, 'holiday', 'add', { date: '2026-12-25', isFixed: true, name: 'Wolne' }, 'holidays'],
     ['card retaining leading zeroes', Card, 'card', 'assignCardToEmployee', { cardKey: '007', employeeId }, 'employees/' + employeeId],
     ['open schedule', Hours, 'employment', 'setPreferredWorkingHoursForEmployee', { employeeId, startTime: '07:25', startDate: '2026-01-02', endDate: null }, 'employees/' + employeeId],

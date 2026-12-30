@@ -5,7 +5,7 @@ export interface GetCardReaderByIdResponse {
   name: string;
   type: string;
   readerIp: string | null;
-  departments: { id: string; name: string }[];
+  department: { id: string; name: string } | null;
   metadata?: JsonValue;
   createdAt: Date;
 }

@@ -26,7 +26,7 @@ const logout = async () => {
         'lg:translate-x-0 lg:static lg:inset-0',
       ]"
     >
-      <div class="h-full flex flex-col justify-between px-4 py-6">
+      <div class="h-full flex flex-col justify-between overflow-y-auto px-4 py-6">
         <div>
           <h2 class="text-xl font-bold mb-6">🕒 RCP</h2>
           <nav class="space-y-2 flex flex-col">
@@ -47,6 +47,12 @@ const logout = async () => {
               active-class="text-primary font-semibold"
               @click="isSidebarOpen = false"
               >🏢 Oddziały</ULink
+            >
+            <ULink
+              to="/dashboard/travel-times"
+              active-class="text-primary font-semibold"
+              @click="isSidebarOpen = false"
+              >🚗 Czasy przejazdów</ULink
             >
             <ULink
               to="/dashboard/attendance"

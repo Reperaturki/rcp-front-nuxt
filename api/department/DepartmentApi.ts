@@ -3,6 +3,7 @@ import type {
   DeleteDepartmentRequest,
   GetDepartmentDetailsRequest,
   UpdateDepartmentRequest,
+  UpdateTravelTimesRequest,
 } from '~/types/schemas/department';
 import BaseApi from '../common/BaseApi';
 import type {
@@ -10,10 +11,26 @@ import type {
   DeleteDepartmentResponse,
   GetAllDepartmentsResponse,
   GetDepartmentDetailsResponse,
+  GetTravelTimesResponse,
   UpdateDepartmentResponse,
 } from '~/types/models/department';
 
 export default class DepartmentApi extends BaseApi {
+  getTravelTimes() {
+    return this._restClient.clientSideFetch<GetTravelTimesResponse>('/travel-times', {
+      method: 'GET',
+      credentials: 'include',
+    });
+  }
+
+  updateTravelTimes(data: UpdateTravelTimesRequest) {
+    return this._restClient.clientSideFetch<void>('/travel-times', {
+      method: 'PATCH',
+      credentials: 'include',
+      body: data,
+    });
+  }
+
   create(data: CreateDepartmentRequest) {
     return this._restClient.clientSideFetch<CreateDepartmentResponse>('/', {
       method: 'POST',

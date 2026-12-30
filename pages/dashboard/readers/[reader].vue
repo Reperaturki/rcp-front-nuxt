@@ -48,7 +48,7 @@ const updateReaderState = reactive<UpdateCardReaderRequest>({
   readerId: readerId,
   name: '',
   type: 'ENTRY',
-  departmentIds: [],
+  departmentId: '',
   readerIp: '',
 });
 const canRestartReader = computed(
@@ -61,7 +61,7 @@ const resetReaderState = () => {
   updateReaderState.name = reader.value.name;
   updateReaderState.type = reader.value.type;
   updateReaderState.readerIp = reader.value.readerIp || '';
-  updateReaderState.departmentIds = reader.value.departments.map(({ id }) => id);
+  updateReaderState.departmentId = reader.value.department?.id ?? '';
 };
 const fetchReader = async () => {
   try {
@@ -244,16 +244,9 @@ onMounted(async () => {
             :class="[{ 'cursor-not-allowed': !editable }, 'w-full']"
           />
         </UFormField>
-        <ReaderDepartmentSelect v-if="editable" v-model="updateReaderState.departmentIds" />
-        <UFormField v-else label="Działy firmy">
-          <div class="flex flex-wrap gap-2">
-            <UBadge v-for="department in reader.departments" :key="department.id" variant="subtle">
-              {{ department.name }}
-            </UBadge>
-            <UBadge v-if="!reader.departments.length" color="warning" variant="subtle">
-              Brak przypisania
-            </UBadge>
-          </div>
+        <ReaderDepartmentSelect v-if="editable" v-model="updateReaderState.departmentId" />
+        <UFormField v-else label="Oddział firmy">
+          <UInput :model-value="reader.department?.name ?? 'Brak przypisania'" disabled class="w-full" />
         </UFormField>
         <UFormField label="Adres IP" name="readerIp">
           <UInput

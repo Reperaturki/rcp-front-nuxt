@@ -124,9 +124,9 @@ test('PAIR: reader lifecycle, manual attendance, preview, confirmation, timeshee
   const employeeId = await hired(api, '2026-01-01')
   const cardKey = 'c' + employeeId.slice(0, 8)
   await api.card.assignCardToEmployee({ employeeId, cardKey })
-  const reader = await api.cardReader.create({ name: cardKey, type: 'ENTRY', departmentIds: [data.department] })
+  const reader = await api.cardReader.create({ name: cardKey, type: 'ENTRY', departmentId: data.department })
   const readerId = reader.id
-  await api.cardReader.create({ name: cardKey + 'out', type: 'EXIT', departmentIds: [data.department] })
+  await api.cardReader.create({ name: cardKey + 'out', type: 'EXIT', departmentId: data.department })
   expect((await api.cardReader.getById({ readerId })).type).toBe('ENTRY')
   const day = '2026-07-07'
   const dateTimeRead = attendanceTimestamp(day, '08:30')
@@ -159,8 +159,8 @@ test('PAIR: preferred hours and manual shift respect DST across the last March w
   const employeeId = await hired(api, '2026-01-01')
   const cardKey = 'd' + employeeId.slice(0, 8)
   // This scenario must also work by itself, against an empty database.
-  await api.cardReader.create({ name: cardKey + 'in', type: 'ENTRY', departmentIds: [data.department] })
-  await api.cardReader.create({ name: cardKey + 'out', type: 'EXIT', departmentIds: [data.department] })
+  await api.cardReader.create({ name: cardKey + 'in', type: 'ENTRY', departmentId: data.department })
+  await api.cardReader.create({ name: cardKey + 'out', type: 'EXIT', departmentId: data.department })
   await api.card.assignCardToEmployee({ employeeId, cardKey })
   await api.employment.setPreferredWorkingHoursForEmployee({ employeeId, startTime: '07:30', startDate: '2026-01-01', endDate: null })
   expect((await api.employment.getEmployeePreferredWorkingHours({ employeeId })).startTime).toBe('07:30')

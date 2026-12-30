@@ -65,9 +65,9 @@ const columns: TableColumn<Reader>[] = [
     },
   },
   {
-    accessorKey: 'departments',
-    header: 'Działy firmy',
-    cell: ({ row }) => row.original.departments.map(({ name }) => name).join(', ') || 'Brak przypisania',
+    accessorKey: 'department',
+    header: 'Oddział firmy',
+    cell: ({ row }) => row.original.department?.name ?? 'Brak przypisania',
     meta: { class: { td: 'max-w-xs whitespace-normal' } },
   },
   {

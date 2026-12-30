@@ -13,10 +13,11 @@ import Serial from '../../pages/dashboard/serial-operations/index.vue'
 import Daily from '../../pages/dashboard/attendance/daily.vue'
 import Monthly from '../../pages/dashboard/attendance/index.vue'
 import Unknown from '../../pages/dashboard/attendance/unregistered.vue'
+import TravelTimes from '../../pages/dashboard/travel-times.vue'
 
 const dep = { id: 'd', name: 'Kadry' }
 const person = { id: 'p', firstName: 'Ada', lastName: 'Nowak', department: dep, cards: [{ id: 'c', key: '07' }] }
-const reader = { id: 'r', name: 'Portiernia', readerIp: null, type: 'ENTRY', departments: [dep] }
+const reader = { id: 'r', name: 'Portiernia', readerIp: null, type: 'ENTRY', department: dep }
 const entry = { id: 'one', employee: person, reader, card: person.cards[0], timestamp: '2026-02-10T23:15:00Z', metadata: { action: 'ENTRY' } }
 const exit = { ...entry, id: 'two', timestamp: '2026-02-11T07:15:00Z', metadata: { action: 'EXIT' } }
 const load = value => vi.fn(async () => structuredClone(value))
@@ -62,6 +63,31 @@ test('I-UI: department name links to the department id', async () => {
     const d = await setup(Departments)
     expect(cell(d, 'name', d.departments[0]).props.to).toBe('/dashboard/departments/d')
 })
+test('I-UI: travel times mirror one editable value per pair and save only changed pairs', async () => {
+    const departments = [dep, { id: 'b', name: 'Biuro' }, { id: 'c', name: 'Centrala' }]
+    api.department.getTravelTimes = load({
+        departments, travelTimes: [{ departmentAId: 'b', departmentBId: dep.id, minutes: 10 }],
+    })
+    api.department.updateTravelTimes = vi.fn()
+    const s = await setup(TravelTimes)
+    const cell = s.rows[0].cells[1]
+    expect(cell.editable).toBe(true)
+    expect(s.rows[1].cells[0]).toMatchObject({ editable: false, key: cell.key })
+    expect(s.values[cell.key]).toBe('10')
+    s.values[cell.key] = '-1'
+    await s.save()
+    expect(api.department.updateTravelTimes).not.toHaveBeenCalled()
+    s.reset()
+    expect(s.values[cell.key]).toBe('10')
+    s.values[cell.key] = ''
+    s.values[s.rows[0].cells[2].key] = '0'
+    await s.save()
+    expect(api.department.updateTravelTimes).toHaveBeenCalledWith({ travelTimes: [
+        { departmentAId: dep.id, departmentBId: 'b', minutes: null },
+        { departmentAId: dep.id, departmentBId: 'c', minutes: 0 },
+    ] })
+    expect(s.changes).toEqual([])
+})
 test('I-UI: contract links to matching break details', async () => {
     const j = await setup(Jobs)
     expect(cell(j, 'name', j.employmentTypes[0]).props.to).toBe('/dashboard/employment/job')
@@ -72,8 +98,8 @@ test('I-UI: readers distinguish entry, exit and two-way devices, missing IP is e
     expect(s.total).toBe(1)
     expect(cell(s, 'name', s.readers[0]).props.to).toBe('/dashboard/readers/r')
     expect(cell(s, 'readerIp', reader)).toBe('-')
-    expect(cell(s, 'departments', reader)).toBe(dep.name)
-    expect(cell(s, 'departments', { departments: [] })).toBe('Brak przypisania')
+    expect(cell(s, 'department', reader)).toBe(dep.name)
+    expect(cell(s, 'department', { department: null })).toBe('Brak przypisania')
     expect(['ENTRY','EXIT','BOTH'].map(type => cell(s, 'type', { type }))).toEqual(['WEJŚCIOWY','WYJŚCIOWY','OBUSTRONNY'])
 })
 test('I-UI: page three requests offset 200 for the card table', async () => {

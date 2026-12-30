@@ -1,3 +1,8 @@
+export interface GetTravelTimesResponse {
+  departments: { id: string; name: string }[];
+  travelTimes: { departmentAId: string; departmentBId: string; minutes: number }[];
+}
+
 export interface GetAllDepartmentsResponse {
   departments: {
     id: string;

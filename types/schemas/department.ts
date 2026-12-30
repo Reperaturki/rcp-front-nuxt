@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+export const TravelMinutesSchema = z.int32().nonnegative().nullable();
+
+export type UpdateTravelTimesRequest = {
+  travelTimes: {
+    departmentAId: string;
+    departmentBId: string;
+    minutes: z.infer<typeof TravelMinutesSchema>;
+  }[];
+};
+
 export const CreateDepartmentSchema = z.object({
   name: z.string().min(1, 'Department name is required'),
   userId: z.string().uuid('User id must be UUID'),
