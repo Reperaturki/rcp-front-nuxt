@@ -118,19 +118,7 @@ test('PAIR: holiday listing reflects creation and retirement', async () => {
   await api.holiday.delete({ id: holiday.id })
   expect(await ids()).not.toContain(holiday.id)
 })
-import { GetAdjustmentsByMonthSchema } from '../../types/schemas/workdayAdjustment'
 import { attendanceTimestamp } from '../../utils/attendanceTimestamp'
-test('PAIR: monthly workday adjustment contract returns the added date', async () => {
-  const api = await open('admin')
-  const input = { date: '2026-07-14', time: '09:00', type: 'LATE_START', reason: data.label }
-  const record = await api.workdayAdjustment.create(input)
-  try {
-    expect((await api.workdayAdjustment.getById({ adjustmentId: record.id })).time).toBe('09:00')
-    const month = GetAdjustmentsByMonthSchema.parse({ year: 2026, month: 7 })
-    const list = await api.workdayAdjustment.getByMonth(month)
-    expect(list.some(x => x.id === record.id)).toBe(true)
-  } finally { await api.workdayAdjustment.delete({ id: record.id }) }
-})
 test('PAIR: reader lifecycle, manual attendance, preview, confirmation, timesheet and cancellation', async () => {
   const api = await open('admin')
   const employeeId = await hired(api, '2026-01-01')

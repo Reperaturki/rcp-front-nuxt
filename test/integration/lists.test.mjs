@@ -7,7 +7,6 @@ import Jobs from '../../pages/dashboard/employment/index.vue'
 import Cards from '../../pages/dashboard/cards/index.vue'
 import Readers from '../../pages/dashboard/readers/index.vue'
 import Invites from '../../pages/dashboard/invites/index.vue'
-import Adjustments from '../../pages/dashboard/workday-adjustments/index.vue'
 import Holidays from '../../pages/dashboard/holidays/index.vue'
 import Dashboard from '../../pages/dashboard/index.vue'
 import Serial from '../../pages/dashboard/serial-operations/index.vue'
@@ -33,7 +32,6 @@ beforeEach(() => {
     api.employment = { getAllType: load({ employmentTypes: [{ id: 'job', name: 'Pełny', workingHours: 8, breakTimeMinutes: 15 }] }) }
     api.card = { getAllCards: load({ cards: [{ ...person.cards[0], employee: person }], count: 202 }) }
     api.cardReader = { list: load({ readers: [reader], count: 1 }) }
-    api.workdayAdjustment = { getAll: load({ adjustments: [{ id: 'adj', reason: 'Lab' }], count: 201 }) }
     api.auth = { listInvites: load([
         { id: 'accepted', accepted: true, acceptedAt: '2026-02-01' },
         { id: 'old', accepted: false, expiresAt: '2020-01-01' },
@@ -76,7 +74,7 @@ test('I-UI: readers distinguish entry, exit and two-way devices, missing IP is e
     expect(cell(s, 'readerIp', reader)).toBe('-')
     expect(['ENTRY','EXIT','BOTH'].map(type => cell(s, 'type', { type }))).toEqual(['WEJŚCIOWY','WYJŚCIOWY','OBUSTRONNY'])
 })
-test('I-UI: page three requests offset 200 for card and adjustment tables', async () => {
+test('I-UI: page three requests offset 200 for the card table', async () => {
     const c = await setup(Cards)
     c.page = 3
     await c.fetchCards()
@@ -84,11 +82,6 @@ test('I-UI: page three requests offset 200 for card and adjustment tables', asyn
     expect(c.total).toBe(202)
     expect(cell(c, 'key', c.cards[0]).props.to).toBe('/dashboard/cards/c')
     expect(cell(c, 'employee', c.cards[0]).props.to).toBe('/dashboard/employees/p')
-    const a = await setup(Adjustments)
-    a.page = 3
-    await a.fetchWorkdayAdjustments()
-    expect(api.workdayAdjustment.getAll.mock.calls.at(-1)[0].offset).toBe(200)
-    expect(a.workdayAdjustments[0].id).toBe('adj')
 })
 test('I-UI: invites show distinct accepted, expired and pending badges', async () => {
     const s = await setup(Invites)
@@ -214,19 +207,6 @@ test('I-UI: generated holidays have no delete action, persisted dates handle fai
     await s.setNewDate(2027)
     expect(report).toHaveBeenCalledTimes(2)
     expect(s.isLoading).toBe(false)
-})
-test('I-UI: late start and early finish labels identify different clock corrections', async () => {
-    const s = await setup(Adjustments)
-    const row = { id: 'adj', type: 'LATE_START', date: '2026-02-11', time: '08:30', reason: 'Wolne',
-        createdAt: '2026-01-01T10:00:00Z', updatedAt: '2026-01-15T10:00:00Z' }
-    expect(cell(s,'id',row).props.to).toBe('/dashboard/workday-adjustments/adj')
-    expect(cell(s,'reason',row)).toBe('Wolne')
-    expect(cell(s,'date',row)).toBe(new Date(row.date).toLocaleDateString())
-    expect(cell(s,'time',row)).toBe('08:30')
-    expect(cell(s,'type',row)).toContain('rozpoczęcie')
-    expect(cell(s,'type',{ ...row, type:'EARLY_END' })).toContain('zakończenie')
-    expect(cell(s,'createdAt',row)).toContain(new Date(row.createdAt).toLocaleDateString())
-    expect(cell(s,'updatedAt',row)).toContain(new Date(row.updatedAt).toLocaleDateString())
 })
 test('I-UI: directory date columns use Warsaw time across the daylight-saving transition', async () => {
     const row = { id: 'x', createdAt: '2026-03-29T00:30:00Z', updatedAt: '2026-03-29T01:30:00Z' }

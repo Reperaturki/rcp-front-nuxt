@@ -177,19 +177,13 @@ test('J: approval, manager addition and withdrawal use distinct paths and HTTP v
     paths('POST /leave/request','POST /leave','GET /leave','GET /leave/for-month/2026/2','GET /leave/l','PATCH /leave/l','PATCH /leave/admin/l','DELETE /leave/l')
     expect(calls[6].body.newStatus).toBe('APPROVED')
 })
-test('J: holiday year, adjustment month and pagination use separate parameters', async () => {
+test('J: holiday creation, year lookup and removal use separate parameters', async () => {
     const input = { date: day.date, name: 'Lab', isFixed: false }
     await api.holiday.add(input)
     await api.holiday.getForYear({ year: 2026 })
     await api.holiday.delete({ id: 'h' })
-    await api.workdayAdjustment.create({ date: day.date, type: 'EARLY_END', time: '13:00' })
-    await api.workdayAdjustment.getAll({ limit: 100, offset: 200 })
-    await api.workdayAdjustment.getByMonth({ year: 2026, month: 2 })
-    await api.workdayAdjustment.getById({ adjustmentId: 'a' })
-    await api.workdayAdjustment.delete({ id: 'a' })
-    paths('POST /holiday/add','GET /holiday/2026','DELETE /holiday/h','POST /workday-adjustment','GET /workday-adjustment','GET /workday-adjustment/2026/2','GET /workday-adjustment/a','DELETE /workday-adjustment/a')
+    paths('POST /holiday/add','GET /holiday/2026','DELETE /holiday/h')
     expect(calls[0].body).toEqual(input)
-    expect(calls[4].query.offset).toBe('200')
 })
 test('J: feedback classifies validation, HTTP, and connection failures, dismisses stale toast', () => {
     const add = vi.fn()

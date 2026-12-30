@@ -9,7 +9,6 @@ import EmployeeApi from './employee/EmployeeApi';
 import EmploymentApi from './employment/EmploymentApi';
 import HolidayApi from './holiday/HolidayApi';
 import LeaveApi from './leave/LeaveApi';
-import WorkdayAdjustmentApi from './workdayAdjustment/WorkdayAdjustmentApi';
 import StatisticsApi from './statistics/StatisticsApi';
 import DepartmentApi from './department/DepartmentApi';
 import RoleApi from './roles/RoleApi';
@@ -24,7 +23,6 @@ export default class Api extends BaseApi {
   employment: EmploymentApi;
   holiday: HolidayApi;
   leave: LeaveApi;
-  workdayAdjustment: WorkdayAdjustmentApi;
   statistics: StatisticsApi;
   department: DepartmentApi;
   roles: RoleApi;
@@ -49,10 +47,6 @@ export default class Api extends BaseApi {
     });
     this.holiday = new HolidayApi({ ...configuration, prefix: 'holiday' });
     this.leave = new LeaveApi({ ...configuration, prefix: 'leave' });
-    this.workdayAdjustment = new WorkdayAdjustmentApi({
-      ...configuration,
-      prefix: 'workday-adjustment',
-    });
     this.statistics = new StatisticsApi({
       ...configuration,
       prefix: 'statistics',

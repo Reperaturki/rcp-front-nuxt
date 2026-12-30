@@ -8,7 +8,6 @@ import Reader from '../../pages/dashboard/readers/[reader].vue'
 import Invite from '../../pages/dashboard/invites/[invite].vue'
 import Leave from '../../pages/dashboard/leaves/[leave].vue'
 import Employment from '../../pages/dashboard/employment/[employment].vue'
-import Adjustment from '../../pages/dashboard/workday-adjustments/[adjustment].vue'
 import Card from '../../pages/dashboard/cards/[card].vue'
 import { LeaveTypes } from '../../constants/leaveTypes'
 import { LeaveStatuses } from '../../constants/leaveStatus'
@@ -22,7 +21,7 @@ const leave = { id, employee: person, startDate: '2026-02-11', endDate: '2026-02
 const event = data => ({ data, preventDefault: vi.fn() })
 const load = value => vi.fn(async () => structuredClone(value))
 beforeEach(() => {
-    route.params = { card: id, employee: id, reader: id, invite: id, department: dep.id, leave: id, employment: id, adjustment: id }
+    route.params = { card: id, employee: id, reader: id, invite: id, department: dep.id, leave: id, employment: id }
     api.employee = { getOne: load(person), update: vi.fn(), delete: vi.fn() }
     api.department = { getAllDepartments: load({ departments: [dep] }), getDepartmentDetails: load(dep), update: vi.fn(), delete: vi.fn() }
     api.user = { getUserByRole: load({ users: [
@@ -32,7 +31,6 @@ beforeEach(() => {
     api.employment = { unassignFromEmployee: vi.fn(), getTypeById: load({ id, name: 'Pełny' }), delete: vi.fn() }
     api.cardReader = { getById: load(reader), update: vi.fn(), delete: vi.fn(), restart: vi.fn() }
     api.card = { getCardById: load({ id, key: '007', employee: person }), deleteCard: vi.fn() }
-    api.workdayAdjustment = { getById: load({ id, reason: 'Wolne' }), delete: vi.fn() }
     api.auth = { getInviteById: load(invite), removeInvite: vi.fn(), resendInvite: vi.fn() }
     api.leave = { getById: load(leave), updateAdmin: vi.fn() }
 })
@@ -146,7 +144,6 @@ const details = [
     [Employee, 'employee', 'deleteEmployee', 'delete', { id }, 'employees'],
     [Employment, 'employment', 'deleteEmploymentType', 'delete', { employmentId: id }, 'employment'],
     [Invite, 'auth', 'deleteInvite', 'removeInvite', { id }, 'invites'],
-    [Adjustment, 'workdayAdjustment', 'deleteAdjustment', 'delete', { id }, 'workday-adjustments'],
 ]
 for (const [component, service, action, method, params, path] of details) {
     test('I-UI: ' + action + ' keeps the page on rejection and returns to list on success', async () => {

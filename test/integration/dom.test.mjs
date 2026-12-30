@@ -9,7 +9,6 @@ import Department from '../../pages/dashboard/departments/[department].vue'
 import Reader from '../../pages/dashboard/readers/[reader].vue'
 import Employment from '../../pages/dashboard/employment/[employment].vue'
 import Leave from '../../pages/dashboard/leaves/[leave].vue'
-import Adjustment from '../../pages/dashboard/workday-adjustments/[adjustment].vue'
 import Requests from '../../pages/leaves/managment/requests/index.vue'
 import View from '../../pages/leaves/view/requests/index.vue'
 import { LeaveTypes, LeaveTypesLabels } from '../../constants/leaveTypes'
@@ -76,7 +75,7 @@ async function mount(component) {
 }
 const load = value => vi.fn(async () => structuredClone(value))
 beforeEach(() => {
-    route.params = { employee: id, reader: id, department: dep.id, leave: id, employment: id, adjustment: id }
+    route.params = { employee: id, reader: id, department: dep.id, leave: id, employment: id }
     api.employee = { getOne: load({ ...person, cards: [{ id: 'card', key: '007' }], leaves,
         employmentRecords: [{ id: 'rec', ...span, employmentType: job }],
         preferredWorkingHours: [{ ...span, id: 'pref', startTime: '07:30' }],
@@ -85,7 +84,6 @@ beforeEach(() => {
     api.user = { getUserByRole: load({ users: [{ id: 'owner', email: 'lab@example.invalid', department: dep }] }) }
     api.employment = { getTypeById: load(job), unassignFromEmployee: vi.fn() }
     api.cardReader = { getById: load({ id, name: 'Brama', readerIp: '127.0.0.1', type: 'ENTRY', ...dates }), restart: vi.fn() }
-    api.workdayAdjustment = { getById: load({ id, reason: 'Wolne', type: 'EARLY_END', date: span.startDate, time: '13:10', ...dates }) }
     api.leave = { getById: load({ ...vacation, id }), getAllForMonth: load({ leaves }), approve: vi.fn(), disapprove: vi.fn() }
 })
 afterEach(() => { app?.unmount(); app = null })
@@ -130,10 +128,6 @@ test('I-UI: missing reader IP disables both restart controls, independent of edi
 test('I-UI: contract preview uses hours for working time and minutes for breaks', async () => {
     const { values } = await mount(Employment)
     expect(values()).toEqual(expect.arrayContaining(['8h', '15min']))
-})
-test('I-UI: time adjustment shows original reason and clock time', async () => {
-    const { values } = await mount(Adjustment)
-    expect(values()).toEqual(expect.arrayContaining(['13:10', 'Wolne']))
 })
 test('I-UI: leave editor displays correct employee and the exact start and end dates', async () => {
     const { values } = await mount(Leave)

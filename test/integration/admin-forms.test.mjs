@@ -8,7 +8,6 @@ import Employment from '../../components/dashboard/employment/CreateEmploymentTy
 import Holiday from '../../components/dashboard/holiday/CreateHolidayForm.vue'
 import Invitation from '../../components/dashboard/invites/CreateInviteForm.vue'
 import Reader from '../../components/dashboard/readers/CreateReaderForm.vue'
-import Adjustment from '../../components/dashboard/workdayAdjustments/CreateWorkdayAdjustmentForm.vue'
 import Card from '../../components/dashboard/cards/AssignCardForm.vue'
 import Hours from '../../components/dashboard/employment/SetWorkingHoursForm.vue'
 import AddLeave from '../../components/dashboard/leaves/AddLeaveForm.vue'
@@ -21,7 +20,6 @@ const dep = { id: '106d984c-ebd6-4473-8015-0d94b09c6c56', name: 'Kadry' }
 const person = { firstName: 'Ada', middleName: null, lastName: 'Nowak', departmentId: dep.id }
 const user = { id: 'user', email: 'lab@example.invalid' }
 const contract = { name: 'Pełny', workingHours: 8, breakTimeMinutes: 15 }
-const adjustment = { date: '2026-02-13', type: 'EARLY_END', time: '13:00', reason: 'Lab' }
 const event = data => ({ data, preventDefault: vi.fn() })
 const failed = status => {
     const err = new FetchError('mock')
@@ -37,7 +35,6 @@ beforeEach(() => {
     api.roles = { getAll: vi.fn(async () => ({ roles: [{ id: 'role', name: 'user' }] })) }
     api.auth = { createInvite: vi.fn() }
     api.employment = { create: vi.fn(), setPreferredWorkingHoursForEmployee: vi.fn() }
-    api.workdayAdjustment = { create: vi.fn() }
     api.card = { assignCardToEmployee: vi.fn() }
     api.cardReader = { create: vi.fn() }
     api.holiday = { add: vi.fn() }
@@ -80,7 +77,6 @@ const forms = [
     ['contract hours and paid break', Employment, 'employment', 'create', contract, 'employment'],
     ['reader with IPv4 address', Reader, 'cardReader', 'create', { name: 'Lab', type: 'ENTRY', readerIp: '127.0.0.1' }, 'readers'],
     ['fixed annual holiday', Holiday, 'holiday', 'add', { date: '2026-12-25', isFixed: true, name: 'Wolne' }, 'holidays'],
-    ['temporary shorter day', Adjustment, 'workdayAdjustment', 'create', adjustment, 'workday-adjustments'],
     ['card retaining leading zeroes', Card, 'card', 'assignCardToEmployee', { cardKey: '007', employeeId }, 'employees/' + employeeId],
     ['open schedule', Hours, 'employment', 'setPreferredWorkingHoursForEmployee', { employeeId, startTime: '07:25', startDate: '2026-01-02', endDate: null }, 'employees/' + employeeId],
     ['bereavement with reason', AddLeave, 'leave', 'add', { employeeId, startDate: '2026-02-11', endDate: '2026-02-12', type: LeaveTypes.BEREAVEMENT, reason: 'Lab' }, 'employees/' + employeeId],
@@ -88,12 +84,11 @@ const forms = [
 for (const [label, component, service, method, data, target] of forms) {
     test('I-UI: save ' + label + ' after rejected first submission', async () => {
         const s = await setup(component)
-        for (const name of ['date', 'time', 'startTime', 'startDate', 'endDate']) {
+        for (const name of ['date', 'startTime', 'startDate', 'endDate']) {
             if (data[name] && name in s) s[name] = data[name]
         }
         await settle()
         if (data.date) expect(s.state.date).toBe(data.date)
-        if (data.time) expect(s.state.time).toBe(data.time)
         if (data.startTime) expect(s.state.startTime).toBe(data.startTime)
         const send = api[service][method]
         send.mockRejectedValueOnce(Error('offline'))

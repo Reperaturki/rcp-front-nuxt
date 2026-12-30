@@ -85,12 +85,6 @@ const logout = async () => {
               >📅 Dni wolne</ULink
             >
             <ULink
-              to="/dashboard/workday-adjustments"
-              active-class="text-primary font-semibold"
-              @click="isSidebarOpen = false"
-              >🛠️ Dostosowania dni pracy</ULink
-            >
-            <ULink
               to="/dashboard/serial-operations"
               active-class="text-primary font-semibold"
               @click="isSidebarOpen = false"
