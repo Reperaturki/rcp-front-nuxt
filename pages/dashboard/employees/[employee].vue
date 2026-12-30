@@ -79,15 +79,18 @@ const updateEmployee = async (event: FormSubmitEvent<UpdateEmployeeRequest>) => 
     useFetchErrorHandler('Pracownik', e);
   }
 };
+const resetEmployeeForm = () => {
+  updateEmployeeState.firstName = employee.value.firstName;
+  updateEmployeeState.lastName = employee.value.lastName;
+  updateEmployeeState.middleName = employee.value.middleName;
+  updateEmployeeState.departmentId = employee.value.department?.id ?? '';
+};
 const fetchEmployee = async () => {
   isLoading.value = true;
 
   try {
     employee.value = await api.employee.getOne({ id: employeeId });
-    updateEmployeeState.firstName = employee.value.firstName;
-    updateEmployeeState.lastName = employee.value.lastName;
-    updateEmployeeState.middleName = employee.value.middleName;
-    updateEmployeeState.departmentId = employee.value.department?.id ?? '';
+    resetEmployeeForm();
     if (breadcrumbItems.length < 3) {
       breadcrumbItems.push({
         label: `${employee.value.firstName} ${employee.value.lastName}`,
@@ -132,10 +135,7 @@ const unassignEmployment = async (employmentId: string): Promise<void> => {
   }
 };
 const cancelEdit = () => {
-  updateEmployeeState.firstName = employee.value.firstName;
-  updateEmployeeState.middleName = employee.value.middleName;
-  updateEmployeeState.lastName = employee.value.lastName;
-  updateEmployeeState.departmentId = employee.value.departmentId;
+  resetEmployeeForm();
 
   editable.value = false;
 };

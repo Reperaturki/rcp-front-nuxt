@@ -3,6 +3,7 @@ import type { BreadcrumbItem, TableColumn } from "#ui/types";
 import { LeaveTypes, LeaveTypesLabels } from "~/constants/leaveTypes";
 import { format } from "date-fns";
 import { pl } from "date-fns/locale";
+import { useMonthlyLeaves, type MonthlyLeave } from "~/composables/useMonthlyLeaves";
 
 //******META*********
 definePageMeta({
@@ -10,23 +11,9 @@ definePageMeta({
 });
 
 //******VARIABLES/STATES*********
-type Leaves = {
-  id: string;
-  startDate: Date;
-  endDate: Date;
-  employee: { id: string; firstName: string; lastName: string };
-  isApproved: boolean;
-  createdAt: Date;
-  rejectedAt: Date | null;
-};
-const currentDate = ref(new Date());
-const { filterArrayOrdered } = useFilterArray<Leaves>();
+const { currentDate, filteredLeaves, searchQuery, isLoading, loadLeaves, setNewDate } =
+  useMonthlyLeaves();
 const UBadge = resolveComponent("UBadge");
-const leaves = ref<Leaves[]>([]);
-const filteredLeaves = ref<Leaves[]>([]);
-const api = useApi();
-const isLoading = ref<boolean>(false);
-const searchQuery = ref<string>("");
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: "Panel administracyjny",
@@ -39,7 +26,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
 ];
 
 //******DATA TABLE*********
-const columns: TableColumn<Leaves>[] = [
+const columns: TableColumn<MonthlyLeave>[] = [
   {
     accessorKey: "startDate",
     header: "Początek urlopu",
@@ -145,48 +132,8 @@ const columns: TableColumn<Leaves>[] = [
 ];
 
 //******FUNCTIONS*********
-const setNewDate = async (month: number) => {
-  currentDate.value = new Date(currentDate.value.getFullYear(), month, 1);
-
-  await loadLeaves(
-    currentDate.value.getFullYear(),
-    currentDate.value.getMonth() + 1
-  );
-
-  searchQuery.value = "";
-};
-watch(searchQuery, () => {
-  filterArrayOrdered(
-    leaves,
-    filteredLeaves,
-    ["employee.lastName", "employee.firstName"],
-    searchQuery
-  );
-});
-const loadLeaves = async (year: number, month: number) => {
-  isLoading.value = true;
-  leaves.value = [];
-
-  try {
-    const data = await api.leave.getAllForMonth({ year, month });
-
-    leaves.value = [];
-
-    data.leaves.forEach((leave) => {
-      leaves.value.push(leave);
-    });
-    filteredLeaves.value = leaves.value;
-  } catch (e: any) {
-    useFetchErrorHandler("Urlopy", e);
-  } finally {
-    isLoading.value = false;
-  }
-};
 onMounted(async () => {
-  await loadLeaves(
-    currentDate.value.getFullYear(),
-    currentDate.value.getMonth() + 1
-  );
+  await loadLeaves();
 });
 </script>
 

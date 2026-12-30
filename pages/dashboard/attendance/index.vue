@@ -6,6 +6,7 @@ import { h, resolveComponent } from 'vue';
 import { truncateText } from '#imports';
 import type { Column } from '@tanstack/vue-table';
 import type { BreadcrumbItem } from '#ui/types';
+import { useAttendanceEmployees } from '~/composables/useAttendanceEmployees';
 
 //******META*********
 definePageMeta({
@@ -27,9 +28,8 @@ const UButton = resolveComponent('UButton');
 const UDropdownMenu = resolveComponent('UDropdownMenu');
 const router = useRouter();
 const route = useRoute();
-const employees = ref<any[]>([]);
-const employeesSelectItems = ref<any[]>([]);
-const selectedEmployeeId = ref<string | null>(null);
+const { employees, employeesSelectItems, fetchEmployees } = useAttendanceEmployees();
+const selectedEmployeeId = ref<string>();
 const attendance = ref<any[]>([]);
 const dataForTable = ref<Attendance[]>([]);
 const isLoading = ref(false);
@@ -198,24 +198,6 @@ const getHeader = (column: Column<Attendance>, label: string) => {
 };
 
 //******FUNCTIONS*********
-const fetchEmployees = async () => {
-  try {
-    const response = await api.employee.getAll({ limit: 200, offset: 0 });
-    employees.value = response.employees;
-    employeesSelectItems.value = [];
-
-    for (let i = 0; i < employees.value.length; i++) {
-      const item = {
-        label: employees.value[i].firstName + ' ' + employees.value[i].lastName,
-        value: employees.value[i].id,
-      };
-
-      employeesSelectItems.value.push(item);
-    }
-  } catch (e: any) {
-    useFetchErrorHandler('Pracownicy', e);
-  }
-};
 const deleteAttendance = async (attendanceId: string) => {
   try {
     await api.attendance.deleteEmployeeAttendance({
@@ -295,24 +277,31 @@ const seeMonthlyReport = () => {
       month: (currentDate.value.getMonth() + 1).toString(),
       name: employeesSelectItems.value.find(
         (employee) => employee.value === selectedEmployeeId.value
-      ).label,
+      )?.label,
     },
   });
 };
 const addAttendance = () => {
+  const employee = employees.value.find((item) => item.id === selectedEmployeeId.value);
+  const card = employee?.cards[0];
+  if (!employee || !card) {
+    toast.add({
+      title: 'Nie można dodać obecności',
+      color: 'error',
+      description: employee
+        ? 'Wybrany pracownik nie ma aktywnej karty.'
+        : 'Wybierz pracownika z listy.',
+    });
+    return;
+  }
+
   router.push({
     path: '/dashboard/attendance/add-attendance',
     query: {
-      employeeId: selectedEmployeeId.value,
-      cardKey: employees.value.find(
-        (employee) => employee.id === selectedEmployeeId.value
-      )?.cards[0].key,
-      employeeFirstName: employees.value.find(
-        (employee) => employee.id === selectedEmployeeId.value
-      )?.firstName,
-      employeeLastName: employees.value.find(
-        (employee) => employee.id === selectedEmployeeId.value
-      )?.lastName,
+      employeeId: employee.id,
+      cardKey: card.key,
+      employeeFirstName: employee.firstName,
+      employeeLastName: employee.lastName,
     },
   });
 };

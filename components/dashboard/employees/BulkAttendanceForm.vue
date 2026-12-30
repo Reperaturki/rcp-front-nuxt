@@ -3,6 +3,7 @@ import { endOfMonth, format, startOfMonth } from 'date-fns';
 import { parseDate } from '@internationalized/date';
 import type { DateRange } from 'reka-ui';
 import type { BulkAttendanceResponse } from '~/types/models/attendance';
+import { fetchAllEmployees } from '~/utils/fetchAllEmployees';
 
 const props = defineProps<{ month: Date }>();
 const api = useApi();
@@ -70,17 +71,11 @@ watch([open, from, to], async ([visible, startDate, endDate], _, onCleanup) => {
 async function start() {
   busy.value = true;
   try {
-    const options = [];
-    let offset = 0;
-    do {
-      const page = await api.employee.getAll({ limit: 200, offset, orderBy: 'id' });
-      for (const person of page.employees) {
-        const name = [person.lastName, person.firstName, person.middleName].filter(Boolean).join(' ');
-        options.push({ value: person.id, label: name + (person.department ? ' · ' + person.department.name : '') });
-      }
-      offset += page.employees.length;
-      if (!page.employees.length || offset >= page.count) break;
-    } while (true);
+    const staff = await fetchAllEmployees(api.employee);
+    const options = staff.map((person) => {
+      const name = [person.lastName, person.firstName, person.middleName].filter(Boolean).join(' ');
+      return { value: person.id, label: name + (person.department ? ' · ' + person.department.name : '') };
+    });
     employees.value = options.sort((a, b) => a.label.localeCompare(b.label, 'pl'));
     search.value = '';
     selected.value = [];

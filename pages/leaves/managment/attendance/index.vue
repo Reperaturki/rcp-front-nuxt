@@ -6,6 +6,7 @@ import { h, resolveComponent } from 'vue';
 import { truncateText } from '#imports';
 import type { Column } from '@tanstack/vue-table';
 import type { BreadcrumbItem } from '#ui/types';
+import { useAttendanceEmployees } from '~/composables/useAttendanceEmployees';
 
 //******META*********
 definePageMeta({
@@ -27,9 +28,8 @@ const UButton = resolveComponent('UButton');
 const UDropdownMenu = resolveComponent('UDropdownMenu');
 const router = useRouter();
 const route = useRoute();
-const employees = ref<any[]>([]);
-const employeesSelectItems = ref<any[]>([]);
-const selectedEmployeeId = ref<string | null>(null);
+const { employeesSelectItems, fetchEmployees } = useAttendanceEmployees();
+const selectedEmployeeId = ref<string>();
 const attendance = ref<any[]>([]);
 const dataForTable = ref<Attendance[]>([]);
 const isLoading = ref(false);
@@ -172,24 +172,6 @@ const getHeader = (column: Column<Attendance>, label: string) => {
 };
 
 //******FUNCTIONS*********
-const fetchEmployees = async () => {
-    try {
-        const response = await api.employee.getAll({ limit: 200, offset: 0 });
-        employees.value = response.employees;
-        employeesSelectItems.value = [];
-
-        for (let i = 0; i < employees.value.length; i++) {
-            const item = {
-                label: employees.value[i].firstName + ' ' + employees.value[i].lastName,
-                value: employees.value[i].id,
-            };
-
-            employeesSelectItems.value.push(item);
-        }
-    } catch (e: any) {
-        useFetchErrorHandler('Pracownicy', e);
-    }
-};
 const fetchAttendance = async () => {
     if (!selectedEmployeeId.value) return;
     isLoading.value = true;
@@ -247,7 +229,7 @@ const seeMonthlyReport = () => {
             month: (currentDate.value.getMonth() + 1).toString(),
             name: employeesSelectItems.value.find(
                 (employee) => employee.value === selectedEmployeeId.value,
-            ).label,
+            )?.label,
         },
     });
 };
