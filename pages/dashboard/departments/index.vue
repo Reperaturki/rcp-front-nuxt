@@ -31,8 +31,8 @@ const columns: TableColumn<Department>[] = [
   {
     accessorKey: 'id',
     header: 'ID',
-    cell: (row: any) => {
-      const departmentId = row.getValue('id');
+    cell: ({ row }) => {
+      const departmentId = row.original.id;
       return h(
         resolveComponent('NuxtLink'),
         {
@@ -46,24 +46,23 @@ const columns: TableColumn<Department>[] = [
   {
     accessorKey: 'name',
     header: 'Nazwa',
-    cell: (row: any) => {
-      const departmentId = row.getValue('id');
-      const departmentName = row.getValue('name');
+    cell: ({ row }) => {
+      const { id, name } = row.original;
       return h(
         resolveComponent('NuxtLink'),
         {
-          to: `/dashboard/departments/${departmentId}`,
+          to: `/dashboard/departments/${id}`,
           class: 'text-primary underline',
         },
-        () => `${departmentName}`
+        () => name
       );
     },
   },
   {
     accessorKey: 'createdAt',
     header: 'Utworzono',
-    cell: (row: any) => {
-      const createdAt: Date = new Date(row.getValue('createdAt'));
+    cell: ({ row }) => {
+      const createdAt = new Date(row.original.createdAt);
       return (
         createdAt.toLocaleDateString('pl-PL') +
         ' ' +
@@ -74,8 +73,8 @@ const columns: TableColumn<Department>[] = [
   {
     accessorKey: 'updatedAt',
     header: 'Zmodyfikowano',
-    cell: (row: any) => {
-      const updatedAt: Date = new Date(row.getValue('updatedAt'));
+    cell: ({ row }) => {
+      const updatedAt = new Date(row.original.updatedAt);
       return (
         updatedAt.toLocaleDateString('pl-PL') +
         ' ' +

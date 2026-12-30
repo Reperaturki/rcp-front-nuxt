@@ -9,7 +9,7 @@ const sessionStore = useSessionStore();
 //******FUNCTIONS*********
 const logout = async () => {
   await api.auth.logout();
-  sessionStorage.session = null;
+  sessionStore.session = null;
   toast.add({ title: 'Wylogowano', color: 'neutral' });
   window.location.reload();
 };

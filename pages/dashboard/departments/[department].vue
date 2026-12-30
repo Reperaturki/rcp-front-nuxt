@@ -139,14 +139,14 @@ onMounted(async () => {
       <h1 class="text-2xl font-bold">Szczegóły oddziału</h1>
       <UModal
         title="Usuwanie oddziału"
-        description="Czy napewno chcesz usunąć oddział?"
+        description="Czy na pewno chcesz usunąć oddział?"
         :dismissible="false"
       >
         <UButton label="Usuń oddział" color="error" />
 
         <template #footer>
           <UButton
-            label="Usuń czytnik"
+            label="Usuń oddział"
             icon="i-heroicons-x-mark"
             color="error"
             @click="deleteDepartment"

@@ -35,7 +35,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
   },
   {
     label: 'Wszystkie odczyty',
-    to: '/dashboard/attendance/unregistered',
+    to: '/dashboard/attendance/daily',
   },
 ];
 const dayKey = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' });

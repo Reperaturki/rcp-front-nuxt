@@ -110,7 +110,7 @@ const fetchCardDetails = async () => {
     isLoading.value = false;
     breadcrumbItems.push({
       label: `${card.value.key}`,
-      to: `/dashboard/card/${card.value.id}`,
+      to: `/dashboard/cards/${card.value.id}`,
     });
   } catch (e: any) {
     useFetchErrorHandler('Karta pracownicza', e);
