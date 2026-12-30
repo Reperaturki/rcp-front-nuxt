@@ -13,12 +13,13 @@
     "postinstall": "nuxt prepare",
     "start": "node .output/server/index.mjs",
     "typecheck": "nuxt typecheck",
-    "test": "vitest run",
-    "test:unit": "vitest run --mode unit",
-    "test:integration": "vitest run --mode integration",
-    "test:coverage": "vitest run --coverage",
-    "test:pair": "vitest run --mode pair",
-    "test:e2e": "vitest run --mode e2e"
+    "test": "node test/docker/run.mjs local",
+    "test:all": "node test/docker/run.mjs all",
+    "test:unit": "node test/docker/run.mjs unit",
+    "test:integration": "node test/docker/run.mjs integration",
+    "test:coverage": "node test/docker/run.mjs coverage",
+    "test:pair": "node test/docker/run.mjs pair",
+    "test:e2e": "node test/docker/run.mjs e2e"
   },
   "dependencies": {
     "@internationalized/date": "^3.8.2",

@@ -1,0 +1,8 @@
+# Layered over the API and UI Compose files only for pair and browser tests.
+services:
+  ui:
+    network_mode: service:db
+    environment:
+      TEST_SESSION_FILE: /session/fixture.json
+    volumes:
+      - session:/session:ro

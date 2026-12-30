@@ -170,6 +170,9 @@ test('PAIR: preferred hours and manual shift respect DST across the last March w
   const api = await open('admin')
   const employeeId = await hired(api, '2026-01-01')
   const cardKey = 'd' + employeeId.slice(0, 8)
+  // This scenario must also work by itself, against an empty database.
+  await api.cardReader.create({ name: cardKey + 'in', type: 'ENTRY' })
+  await api.cardReader.create({ name: cardKey + 'out', type: 'EXIT' })
   await api.card.assignCardToEmployee({ employeeId, cardKey })
   await api.employment.setPreferredWorkingHoursForEmployee({ employeeId, startTime: '07:30', startDate: '2026-01-01', endDate: null })
   expect((await api.employment.getEmployeePreferredWorkingHours({ employeeId })).startTime).toBe('07:30')

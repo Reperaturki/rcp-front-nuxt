@@ -1,0 +1,14 @@
+services:
+  ui:
+    build:
+      context: ${VITEST_UI_ROOT:-.}
+      dockerfile: test/docker/Dockerfile
+      target: ${VITEST_UI_TARGET:-suite}
+    network_mode: none
+    user: node
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 512m
+    entrypoint: ["node", "test/docker/entry.mjs"]
+    command: ["local"]

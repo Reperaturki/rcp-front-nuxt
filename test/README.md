@@ -1,24 +1,56 @@
-# rcp-front-nuxt · testy Vitest
+# Testy · rcp-front-nuxt
 
-Node 24.24.0, npm 11.21.3 i Vitest 5.1.2. Pliki w test/unit obejmują testy jednostkowe, w test/integration współpracę modułów. W test/setup znajduje się konfiguracja startowa. Pełny przebieg wykonuj na kopii roboczej z odizolowanymi usługami i danymi syntetycznymi. Nie używaj plików .env aplikacji ani danych rzeczywistych.
+## Windows i Docker Desktop
+
+Potrzebujesz Node.js 24 z npm, uruchomionego Docker Desktop w trybie kontenerów Linux oraz Docker Compose v2 lub nowszego. Uruchom polecenia w PowerShellu w katalogu z package.json. Nie trzeba instalować zależności na Windowsie ani przygotowywać lokalnej bazy. Pierwsze budowanie pobiera obrazy i pakiety. Kolejne korzystają z cache Dockera.
+
+Do pełnego przebiegu pobierz **obie** części aplikacji z gałęzi `codex/vitest`. Domyślny układ katalogów wygląda tak
+
+```text
+GitHub/
+├── rcp-back-node/
+└── rcp-front-nuxt/
+```
+
+Z dowolnej części uruchom
+
+```powershell
+npm run test:all
+```
+
+Runner używa bieżących plików obu repozytoriów, także niezacommitowanych. Nie pobiera zmian z Git. Jeśli drugi katalog ma inną nazwę lub lokalizację, wskaż go w tej sesji PowerShella
+
+```powershell
+$env:TEST_BACKEND_DIR = 'D:\Moje projekty\rcp-back-node'
+npm run test:all
+```
+
+## Wybór testów
 
 | Polecenie | Zakres |
 |---|---|
-| `npm run test:unit` | Same jednostki bez bazy |
-| `npm run test:integration` | Integracje wewnątrz tego projektu |
-| `npm test` | Jednostki i lokalne integracje |
-| `npm run test:coverage` | Ten sam zestaw z V8, także przy błędach |
-| `npm run test:pair` | Klient i API przez prawdziwe HTTP, bez przeglądarki |
-| `npm run test:e2e` | Chromium uruchamiane przez Playwright Core wewnątrz Vitest |
+| `npm test` | Jednostki i integracje tylko tego repozytorium |
+| `npm run test:unit` | test/unit |
+| `npm run test:integration` | test/integration bez scenariuszy pary |
+| `npm run test:coverage` | Zakres npm test z raportem V8 w coverage/coverage-final.json |
+| `npm run test:pair` | Prawdziwy klient HTTP frontendu i skompilowany backend |
+| `npm run test:e2e` | Chromium przez Playwright Core i działająca aplikacja |
+| `npm run test:all` | Backend, frontend, para HTTP i Chromium, każdy etap raz |
 
-Testy lokalne interfejsu korzystają z atrap transportu, komponentów i usług. Część wywołuje bezpośrednio logikę komponentu. Testy par oraz Chromium wymagają osobno zbudowanego backendu, bazy i syntetycznych sesji. Wspólne dane są w test/fixtures, logowanie i przeglądarka w test/helpers. Pliki test/e2e są zbierane tylko w trybie e2e.
+Trzy ostatnie polecenia wymagają obu katalogów. Pozostałe działają z jednym. Przykład zawężenia testów po zmianie kodu
 
-Serwer testowy backendu działa na 127.0.0.1:4000, test/setup/web.mjs na 127.0.0.1:5000. Dla każdej próby należy przygotować prywatny kontener bez sieci zewnętrznej. CHROMIUM_PATH może wskazywać zainstalowany chromium-headless-shell. Testy par i Chromium nie powiększają wyniku V8 z npm run test:coverage.
+```powershell
+npm run test:integration -- correction-recovery.test.mjs
+```
 
-SSR Nuxt uruchomiono na 127.0.0.1:3020 z lokalną bazą adresową API. Offline dostarczono Lato Regular z @fontsource/lato 6.0.1 do kontenera builda. Plik fontu nie jest częścią zmian Git.
+Przy błędach sprawdź nazwę etapu, ścieżkę i asercję w wyjściu Vitest. W pełnym przebiegu błędy testów nie zatrzymują pozostałych etapów. Kod wyjścia 1 oznacza, że co najmniej jeden etap nie przeszedł. Brak podsumowania Vitest dla etapu może oznaczać problem z Dockerem, instalacją lub rozruchem. Sprawdź `docker info`, `docker compose version` i dostęp do rejestru. W zestawie są celowo zachowane przypadki regresji, dla których kod aplikacji nie spełnia oczekiwań.
 
-## Odtworzenie w przygotowanym labie
+## Izolacja
 
-W katalogu nadrzędnym kopii znajdują się instrukcja README.md i pomocnicze skrypty infrastruktury VM. Nie wchodzą do kodu aplikacji. Polecenia npm nie tworzą kontenerów ani nie inicjują baz na własną rękę. Brak spełnionych warunków środowiskowych jest błędem konfiguracji. Nie należy zamieniać go na zaliczony lub pominięty test.
+Każdy etap ma własną, losową nazwę projektu Compose widoczną w terminalu. Runner buduje obrazy ze źródeł i pliku blokady. Nie montuje katalogów roboczych ani hostowego node_modules. Pliki .env i .npmrc są wykluczone. Kod testów działa jako użytkownik node. Kontenery współdzielą wyłącznie izolowany interfejs loopback odpowiedniego etapu, bez publikacji portów. Usługi zewnętrzne i sprzęt są zastąpione atrapami lub poza zakresem.
 
-Pliki testów, konfiguracja Vitest i zależności deweloperskie służą wyłącznie do weryfikacji. Nie kopiuj katalogów test, coverage, node_modules ani wyników diagnostyki do działającej aplikacji.
+Testy bazodanowe oraz testy pary i Chromium korzystają z własnego PostgreSQL 16 i Redisa 7 w pamięci. Prisma db push tworzy schemat w pustej bazie. To nie jest test migracji. Serwer testowy tworzy syntetyczne konta, a klient pobiera je z tymczasowego wolumenu sesji. Po zakończeniu runner usuwa własne kontenery i wolumeny, również po błędnych asercjach. Po twardym przerwaniu sprawdź w Docker Desktop dokładny projekt o nazwie vitest-… z terminala. Nie usuwaj zasobów innych projektów.
+
+Testy komponentów używają Vue i jsdom, a scenariusze przeglądarkowe uruchamiają SSR Nuxt. Lato Regular jest instalowany wyłącznie w obrazie testowym. Raport V8 nie obejmuje procesów SSR ani Chromium.
+
+Konfiguracja compose.test.yaml i test/docker służy wyłącznie do testów. Nie uruchamiaj jej jako środowiska produkcyjnego.
