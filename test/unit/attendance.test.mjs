@@ -1,7 +1,7 @@
-import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { attendanceTimestamp } from '../utils/attendanceTimestamp.ts';
-import { RestartCardReaderSchema } from '../types/schemas/cardReader.ts';
+import { attendanceTimestamp } from '../../utils/attendanceTimestamp.ts';
+import { RestartCardReaderSchema } from '../../types/schemas/cardReader.ts';
 
 test('Czas odbicia w Warszawie zimą i latem', () => {
   assert.equal(attendanceTimestamp('2026-01-01', '00:01'), Date.parse('2025-12-31T23:01Z'));
