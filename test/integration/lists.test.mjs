@@ -163,6 +163,25 @@ test('I-UI: changing selection before a slow response keeps the latest employee 
     await settle()
     expect(s.dataForTable.map(r => r.id)).toEqual(['one', 'two'])
 })
+test('I-UI: an old request error cannot stop the next month loading', async () => {
+    const s = await setup(Monthly)
+    const previous = Promise.withResolvers()
+    const current = Promise.withResolvers()
+    api.attendance.getMonthlyAttendanceForEmployee
+        .mockReturnValueOnce(previous.promise)
+        .mockReturnValueOnce(current.promise)
+    s.selectedEmployeeId = 'p'
+    await settle()
+    const loading = s.setNewDate(s.currentDate.getMonth() + 1)
+    previous.reject(Error('offline'))
+    await settle()
+    expect(report).not.toHaveBeenCalled()
+    expect(s.isLoading).toBe(true)
+    current.resolve({ count: 1, attendances: [entry] })
+    await loading
+    expect(s.isLoading).toBe(false)
+    expect(s.dataForTable.map(row => row.id)).toEqual(['one'])
+})
 test('I-UI: all-staff export supports both PDFs and JSON using padded month and revokes URLs', async () => {
     const s = await setup(Serial)
     s.currentDate = new Date(2026, 1, 10)

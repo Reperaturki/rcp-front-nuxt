@@ -65,27 +65,30 @@ const fetchReaders = async () => {
 
     if (!entryReader || !exitReader) {
       toast.add({
-        title: 'Wystąpił błąd podczas pobierania czytników',
+        title: 'Brak wymaganych czytników',
         description:
-          'Musisz mieć co najmniej jeden czytnik wejściowy i wyjściowy aby manipulować obecnością ręcznie',
+          'Ręczne dodawanie obecności wymaga czytnika wejściowego i wyjściowego.',
         color: 'error',
         duration: 5000,
       });
-    } else {
-      state.readerId = entryReader?.id;
-      readerOptions.value.push(
-        { id: entryReader.id, label: entryReader.type },
-        { id: exitReader.id, label: exitReader.type }
-      );
-      isLoading.value = false;
+      return;
     }
+
+    state.readerId = entryReader.id;
+    readerOptions.value = [
+      { id: entryReader.id, label: entryReader.type },
+      { id: exitReader.id, label: exitReader.type },
+    ];
   } catch (e: any) {
     useFetchErrorHandler('Czytnik', e);
+  } finally {
+    isLoading.value = false;
   }
 };
 
 const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
   event?.preventDefault();
+  if (isLoading.value || !state.readerId) return;
   selfClosingToast.dismiss();
   errorHandler.clearError();
 
@@ -103,7 +106,7 @@ const onSubmit = async (event: FormSubmitEvent<RegisterAttendanceRequest>) => {
     state.dateTimeRead = timestamp;
 
     await api.attendance.registerEmployeeAttendance({
-      readerId: state.readerId as string,
+      readerId: state.readerId,
       cardKey: state.cardKey as string,
       dateTimeRead: state.dateTimeRead,
     });
@@ -191,7 +194,7 @@ onMounted(async () => {
         </UFormField>
 
         <div class="pt-2">
-          <UButton type="submit" block :loading="isLoading">
+          <UButton type="submit" block :loading="isLoading" :disabled="!state.readerId">
             Dodaj obecność
           </UButton>
         </div>

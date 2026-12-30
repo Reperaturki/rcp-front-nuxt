@@ -3,6 +3,7 @@ import { endOfMonth, format, startOfMonth } from 'date-fns';
 import { parseDate } from '@internationalized/date';
 import type { DateRange } from 'reka-ui';
 import type { BulkAttendanceResponse } from '~/types/models/attendance';
+import type { BulkAttendanceRequest } from '~/types/schemas/attendance';
 import { fetchAllEmployees } from '~/utils/fetchAllEmployees';
 
 const props = defineProps<{ month: Date }>();
@@ -27,6 +28,11 @@ const rangeLabel = computed(() => {
   return first + ' – ' + last;
 });
 const rangeTooLong = computed(() => Date.parse(to.value) - Date.parse(from.value) > 365 * 86400000);
+const rangeError = computed(() => {
+  if (!from.value || !to.value) return;
+  if (from.value > to.value) return 'Data końcowa nie może być wcześniejsza niż początkowa.';
+  if (rangeTooLong.value) return 'Wybierz maksymalnie 366 dni.';
+});
 const custom = ref(false);
 const hours = ref(8);
 const extendExit = ref(false);
@@ -45,15 +51,28 @@ const columns = [
 const rows = computed(() => preview.value?.rows.filter((row) => showSkipped.value || !row.skipped) ?? []);
 const minutes = computed(() => Math.round(Number(hours.value) * 60));
 const invalid = computed(() =>
-  !selected.value.length || !from.value || !to.value || rangeTooLong.value ||
+  !selected.value.length || !from.value || !to.value || !!rangeError.value ||
   (custom.value && !(minutes.value > 0 && minutes.value < 1440))
 );
+
+const request = computed<BulkAttendanceRequest>(() => ({
+  employeeIds: [...selected.value],
+  from: from.value,
+  to: to.value,
+  minutes: custom.value ? minutes.value : undefined,
+  skipEmptyDays: skipEmptyDays.value,
+  extendExit: extendExit.value,
+}));
+
+watch(request, () => {
+  preview.value = undefined;
+}, { flush: 'sync' });
 
 watch([open, from, to], async ([visible, startDate, endDate], _, onCleanup) => {
   emptyDays.value = {};
   checkingDays.value = false;
   checkFailed.value = false;
-  if (!visible || !startDate || !endDate || rangeTooLong.value) return;
+  if (!visible || !startDate || !endDate || rangeError.value) return;
 
   const controller = new AbortController();
   onCleanup(() => controller.abort());
@@ -79,9 +98,11 @@ async function start() {
     employees.value = options.sort((a, b) => a.label.localeCompare(b.label, 'pl'));
     search.value = '';
     selected.value = [];
-    dates.value = {
-      start: parseDate(format(startOfMonth(props.month), 'yyyy-MM-dd')),
-      end: parseDate(format(Math.min(Date.now(), endOfMonth(props.month).getTime()), 'yyyy-MM-dd')),
+    const start = startOfMonth(props.month);
+    const end = Math.min(Date.now(), endOfMonth(props.month).getTime());
+    dates.value = start.getTime() > end ? null : {
+      start: parseDate(format(start, 'yyyy-MM-dd')),
+      end: parseDate(format(end, 'yyyy-MM-dd')),
     };
     custom.value = false;
     hours.value = 8;
@@ -103,18 +124,12 @@ function selectFiltered() {
 async function submit() {
   if (busy.value || invalid.value) return;
   busy.value = true;
+  const params = request.value;
   const previewId = preview.value?.previewId;
   try {
-    const result = await api.attendance.bulkFill({
-      employeeIds: selected.value,
-      from: from.value,
-      to: to.value,
-      minutes: custom.value ? minutes.value : undefined,
-      skipEmptyDays: skipEmptyDays.value,
-      extendExit: extendExit.value,
-      previewId,
-    });
+    const result = await api.attendance.bulkFill({ ...params, previewId });
     if (!previewId) {
+      if (params !== request.value) return;
       preview.value = result;
       showSkipped.value = !result.added && !result.moved;
       return;
@@ -165,7 +180,7 @@ async function submit() {
           </UCheckboxGroup>
           <p v-else>Brak pracowników</p>
         </div>
-        <UFormField label="Zakres dat" :error="rangeTooLong ? 'Wybierz maksymalnie 366 dni.' : undefined">
+        <UFormField label="Zakres dat" :error="rangeError">
           <UPopover>
             <UButton icon="i-lucide-calendar-days" color="neutral" variant="outline" class="w-full">
               {{ rangeLabel }}

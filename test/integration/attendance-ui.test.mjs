@@ -107,6 +107,33 @@ test('I-UI: future month cannot submit a reversed range ending today', async () 
     s.selectFiltered()
     expect(s.invalid).toBe(true)
 })
+test('I-UI: a reversed range skips both empty-day counts and bulk preview', async () => {
+    const s = await bulk()
+    s.selectFiltered()
+    api.attendance.getEmptyDays.mockClear()
+    s.dates = { start: '2026-02-14', end: '2026-02-13' }
+    await settle()
+    await s.submit()
+    expect(s.invalid).toBe(true)
+    expect(api.attendance.getEmptyDays).not.toHaveBeenCalled()
+    expect(api.attendance.bulkFill).not.toHaveBeenCalled()
+})
+test('I-UI: changing options while a preview is loading requires a fresh preview', async () => {
+    const s = await bulk()
+    s.selectFiltered()
+    const pending = Promise.withResolvers()
+    api.attendance.bulkFill.mockReturnValueOnce(pending.promise)
+    const loading = s.submit()
+    s.extendExit = true
+    pending.resolve(preview)
+    await loading
+    expect(s.preview).toBeUndefined()
+    await s.submit()
+    expect(api.attendance.bulkFill).toHaveBeenLastCalledWith(expect.objectContaining({
+        extendExit: true, previewId: undefined,
+    }))
+    expect(s.preview.previewId).toBe(preview.previewId)
+})
 test('I-UI: reader selection, Warsaw summer time and back link on manual registration', async () => {
     const s = await setup(Register)
     expect(s.fullName).toBe('Jan Nowak')

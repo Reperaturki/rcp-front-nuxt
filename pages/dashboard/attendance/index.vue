@@ -7,6 +7,7 @@ import { truncateText } from '#imports';
 import type { Column } from '@tanstack/vue-table';
 import type { BreadcrumbItem } from '#ui/types';
 import { useAttendanceEmployees } from '~/composables/useAttendanceEmployees';
+import { useMonthlyAttendance, type Attendance } from '~/composables/useMonthlyAttendance';
 
 //******META*********
 definePageMeta({
@@ -14,26 +15,15 @@ definePageMeta({
 });
 
 //******VARIABLES/STATES*********
-type Attendance = {
-  id: string;
-  date: string;
-  card: string;
-  reader: string;
-  action: string;
-};
 const api = useApi();
-const currentDate = ref(new Date());
 const toast = useToast();
 const UButton = resolveComponent('UButton');
 const UDropdownMenu = resolveComponent('UDropdownMenu');
 const router = useRouter();
 const route = useRoute();
 const { employees, employeesSelectItems, fetchEmployees } = useAttendanceEmployees();
-const selectedEmployeeId = ref<string>();
-const attendance = ref<any[]>([]);
-const dataForTable = ref<Attendance[]>([]);
-const isLoading = ref(false);
-const total = ref<number>(0);
+const { selectedEmployeeId, currentDate, dataForTable, total, isLoading, loadFailed, setNewDate } =
+  useMonthlyAttendance();
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     label: 'Panel administracyjny',
@@ -204,11 +194,11 @@ const deleteAttendance = async (attendanceId: string) => {
       attendanceId: attendanceId,
     });
 
-    dataForTable.value = dataForTable.value.filter(
-      (record) => record.id !== attendanceId
-    );
-
-    total.value--;
+    const index = dataForTable.value.findIndex((record) => record.id === attendanceId);
+    if (index !== -1) {
+      dataForTable.value.splice(index, 1);
+      total.value--;
+    }
 
     toast.add({
       title: 'Sukces',
@@ -218,55 +208,6 @@ const deleteAttendance = async (attendanceId: string) => {
   } catch (e: any) {
     useFetchErrorHandler('Obecność', e);
   }
-};
-const fetchAttendance = async () => {
-  if (!selectedEmployeeId.value) return;
-  isLoading.value = true;
-
-  try {
-    const data = await api.attendance.getMonthlyAttendanceForEmployee({
-      employeeId: selectedEmployeeId.value,
-      year: currentDate.value.getFullYear().toString(),
-      month:
-        currentDate.value.getMonth() + 1 < 10
-          ? '0' + (currentDate.value.getMonth() + 1).toString()
-          : (currentDate.value.getMonth() + 1).toString(),
-    });
-
-    attendance.value = data.attendances || [];
-    // total.value = Math.ceil(data.count / limit.value);
-    total.value = data.count;
-    isLoading.value = false;
-    dataForTable.value = [];
-
-    for (let i = 0; i < attendance.value.length; i++) {
-      const attendanceRecord: Attendance = {
-        id: attendance.value[i].id,
-        date: new Date(attendance.value[i].timestamp).toISOString(),
-        card: attendance.value[i].card.id,
-        reader: attendance.value[i].reader,
-        action:
-          attendance.value[i].metadata.action === 'EXIT' ? 'Wyjście' : 'Wejście',
-      };
-
-      dataForTable.value.push(attendanceRecord);
-    }
-  } catch (e: any) {
-    useFetchErrorHandler('Obecności', e);
-  }
-};
-const setNewDate = async (month: number) => {
-  if (!selectedEmployeeId.value) {
-    toast.add({
-      title: 'Nie wybrano pracownika',
-      color: 'error',
-      description: 'Wybierz pracownika aby móc przeglądać rekordy',
-    });
-
-    return;
-  }
-  currentDate.value = new Date(currentDate.value.getFullYear(), month, 1);
-  await fetchAttendance();
 };
 const seeMonthlyReport = () => {
   router.push({
@@ -305,7 +246,6 @@ const addAttendance = () => {
     },
   });
 };
-watch(selectedEmployeeId, fetchAttendance);
 onMounted(async () => {
   await fetchEmployees();
 
@@ -370,7 +310,7 @@ onMounted(async () => {
     </div>
 
     <!-- Tabela obecności -->
-    <div class="flex flex-col flex-1 w-full" v-if="attendance.length">
+    <div class="flex flex-col flex-1 w-full" v-if="dataForTable.length">
       <UCard class="bg-zinc-100 dark:bg-zinc-800">
         <UTable
           ref="table"
@@ -387,7 +327,7 @@ onMounted(async () => {
       v-else-if="selectedEmployeeId && !isLoading"
       class="text-gray-500 text-center py-10"
     >
-      Brak danych o odczytach dla wybranego miesiąca.
+      {{ loadFailed ? 'Nie udało się pobrać obecności.' : 'Brak danych o odczytach dla wybranego miesiąca.' }}
     </div>
   </div>
 </template>
