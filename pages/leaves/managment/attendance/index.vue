@@ -235,7 +235,7 @@ const setNewDate = async (month: number) => {
 
         return;
     }
-    currentDate.value.setMonth(month);
+    currentDate.value = new Date(currentDate.value.getFullYear(), month, 1);
     await fetchAttendance();
 };
 const seeMonthlyReport = () => {

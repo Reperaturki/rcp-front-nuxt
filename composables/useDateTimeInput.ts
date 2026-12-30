@@ -37,14 +37,10 @@ export function useDateTimeInput(date: Ref<string>, time?: Ref<string>) {
     }
 
     const input = e.target as HTMLInputElement;
-    let value = input.value.replace(/\D/g, '');
+    let value = input.value.replace(/\D/g, '').slice(0, 4);
 
-    if (value.length > 5) value = value.slice(0, 5);
-
-    if (!isDeleting.value) {
-      if (value.length >= 2) {
-        value = `${value.slice(0, 2)}:${value.slice(2)}`;
-      }
+    if (!isDeleting.value && value.length >= 2) {
+      value = `${value.slice(0, 2)}:${value.slice(2)}`;
     }
 
     time.value = value;

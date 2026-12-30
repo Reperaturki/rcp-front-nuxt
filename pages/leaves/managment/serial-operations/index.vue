@@ -37,9 +37,7 @@ const setNewDate = async (month: number) => {
     return;
   }
 
-  const date = new Date(currentDate.value);
-  date.setMonth(month);
-  currentDate.value = date;
+  currentDate.value = new Date(currentDate.value.getFullYear(), month, 1);
 };
 const downloadMonthlyReportOTPIMA = async () => {
   try {

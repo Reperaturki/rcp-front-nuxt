@@ -146,9 +146,7 @@ const columns: TableColumn<Leaves>[] = [
 
 //******FUNCTIONS*********
 const setNewDate = async (month: number) => {
-  const newDate = new Date(currentDate.value);
-  newDate.setMonth(month);
-  currentDate.value = newDate;
+  currentDate.value = new Date(currentDate.value.getFullYear(), month, 1);
 
   await loadLeaves(
     currentDate.value.getFullYear(),

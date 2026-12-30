@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ReportPeriodSchema } from './reportPeriod';
 
 export const RegisterAttendanceSchema = z.object({
   cardKey: z.string().min(1, 'Card key is required'),
@@ -26,10 +27,7 @@ export type GetAttendanceRequest = z.infer<typeof GetAttendanceSchema>;
 
 export const GetMonthlyAttendanceForEmployeeSchema = z.object({
   employeeId: z.string().uuid('Employee ID must be UUID format'),
-  year: z.string().regex(new RegExp(/^(?:\d{4})/), 'Invalid year format, must have four digits'),
-  month: z
-    .string()
-    .regex(new RegExp(/^(?:0[1-9]|1[0-2])/), 'Invalid month format, must have two digits'),
+  ...ReportPeriodSchema.shape,
   limit: z
     .string()
     .optional()
@@ -81,10 +79,7 @@ export type CalculateDailyNormRequest = z.infer<typeof CalculateDaliyNormSchema>
 
 export const GetMonthlyNormSchema = z.object({
   employeeId: z.string().uuid('Employee ID must be a string'),
-  year: z.string().regex(new RegExp(/^(?:\d{4})/), 'Invalid year format, must have four digits'),
-  month: z
-    .string()
-    .regex(new RegExp(/^(?:0[1-9]|1[0-2])/), 'Invalid month format, must have two digits'),
+  ...ReportPeriodSchema.shape,
 });
 
 export type GetMonthlyNormRequest = z.infer<typeof GetMonthlyNormSchema>;
@@ -113,10 +108,7 @@ export type GetMonthlySummaryRequest = z.infer<typeof GetMonthlySummarySchema>;
 
 export const GenerateMonthlyReportSchema = z.object({
   employeeId: z.string().uuid('Employee ID must be a string'),
-  year: z.string().regex(new RegExp(/^(?:\d{4})/), 'Invalid year format, must have four digits'),
-  month: z
-    .string()
-    .regex(new RegExp(/^(?:0[1-9]|1[0-2])/), 'Invalid month format, must have two digits'),
+  ...ReportPeriodSchema.shape,
 });
 
 export type GenerateMonthlyReportRequest = z.infer<typeof GenerateMonthlyReportSchema>;

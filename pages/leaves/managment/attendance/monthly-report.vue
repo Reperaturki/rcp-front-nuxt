@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn, BreadcrumbItem } from '#ui/types';
+import { parseReportPeriod } from '~/types/schemas/reportPeriod';
 
 //******META*********
 definePageMeta({
@@ -21,8 +22,8 @@ type ReportData = {
 const route = useRoute();
 const query = route.query;
 const api = useApi();
-const month = ref(query.month as string);
-const year = ref(query.year as string);
+const period = parseReportPeriod(query.year, query.month);
+const { year, month } = period ?? { year: '', month: '' };
 const employeeId = ref(query.employeeId as string);
 const employeeName = ref(query.name as string);
 const report = ref<any>();
@@ -37,7 +38,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
     },
     {
         label: `Raport miesięczny - ${employeeName.value}`,
-        to: `/leaves/managment/attendance/monthly-report?employeeId=${employeeId.value}&year=${year.value}&month=${month.value}&name=${employeeName.value}`,
+        to: `/leaves/managment/attendance/monthly-report?employeeId=${employeeId.value}&year=${year}&month=${month}&name=${employeeName.value}`,
     },
 ];
 
@@ -144,11 +145,12 @@ const columns: TableColumn<ReportData>[] = [
 
 //******FUNCTIONS*********
 const fetchMonthlyReport = async () => {
+    if (!period) return;
     try {
         const result = await api.attendance.generateMonthlyReportForEmployee({
             employeeId: employeeId.value,
-            month: parseInt(month.value) < 10 ? '0' + month.value : month.value,
-            year: year.value,
+            month,
+            year,
         });
 
         report.value = result;
@@ -174,6 +176,7 @@ onMounted(async () => {
             </h1>
         </div>
 
+        <p v-if="!period" class="text-error">Nieprawidłowy rok lub miesiąc raportu.</p>
         <div class="flex flex-col space-y-8 flex-1 w-full" v-if="report">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <DashboardStatCard

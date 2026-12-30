@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn, BreadcrumbItem } from '#ui/types';
+import { parseReportPeriod } from '~/types/schemas/reportPeriod';
 
 //******META*********
 definePageMeta({
@@ -22,8 +23,8 @@ const route = useRoute();
 const query = route.query;
 const api = useApi();
 const toast = useToast();
-const month = ref(query.month as string);
-const year = ref(query.year as string);
+const period = parseReportPeriod(query.year, query.month);
+const { year, month } = period ?? { year: '', month: '' };
 const employeeId = ref(query.employeeId as string);
 const employeeName = ref(query.name as string);
 const report = ref<any>();
@@ -38,7 +39,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
     },
     {
         label: `Raport miesięczny - ${employeeName.value}`,
-        to: `/dashboard/attendance/monthly-report?employeeId=${employeeId.value}&year=${year.value}&month=${month.value}&name=${employeeName.value}`,
+        to: `/dashboard/attendance/monthly-report?employeeId=${employeeId.value}&year=${year}&month=${month}&name=${employeeName.value}`,
     },
 ];
 
@@ -149,7 +150,7 @@ const downloadCsvReport = async () => {
         const response = await fetch(
             `${useRuntimeConfig().public.apiBase}attendance/monthly-report/csv/${
                 employeeId.value
-            }/${year.value}/${parseInt(month.value) < 10 ? '0' + month.value : month.value}`,
+            }/${year}/${month}`,
             {
                 method: 'GET',
                 credentials: 'include',
@@ -170,8 +171,8 @@ const downloadCsvReport = async () => {
         const link = document.createElement('a');
 
         const filename = `Raport_Miesieczny_${employeeName.value}_${
-            year.value
-        }_${month.value.padStart(2, '0')}.csv`;
+            year
+        }_${month}.csv`;
 
         link.href = url;
         link.setAttribute('download', filename);
@@ -188,7 +189,7 @@ const downloadPdfReport = async () => {
         const response = await fetch(
             `${useRuntimeConfig().public.apiBase}attendance/monthly-report/pdf/${
                 employeeId.value
-            }/${year.value}/${parseInt(month.value) < 10 ? '0' + month.value : month.value}`,
+            }/${year}/${month}`,
             {
                 method: 'GET',
                 credentials: 'include',
@@ -209,8 +210,8 @@ const downloadPdfReport = async () => {
         const link = document.createElement('a');
 
         const filename = `Raport_Miesieczny_${employeeName.value}_${
-            year.value
-        }_${month.value.padStart(2, '0')}.pdf`;
+            year
+        }_${month}.pdf`;
 
         link.href = url;
         link.setAttribute('download', filename);
@@ -228,8 +229,8 @@ const downloadAttendanceList = async () => {
             `${
                 useRuntimeConfig().public.apiBase
             }attendance/monthly-report/attendance-list/pdf/${employeeId.value}/${
-                year.value
-            }/${parseInt(month.value) < 10 ? '0' + month.value : month.value}`,
+                year
+            }/${month}`,
             {
                 method: 'GET',
                 credentials: 'include',
@@ -250,8 +251,8 @@ const downloadAttendanceList = async () => {
         const link = document.createElement('a');
 
         const filename = `Lista_Obecnosci_${employeeName.value}_${
-            year.value
-        }_${month.value.padStart(2, '0')}.pdf`;
+            year
+        }_${month}.pdf`;
 
         link.href = url;
         link.setAttribute('download', filename);
@@ -269,8 +270,8 @@ const downloadSummary = async () => {
             `${
                 useRuntimeConfig().public.apiBase
             }attendance/monthly-report/summary/json/${employeeId.value}/${
-                year.value
-            }/${parseInt(month.value) < 10 ? '0' + month.value : month.value}`,
+                year
+            }/${month}`,
             {
                 method: 'GET',
                 credentials: 'include',
@@ -291,8 +292,8 @@ const downloadSummary = async () => {
         const link = document.createElement('a');
 
         const filename = `Podsumowanie_Miesieczne_${employeeName.value}_${
-            year.value
-        }_${month.value.padStart(2, '0')}.json`;
+            year
+        }_${month}.json`;
 
         link.href = url;
         link.setAttribute('download', filename);
@@ -305,11 +306,12 @@ const downloadSummary = async () => {
     }
 };
 const fetchMonthlyReport = async () => {
+    if (!period) return;
     try {
         const result = await api.attendance.generateMonthlyReportForEmployee({
             employeeId: employeeId.value,
-            month: parseInt(month.value) < 10 ? '0' + month.value : month.value,
-            year: year.value,
+            month,
+            year,
         });
 
         report.value = result;
@@ -334,7 +336,7 @@ onMounted(async () => {
                 Raport miesięczny dla pracownika: {{ employeeName }}
             </h1>
 
-            <div class="flex flex-col space-y-4">
+            <div v-if="period" class="flex flex-col space-y-4">
                 <div class="flex space-x-4">
                     <UButton
                         class="flex grow justify-center"
@@ -363,6 +365,7 @@ onMounted(async () => {
             </div>
         </div>
 
+        <p v-if="!period" class="text-error">Nieprawidłowy rok lub miesiąc raportu.</p>
         <div class="flex flex-col space-y-8 flex-1 w-full" v-if="report">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <DashboardStatCard
