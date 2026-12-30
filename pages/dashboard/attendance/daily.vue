@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { BreadcrumbItem, TableColumn } from '#ui/types';
 import { truncateText } from '#imports';
+import type { AttendanceAdjustment } from '~/types/models/attendance';
+import AttendanceTimeCell from '~/components/dashboard/attendance/AttendanceTimeCell.vue';
 import {
   CalendarDate,
   DateFormatter,
@@ -14,7 +16,7 @@ definePageMeta({
 });
 
 //******VARIABLES/STATES*********
-type Attendance = {
+type Attendance = AttendanceAdjustment & {
   id: string;
   date: string;
   employee: { id: string; firstName: string; lastName: string } | null;
@@ -25,7 +27,6 @@ const dataForTable = ref<Attendance[]>([]);
 const route = useRoute();
 const api = useApi();
 const isLoading = ref<boolean>(false);
-const cardReads = ref<any[]>([]);
 const selectedDate = shallowRef<CalendarDate | null>(today('Europe/Warsaw'));
 const currentDate = today('Europe/Warsaw');
 const breadcrumbItems: BreadcrumbItem[] = [
@@ -59,16 +60,7 @@ const columns: TableColumn<Attendance>[] = [
   {
     accessorKey: 'date',
     header: 'Data',
-    cell: ({ row }) => {
-      return new Date(row.getValue('date')).toLocaleString('pl-PL', {
-        timeZone: 'Europe/Warsaw',
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      });
-    },
+    cell: ({ row }) => h(AttendanceTimeCell, { reading: row.original }),
   },
   {
     accessorKey: 'employee',
@@ -131,17 +123,17 @@ const loadReads = async (date: CalendarDate | null) => {
       date: selectedDateString,
     });
 
-    cardReads.value = response.attendances || [];
-    for (let i = 0; i < cardReads.value.length; i++) {
-      const timestamp = new Date(cardReads.value[i].timestamp);
+    for (const record of response.attendances || []) {
+      const timestamp = new Date(record.timestamp);
       if (dayKey.format(timestamp) !== selectedDateString) continue;
       const attendanceRecord: Attendance = {
-        id: cardReads.value[i].id,
+        id: record.id,
         date: timestamp.toISOString(),
-        employee: cardReads.value[i].employee,
-        reader: cardReads.value[i].reader,
-        action:
-          cardReads.value[i].metadata?.action === 'EXIT' ? 'Wyjście' : 'Wejście',
+        adjustedTimestamp: record.adjustedTimestamp,
+        travelMinutes: record.travelMinutes,
+        employee: record.employee,
+        reader: record.reader,
+        action: record.metadata?.action === 'EXIT' ? 'Wyjście' : 'Wejście',
       };
 
       dataForTable.value.push(attendanceRecord);

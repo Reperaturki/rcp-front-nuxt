@@ -8,6 +8,7 @@ import type { Column } from '@tanstack/vue-table';
 import type { BreadcrumbItem } from '#ui/types';
 import { useAttendanceEmployees } from '~/composables/useAttendanceEmployees';
 import { useMonthlyAttendance, type Attendance } from '~/composables/useMonthlyAttendance';
+import AttendanceTimeCell from '~/components/dashboard/attendance/AttendanceTimeCell.vue';
 
 //******META*********
 definePageMeta({
@@ -63,16 +64,7 @@ const columns: TableColumn<Attendance>[] = [
   {
     accessorKey: 'date',
     header: ({ column }) => getHeader(column, 'Data'),
-    cell: ({ row }) => {
-      return new Date(row.getValue('date')).toLocaleString('pl-PL', {
-        timeZone: 'Europe/Warsaw',
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      });
-    },
+    cell: ({ row }) => h(AttendanceTimeCell, { reading: row.original }),
   },
   {
     accessorKey: 'card',

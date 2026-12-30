@@ -1,6 +1,6 @@
-import type { GetMonthlyAttendanceForEmployeeResponse } from '~/types/models/attendance';
+import type { AttendanceAdjustment, GetMonthlyAttendanceForEmployeeResponse } from '~/types/models/attendance';
 
-export type Attendance = {
+export type Attendance = AttendanceAdjustment & {
   id: string;
   date: string;
   card: string;
@@ -39,6 +39,8 @@ export function useMonthlyAttendance() {
       dataForTable.value = data.attendances.map((record) => ({
         id: record.id,
         date: new Date(record.timestamp).toISOString(),
+        adjustedTimestamp: record.adjustedTimestamp,
+        travelMinutes: record.travelMinutes,
         card: record.card.id,
         reader: record.reader,
         action: record.metadata?.action === 'EXIT' ? 'Wyjście' : 'Wejście',

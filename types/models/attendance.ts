@@ -51,10 +51,15 @@ export interface GetAttendanceForEmployeeResponse {
   limit: number;
 }
 
+export interface AttendanceAdjustment {
+  adjustedTimestamp: string;
+  travelMinutes: number | null;
+}
+
 export interface GetMonthlyAttendanceForEmployeeResponse {
-  attendances: {
+  attendances: (AttendanceAdjustment & {
     id: string;
-    timestamp: Date;
+    timestamp: string;
     card: {
       id: string;
       key: string;
@@ -67,7 +72,7 @@ export interface GetMonthlyAttendanceForEmployeeResponse {
       metadata?: Record<string, any>;
     };
     metadata?: Record<string, any>;
-  }[];
+  })[];
   count: number;
   offset: number;
   limit: number;
@@ -152,9 +157,9 @@ export interface DeleteAttendanceResponse {
 }
 
 export interface GetAttendanceForDateResponse {
-  attendances: {
+  attendances: (AttendanceAdjustment & {
     id: string;
-    timestamp: Date;
+    timestamp: string;
     card: {
       id: string;
       key: string;
@@ -172,7 +177,7 @@ export interface GetAttendanceForDateResponse {
       metadata?: Record<string, any>;
     };
     metadata?: Record<string, any>;
-  }[];
+  })[];
 }
 
 export interface BulkAttendanceResponse {
